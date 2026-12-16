@@ -416,7 +416,7 @@ final GoRouter router = GoRouter(
   });
 
   group('a route builder that declares locals before it returns its page', () {
-    test('an argument that reads one is the local\'s value — not a name nothing declares', () async {
+    test("an argument that reads one is the local's value — not a name nothing declares", () async {
       // `final customer = state.uri.queryParameters['customer']; return Panel(label: customer)` — the local lives in the *builder*, and
       // the route's arguments are bound where the *router* is written. It was left a bare reference, and N11 refused it as a forwarded
       // constructor parameter (BRG2305): a route has no constructor to forward from.

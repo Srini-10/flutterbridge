@@ -13,6 +13,12 @@ default:
 install:
     pnpm install --frozen-lockfile
 
+# Fetch the compiler's Dart packages, exactly as the committed lockfiles pin them. ci.yml does this
+# before each Dart job; without it a fresh clone fails `dart analyze` with undefined names.
+dart-deps:
+    cd dart/bridge_uir && dart pub get --enforce-lockfile
+    cd dart/bridge_analyzer && dart pub get --enforce-lockfile
+
 # Build every TS package (turbo: codegen -> build).
 build:
     pnpm run build
@@ -66,7 +72,7 @@ dart-build:
     cd {{fixture_app}} && flutter build web --no-tree-shake-icons
 
 # Full local gate — mirrors CI.
-ci: build typecheck test codegen-check lint lint-negative uir-lint uir-test analyzer-lint analyzer-test dart-analyze
+ci: install dart-deps build typecheck test codegen-check lint lint-negative uir-lint uir-test analyzer-lint analyzer-test dart-analyze
 
 # ── release (M5-C) ────────────────────────────────────────────────────────────
 

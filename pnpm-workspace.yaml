@@ -10,6 +10,15 @@ packages:
   # this — "bridge build -> next build -> Playwright flows".
   - 'e2e'
 
+# pnpm settings live here, not in .npmrc: pnpm 11 reads only auth and registry options from .npmrc and
+# silently ignores the rest.
+#
+# Keep the dependency graph honest: a package must declare what it imports (Spec §1.2 is meaningless if
+# phantom hoisted deps are importable).
+hoist: false
+strictPeerDependencies: false
+engineStrict: true
+
 # Explicitly approved postinstall scripts. esbuild is tsup's engine and needs its native binary.
 allowBuilds:
   esbuild: true
