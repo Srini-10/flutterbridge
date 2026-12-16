@@ -93,7 +93,7 @@ in its own header — `tsc` already covers TypeScript casing, so the value is Da
 | | | Why |
 | --- | --- | --- |
 | Node | `24.6.0` | `dependency-cruiser` refuses 25; 24 is the current LTS-adjacent line |
-| Flutter | `3.44.0` | matches what the docs claim validation was performed against |
+| Flutter | `3.47.0` | the version the local gate runs on. `0.1.0` itself was validated on 3.44.0 |
 | pnpm | `11.11.0` | lockfile compatibility |
 
 A floating version would make a red run ambiguous: broken by us, or by an SDK release?

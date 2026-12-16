@@ -31,9 +31,9 @@ on:
 
 env:
   NODE_VERSION: '24.6.0'
-  # Pinned, and matching what the docs claim validation was performed against. A floating version would
+  # Pinned to the version the local gate runs on. A floating version would
   # make a red run ambiguous: broken by us, or by an SDK release?
-  FLUTTER_VERSION: '3.44.0'
+  FLUTTER_VERSION: '3.47.0'
 
 jobs:
   # ── 1. the pipeline, on every platform ──

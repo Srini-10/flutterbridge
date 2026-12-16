@@ -9,7 +9,7 @@ on:
 # frozen lockfile, no floating versions.
 env:
   NODE_VERSION: '24.6.0'
-  FLUTTER_VERSION: '3.41.5'
+  FLUTTER_VERSION: '3.47.0'
 
 jobs:
   ts:
