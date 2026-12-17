@@ -22,7 +22,15 @@
 // - **A `ChoiceChip` is an 8px rounded rectangle, not a stadium** (`choice_chip.dart:279`), which is what a
 //   bare `Chip` is. Two chips side by side genuinely have different corners.
 
-import { Children, createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import {
+  Children,
+  Fragment,
+  createElement,
+  isValidElement,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import { componentDefault } from '../generated/material_metadata.js';
 import { useThemeSurface } from '../react/theme.js';
@@ -302,12 +310,12 @@ function chipStyle(theme: ReturnType<typeof useThemeSurface>, selected: boolean)
     display: 'inline-flex',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: size('Chip', 'labelPaddingStart'),
+    gap: size('Chip', 'labelPadding'),
     height: size('Chip', 'height'),
-    paddingInline: size('Chip', 'paddingStart'),
+    paddingInline: size('Chip', 'padding'),
     // 8px, not a stadium — a `ChoiceChip` and a bare `Chip` genuinely have different corners in M3.
     borderRadius: size('ChoiceChip', 'borderRadius'),
-    border: selected ? 'none' : `1px solid ${theme.color(role('Chip', 'outlineColorRole'))}`,
+    border: selected ? 'none' : `1px solid ${theme.color(role('Chip', 'sideColorRole'))}`,
     background: selected ? theme.color(role('ChoiceChip', 'selectedContainerColorRole')) : 'transparent',
     color: theme.color(role('ChoiceChip', selected ? 'selectedColorRole' : 'colorRole')),
     boxSizing: 'border-box',
@@ -391,6 +399,344 @@ export function ActionChip(props: ActionChipProps): ReactElement {
     },
     props.avatar,
     props.label,
+  );
+}
+
+/** Props for {@link InputChip}. Flutter's `InputChip`. */
+export interface InputChipProps {
+  /** The chip's text. Flutter's `label` slot. */
+  readonly label?: ReactNode;
+  /** An icon before the label. Flutter's `avatar` slot. */
+  readonly avatar?: ReactNode;
+  /** Custom delete icon. Defaults to a close glyph when {@link onDeleted} is set. */
+  readonly deleteIcon?: ReactNode;
+  /** Whether the chip is selected. Defaults to `false`. */
+  readonly selected?: boolean;
+  /** Whether the chip is enabled. Defaults to `true` (`input_chip.dart:102`). */
+  readonly isEnabled?: boolean;
+  /** Invoked when selection toggles. */
+  readonly onSelected?: ((selected: boolean) => void) | null | undefined;
+  /** Invoked on press when not acting as a selection toggle. */
+  readonly onPressed?: (() => void) | null | undefined;
+  /** Invoked when the delete button is pressed. */
+  readonly onDeleted?: (() => void) | null | undefined;
+  /** Tooltip for the chip. */
+  readonly tooltip?: string;
+}
+
+function clearIcon(): ReactElement {
+  return createElement(
+    'svg',
+    {
+      width: 18,
+      height: 18,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2,
+      'aria-hidden': true,
+    },
+    createElement('path', { d: 'M18 6L6 18M6 6l12 12' }),
+  );
+}
+
+function checkIcon(): ReactElement {
+  return createElement(
+    'svg',
+    {
+      width: 18,
+      height: 18,
+      viewBox: '0 0 24 24',
+      fill: 'none',
+      stroke: 'currentColor',
+      strokeWidth: 2.2,
+      'aria-hidden': true,
+    },
+    createElement('path', { d: 'M20 6L9 17l-5-5' }),
+  );
+}
+
+/**
+ * Flutter's `InputChip` — a chip representing user input, optionally selectable and/or deletable.
+ *
+ * Matches `input_chip.dart:256` and `chip.dart:1119-1130`: `isEnabled` defaults to `true`, tapping invokes
+ * `onSelected(!selected)` and/or `onPressed()`, and `onDeleted` adds a separate delete affordance.
+ *
+ * @param props - see {@link InputChipProps}.
+ * @returns the chip.
+ */
+export function InputChip(props: InputChipProps): ReactElement {
+  const theme = useThemeSurface();
+  const selected = props.selected === true;
+  const hasTap = (props.onSelected !== undefined && props.onSelected !== null) ||
+    (props.onPressed !== undefined && props.onPressed !== null);
+  const hasDelete = props.onDeleted !== undefined && props.onDeleted !== null;
+  const baseEnabled = props.isEnabled ?? true;
+  const enabled = baseEnabled && (hasTap || hasDelete);
+
+  const containerStyle: CSSProperties = {
+    ...chipStyle(theme, selected),
+    paddingInlineEnd: hasDelete ? 4 : size('Chip', 'paddingStart'),
+    opacity: enabled ? 1 : 0.38,
+  };
+  const bodyStyle: CSSProperties = {
+    display: 'inline-flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: size('Chip', 'labelPaddingStart'),
+    border: 'none',
+    background: 'transparent',
+    color: 'inherit',
+    padding: 0,
+    font: 'inherit',
+    cursor: enabled && hasTap ? 'pointer' : 'default',
+  };
+  const deleteStyle: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    border: 'none',
+    background: 'transparent',
+    color: 'inherit',
+    padding: 2,
+    cursor: enabled ? 'pointer' : 'default',
+  };
+
+  const handleTap = (): void => {
+    if (!enabled || !hasTap) return;
+    props.onSelected?.(!selected);
+    props.onPressed?.();
+  };
+
+  return createElement(
+    'span',
+    {
+      style: containerStyle,
+      ...(props.tooltip === undefined ? {} : { title: props.tooltip }),
+    },
+    createElement(
+      'button',
+      {
+        type: 'button',
+        disabled: !(enabled && hasTap),
+        onClick: enabled && hasTap ? handleTap : undefined,
+        ...(props.onSelected !== undefined && props.onSelected !== null ? { 'aria-pressed': selected } : {}),
+        style: bodyStyle,
+      },
+      props.avatar,
+      props.label,
+    ),
+    hasDelete
+      ? createElement(
+          'button',
+          {
+            type: 'button',
+            'aria-label': 'Delete',
+            disabled: !enabled,
+            onClick: enabled ? () => props.onDeleted?.() : undefined,
+            style: deleteStyle,
+          },
+          props.deleteIcon ?? clearIcon(),
+        )
+      : null,
+  );
+}
+
+// ── SegmentedButton ───────────────────────────────────────────────────────────────────────────────
+
+/** Props for {@link ButtonSegment}. Flutter's `ButtonSegment<T>`. */
+export interface ButtonSegmentProps<T = unknown> {
+  /** The segment's value, matched against the parent {@link SegmentedButton}'s `selected` set. */
+  readonly value: T;
+  /** The segment's text. Flutter's `label` slot. */
+  readonly label?: ReactNode;
+  /** The segment's icon. Flutter's `icon` slot. */
+  readonly icon?: ReactNode;
+  /** Optional tooltip. Flutter's `tooltip`. */
+  readonly tooltip?: string;
+  /** Whether this individual segment can be pressed. Defaults to `true`. */
+  readonly enabled?: boolean;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly selected?: boolean;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly showSelectedIcon?: boolean;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly selectedIcon?: ReactNode;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly multiSelectionEnabled?: boolean;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly dividerBefore?: boolean;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly direction?: 'horizontal' | 'vertical';
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly onSelect?: (() => void) | undefined;
+  /** @internal Injected by {@link SegmentedButton}. */
+  readonly groupDisabled?: boolean;
+}
+
+/**
+ * Flutter's `ButtonSegment<T>` — one option inside a {@link SegmentedButton}.
+ *
+ * @param props - see {@link ButtonSegmentProps}.
+ * @returns the segment button.
+ */
+export function ButtonSegment<T>(props: ButtonSegmentProps<T>): ReactElement {
+  const theme = useThemeSurface();
+  const selected = props.selected === true;
+  const showSelectedIcon = props.showSelectedIcon ?? true;
+  const disabled = props.groupDisabled === true || props.enabled === false;
+  const borderColor = theme.color(role('SegmentedButton', 'outlineColorRole'));
+  const borderWidth = size('SegmentedButton', 'borderWidth');
+
+  const style: CSSProperties = {
+    display: 'inline-flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: size('SegmentedButton', 'minHeight'),
+    paddingInline: size('SegmentedButton', 'paddingInline'),
+    border: 'none',
+    ...(props.dividerBefore === true
+      ? props.direction === 'vertical'
+        ? { borderTop: `${borderWidth}px solid ${borderColor}` }
+        : { borderLeft: `${borderWidth}px solid ${borderColor}` }
+      : {}),
+    background: selected ? theme.color(role('SegmentedButton', 'selectedContainerColorRole')) : 'transparent',
+    color: theme.color(role('SegmentedButton', selected ? 'selectedColorRole' : 'colorRole')),
+    opacity: disabled ? 0.38 : 1,
+    cursor: disabled ? 'default' : 'pointer',
+    boxSizing: 'border-box',
+    ...typographyIfDefined(theme, role('SegmentedButton', 'labelTypography')),
+  };
+
+  // Per `segmented_button.dart:418-422`: when selected and `showSelectedIcon` is true, `selectedIcon`
+  // replaces `icon` if both `label` and `icon` exist; otherwise it precedes whichever is present.
+  const leadingIcon =
+    selected && showSelectedIcon
+      ? props.selectedIcon ?? checkIcon()
+      : props.icon;
+  const extraIcon =
+    selected && showSelectedIcon && props.label === undefined ? props.icon : null;
+
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      role: props.multiSelectionEnabled === true ? 'checkbox' : 'radio',
+      'aria-checked': selected,
+      disabled,
+      onClick: disabled ? undefined : props.onSelect,
+      ...(props.tooltip === undefined ? {} : { title: props.tooltip }),
+      style,
+    },
+    leadingIcon,
+    extraIcon,
+    props.label,
+  );
+}
+
+/** Props for {@link SegmentedButton}. Flutter's `SegmentedButton<T>`. */
+export interface SegmentedButtonProps<T = unknown> {
+  /** The segment children (`ButtonSegment` elements). */
+  readonly children?: ReactNode;
+  /** The currently selected segment values. */
+  readonly selected?: ReadonlySet<T>;
+  /** Called with the updated selection set. `null`/`undefined` disables the whole control. */
+  readonly onSelectionChanged?: ((selection: Set<T>) => void) | null | undefined;
+  /** Whether multiple segments may be selected at once. Defaults to `false`. */
+  readonly multiSelectionEnabled?: boolean;
+  /** Whether deselecting the last selected segment is allowed. Defaults to `false`. */
+  readonly emptySelectionAllowed?: boolean;
+  /** Whether selected segments display a checkmark/selectedIcon. Defaults to `true`. */
+  readonly showSelectedIcon?: boolean;
+  /** Custom icon shown on selected segments. */
+  readonly selectedIcon?: ReactNode;
+  /** Segment layout axis. Defaults to `'horizontal'`. */
+  readonly direction?: 'horizontal' | 'vertical';
+}
+
+function collectSegments(node: ReactNode, out: ReactElement<ButtonSegmentProps>[]): void {
+  Children.forEach(node, (child) => {
+    if (!isValidElement(child)) return;
+    if (child.type === Fragment) {
+      collectSegments((child.props as { readonly children?: ReactNode }).children, out);
+      return;
+    }
+    if (child.type === ButtonSegment) {
+      out.push(child as ReactElement<ButtonSegmentProps>);
+    }
+  });
+}
+
+/**
+ * Flutter's `SegmentedButton<T>` — a segmented single- or multi-choice control (`segmented_button.dart`).
+ *
+ * Implements Flutter's exact toggle rules (`segmented_button.dart:483-506`): clicking the sole selected
+ * segment does nothing unless `emptySelectionAllowed` or `multiSelectionEnabled` is `true`, and
+ * `onSelectionChanged` is called only when the resulting set differs from `selected`.
+ *
+ * @param props - see {@link SegmentedButtonProps}.
+ * @returns the segmented button group.
+ */
+export function SegmentedButton<T>(props: SegmentedButtonProps<T>): ReactElement {
+  const theme = useThemeSurface();
+  const selected = props.selected ?? new Set<T>();
+  const enabled = props.onSelectionChanged !== undefined && props.onSelectionChanged !== null;
+  const multi = props.multiSelectionEnabled === true;
+  const emptyAllowed = props.emptySelectionAllowed === true;
+  const showSelectedIcon = props.showSelectedIcon ?? true;
+  const direction = props.direction ?? 'horizontal';
+
+  const handleSegmentPress = (segmentValue: T): void => {
+    if (!enabled) return;
+    const isSelected = selected.has(segmentValue);
+    const onlySelectedSegment = selected.size === 1 && isSelected;
+    if (!emptyAllowed && onlySelectedSegment) return;
+
+    const toggle = multi || (emptyAllowed && onlySelectedSegment);
+    let next: Set<T>;
+    if (toggle) {
+      next = new Set(selected);
+      if (isSelected) next.delete(segmentValue);
+      else next.add(segmentValue);
+    } else {
+      next = new Set([segmentValue]);
+    }
+    const unchanged = next.size === selected.size && [...next].every((item) => selected.has(item));
+    if (!unchanged) props.onSelectionChanged?.(next);
+  };
+
+  const segments: ReactElement<ButtonSegmentProps>[] = [];
+  collectSegments(props.children, segments);
+
+  const containerStyle: CSSProperties = {
+    display: 'inline-flex',
+    flexDirection: direction === 'vertical' ? 'column' : 'row',
+    borderRadius: size('SegmentedButton', 'borderRadius'),
+    border: `${size('SegmentedButton', 'borderWidth')}px solid ${theme.color(role('SegmentedButton', 'outlineColorRole'))}`,
+    overflow: 'hidden',
+    boxSizing: 'border-box',
+  };
+
+  return createElement(
+    'div',
+    { role: 'group', style: containerStyle },
+    segments.map((segment, index) => {
+      const segmentValue = segment.props.value as T;
+      return createElement(ButtonSegment, {
+        ...segment.props,
+        key: segment.key ?? index,
+        selected: selected.has(segmentValue),
+        showSelectedIcon,
+        selectedIcon: props.selectedIcon,
+        multiSelectionEnabled: multi,
+        dividerBefore: index > 0,
+        direction,
+        groupDisabled: !enabled,
+        onSelect: () => handleSegmentPress(segmentValue),
+      });
+    }),
   );
 }
 

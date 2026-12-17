@@ -28,7 +28,7 @@ describe('M8-Y build-proof: Dart 3 switch-expression extraction, real analyzer t
     // An explicit return type — not TS-inferred `string | undefined` — is what makes the switch's own
     // lack of a `default` case sound: Dart already proved every case is covered, and this makes `tsc`
     // check that same claim instead of silently widening the type at every call site.
-    expect(source).toContain('export function describeFailureReason(reason: unknown): string {');
+    expect(source).toContain('export function describeFailureReason(reason: string): string {');
     expect(source).toContain("case 'permissionDenied': {\n      return 'failed: permission denied';\n    }");
     expect(source).toContain("case 'hashMismatch': {\n      return 'failed: checksum mismatch';\n    }");
     expect(source).toContain("case 'ioError': {\n      return 'failed: storage error';\n    }");

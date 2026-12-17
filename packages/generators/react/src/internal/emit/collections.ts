@@ -275,6 +275,11 @@ export function lowerCollectionProperty(node: Node, deps: CollectionDeps): strin
       case 'length': return `${receiver}.size`;
       case 'isEmpty': return `(${receiver}.size === 0)`;
       case 'isNotEmpty': return `(${receiver}.size > 0)`;
+      case 'first': return `${deps.use('listFirst')}(Array.from(${receiver}))`;
+      case 'last': return `${deps.use('listLast')}(Array.from(${receiver}))`;
+      case 'single': return `${deps.use('listSingle')}(Array.from(${receiver}))`;
+      case 'firstOrNull': return `${deps.use('listFirstOrNull')}(Array.from(${receiver}))`;
+      case 'lastOrNull': return `${deps.use('listLastOrNull')}(Array.from(${receiver}))`;
       default: return undefined;
     }
   }

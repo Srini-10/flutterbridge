@@ -174,14 +174,10 @@ function collapseElement(
   node: Record<string, unknown>,
   context: PassContext,
 ): unknown | undefined {
-  const children = node['children'];
-  if (!Array.isArray(children) || children.length !== 1) return undefined;
-
   // Anything else the element carries is something the generator must render. A `Container` with a key
   // is addressable; one with semantics is announced to a screen reader; one with layout intent has been
   // measured. None of those survive being deleted.
   if (
-    node['slots'] !== undefined ||
     node['key'] !== undefined ||
     node['semantics'] !== undefined ||
     node['layout'] !== undefined
@@ -189,16 +185,43 @@ function collapseElement(
     return undefined;
   }
 
-  const component = node['component'] as { name?: unknown; library?: unknown } | undefined;
+  const component = node['component'] as
+    | { name?: unknown; library?: unknown; constructorName?: unknown }
+    | undefined;
   if (typeof component?.name !== 'string') return undefined;
-
-  const props = node['props'];
-  const propNames = props !== null && typeof props === 'object' ? Object.keys(props) : [];
+  // Named constructors (`SizedBox.expand`, `SizedBox.shrink`) carry their own behaviour even with no props.
+  if (component.constructorName !== undefined) return undefined;
 
   const widget = {
     name: component.name,
     ...(typeof component.library === 'string' ? { library: component.library } : {}),
   };
+
+  // Single-child wrappers arrive from the analyzer with their child in `slots: { child }` (per the
+  // catalog), and from synthetic tests in `children: [child]`. Collapse either when it is the sole child.
+  const rawChildren = node['children'];
+  const children = Array.isArray(rawChildren) ? rawChildren : [];
+  const rawSlots = node['slots'];
+  const slotEntries =
+    rawSlots !== null && typeof rawSlots === 'object' && !Array.isArray(rawSlots)
+      ? Object.entries(rawSlots as Record<string, unknown>)
+      : [];
+
+  let soleChild: unknown;
+  if (children.length === 1 && slotEntries.length === 0) {
+    soleChild = children[0];
+  } else if (children.length === 0 && slotEntries.length === 1) {
+    const [slotName, slotChild] = slotEntries[0]!;
+    const declaredSlots = context.widgets.slotsOf(widget);
+    if (declaredSlots.length !== 1 || declaredSlots[0] !== slotName) return undefined;
+    soleChild = slotChild;
+  } else {
+    return undefined;
+  }
+
+  const props = node['props'];
+  const propNames = props !== null && typeof props === 'object' ? Object.keys(props) : [];
+
   if (!context.widgets.isTransparent(widget, propNames)) return undefined;
 
   context.report({
@@ -211,6 +234,6 @@ function collapseElement(
       `those is what makes generated code look generated.`,
   });
 
-  return children[0];
+  return soleChild;
 }
 

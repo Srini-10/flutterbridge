@@ -81,6 +81,7 @@ export function typeTextOf(
   type: Node | undefined,
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
+  plainEnums?: ReadonlySet<string>,
 ): string {
   const declared = typeof type?.['name'] === 'string' ? type['name'] : 'unknown';
   const nullable = type?.['nullable'] === true;
@@ -92,7 +93,7 @@ export function typeTextOf(
     const resolved = classOf(target as NodeId);
     if (resolved !== undefined) {
       const typeArguments = Array.isArray(type?.['typeArguments']) ? (type['typeArguments'] as Node[]) : [];
-      const applied = typeArguments.length === 0 ? resolved : `${resolved}<${typeArguments.map((a) => typeTextOf(a, use, classOf)).join(', ')}>`;
+      const applied = typeArguments.length === 0 ? resolved : `${resolved}<${typeArguments.map((a) => typeTextOf(a, use, classOf, plainEnums)).join(', ')}>`;
       return nullable ? `${applied} | null` : applied;
     }
   }
@@ -129,8 +130,8 @@ export function typeTextOf(
     const structuredArgs = Array.isArray(type?.['typeArguments']) ? (type?.['typeArguments'] as Node[]) : undefined;
     const arguments_ =
       structuredArgs !== undefined
-        ? structuredArgs.map((argument) => typeTextOf(argument, use, classOf))
-        : typeArgumentsOf(name).map((argument) => typeTextOf({ name: argument, nullable: argument.endsWith('?') }, use, classOf));
+        ? structuredArgs.map((argument) => typeTextOf(argument, use, classOf, plainEnums))
+        : typeArgumentsOf(name).map((argument) => typeTextOf({ name: argument, nullable: argument.endsWith('?') }, use, classOf, plainEnums));
     // Composing an unresolvable argument into `StateNotifierProvider<unknown, number>` would be a type the kit
     // class's own bound (`N extends StateNotifier<S>`) rejects — not merely imprecise, wrong — so the *whole*
     // type is `unknown` instead: the field-declaration call site already omits the annotation for exactly that
@@ -148,22 +149,22 @@ export function typeTextOf(
   // A `dart:core` collection, spelled with its element types (ADR-0051). Until M11 every `List<T>`, `Set<T>` and
   // `Map<K, V>` was `unknown`, so a signal holding one was typed by inference alone — `signal([])` is `never[]` — and a
   // parameter of one could be read but not used.
-  const record = recordTypeText(name, use, classOf);
+  const record = recordTypeText(name, use, classOf, plainEnums);
   if (record !== undefined) return nullable ? `${record} | null` : record;
 
-  const collection = collectionTypeText(type, name, use, classOf);
+  const collection = collectionTypeText(type, name, use, classOf, plainEnums);
   if (collection !== undefined) return nullable ? `${collection} | null` : collection;
 
   // A function type — `void Function()` (what `VoidCallback` displays as), `int Function(int, String)`. Until M11 every
   // one was `unknown`, so a component that *called* a callback prop (`onChanged()`) was a `tsc` error. Positional
   // parameters only: an optional or named parameter list is left `unknown` rather than approximated.
-  const fn = functionTypeText(name, use, classOf);
+  const fn = functionTypeText(name, use, classOf, plainEnums);
   if (fn !== undefined) return nullable ? `(${fn}) | null` : fn;
 
   // `Future<T>` is a `Promise<T>` and `FutureOr<T>` is `T | Promise<T>` (an async callback's result was `unknown`, and awaiting it gave `unknown`).
   const future = /^(Future|FutureOr)<(.*)>$/s.exec(name);
   if (future !== null && (library === undefined || library === 'dart:async')) {
-    const inner = typeTextOf({ name: future[2] as string, nullable: (future[2] as string).endsWith('?') }, use, classOf);
+    const inner = typeTextOf({ name: future[2] as string, nullable: (future[2] as string).endsWith('?') }, use, classOf, plainEnums);
     const text = future[1] === 'Future' ? `Promise<${inner}>` : `(${inner} | Promise<${inner}>)`;
     return nullable ? `${text} | null` : text;
   }
@@ -173,7 +174,11 @@ export function typeTextOf(
     return nullable ? "import('react').ReactNode | null" : "import('react').ReactNode";
   }
 
-  const base = PRIMITIVES[name] ?? 'unknown';
+  // A plain `logic.EnumDecl` lowers its values to bare string literals (`'day'`), so its TypeScript type is `string`.
+  const isPlainEnum =
+    plainEnums?.has(name) === true &&
+    (library === undefined || (!String(library).startsWith('dart:') && !String(library).startsWith('package:flutter/')));
+  const base = PRIMITIVES[name] ?? (isPlainEnum ? 'string' : 'unknown');
   // Dart's nullable `int?` is `number | null`, not `number | undefined`: Dart has one absent value and it is
   // `null`, and a Dart `null` crossing into JavaScript is still `null`.
   return nullable ? `${base} | null` : base;
@@ -184,6 +189,7 @@ function recordTypeText(
   name: string,
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
+  plainEnums?: ReadonlySet<string>,
 ): string | undefined {
   if (!name.startsWith('(') || !name.endsWith(')')) return undefined;
   const inner = name.slice(1, -1);
@@ -191,14 +197,14 @@ function recordTypeText(
   const positionalText = named === null ? inner : inner.slice(0, named.index).replace(/,\s*$/, '');
   const fields: string[] = [];
   splitTopLevel(positionalText).forEach((part, i) => {
-    fields.push(`readonly $${i + 1}: ${typeTextOf({ name: part, nullable: part.endsWith('?') }, use, classOf)}`);
+    fields.push(`readonly $${i + 1}: ${typeTextOf({ name: part, nullable: part.endsWith('?') }, use, classOf, plainEnums)}`);
   });
   if (named !== null) {
     for (const part of splitTopLevel(named[1] as string)) {
       const at = part.lastIndexOf(' ');
       const type = part.slice(0, at).trim();
       const field = part.slice(at + 1).trim();
-      fields.push(`readonly ${field}: ${typeTextOf({ name: type, nullable: type.endsWith('?') }, use, classOf)}`);
+      fields.push(`readonly ${field}: ${typeTextOf({ name: type, nullable: type.endsWith('?') }, use, classOf, plainEnums)}`);
     }
   }
   return `{ ${fields.join('; ')} }`;
@@ -228,6 +234,7 @@ function functionTypeText(
   name: string,
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
+  plainEnums?: ReadonlySet<string>,
 ): string | undefined {
   const marker = name.indexOf(' Function(');
   if (marker <= 0 || !name.endsWith(')')) return undefined;
@@ -235,11 +242,11 @@ function functionTypeText(
   const inner = name.slice(marker + ' Function('.length, -1);
   if (returnType.includes('Function') || /[{[]/.test(inner) || inner.includes('Function')) return undefined;
   const params = splitTopLevel(inner).map((p, i) => {
-    const typed = typeTextOf({ name: p, nullable: p.endsWith('?') }, use, classOf);
+    const typed = typeTextOf({ name: p, nullable: p.endsWith('?') }, use, classOf, plainEnums);
     // A parameter type this generator cannot name is `any`, not `unknown`: a callback `(x: Dto) => …` is assignable to `(p0: any) => …` and not to `(p0: unknown) => …`.
     return `p${i}: ${typed === 'unknown' ? 'any' : typed}`;
   });
-  const result = typeTextOf({ name: returnType, nullable: returnType.endsWith('?') }, use, classOf);
+  const result = typeTextOf({ name: returnType, nullable: returnType.endsWith('?') }, use, classOf, plainEnums);
   return `(${params.join(', ')}) => ${result}`;
 }
 
@@ -249,23 +256,17 @@ function collectionTypeText(
   name: string,
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
+  plainEnums?: ReadonlySet<string>,
 ): string | undefined {
   const library = type?.['library'];
   if (library !== undefined && library !== 'dart:core') return undefined;
   const base = name.split('<')[0];
   if (base !== 'List' && base !== 'Set' && base !== 'Map' && base !== 'Iterable') return undefined;
-  // The structured array, when the analyzer populated one (`raw_node_emitter.dart`'s own
-  // `includeExternalTypeArguments`, threaded recursively) — preferred over the text fallback below for the
-  // identical reason the kit-generic branch above prefers it: `List<Session>?` inside a field's own declared
-  // type (`FutureProvider<List<Session>?>`) needs `Session`'s own `target` to resolve it to the project
-  // class this generator already emits, which the display-name text alone (`typeArgumentsOf`) cannot carry.
-  // Confirmed directly: without this, `FutureProvider<List<Session>?>` emitted `FutureProvider<unknown[] |
-  // null>` even after the analyzer itself started recording the nested `target` — this function never read it.
   const structuredArgs = Array.isArray(type?.['typeArguments']) ? (type?.['typeArguments'] as Node[]) : undefined;
   const args =
     structuredArgs !== undefined
-      ? structuredArgs.map((argument) => typeTextOf(argument, use, classOf))
-      : typeArgumentsOf(name).map((argument) => typeTextOf({ name: argument, nullable: argument.endsWith('?') }, use, classOf));
+      ? structuredArgs.map((argument) => typeTextOf(argument, use, classOf, plainEnums))
+      : typeArgumentsOf(name).map((argument) => typeTextOf({ name: argument, nullable: argument.endsWith('?') }, use, classOf, plainEnums));
   const need = base === 'Map' ? 2 : 1;
   const filled = args.length === need ? args : Array.from({ length: need }, () => 'unknown');
   const element = filled[0] as string;
@@ -290,13 +291,14 @@ export function signalTypeArgumentOf(
   type: Node | undefined,
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
+  plainEnums?: ReadonlySet<string>,
 ): string | undefined {
   const declared = typeof type?.['name'] === 'string' ? type['name'] : '';
   const nullable = type?.['nullable'] === true || declared.endsWith('?');
   const base = declared.replace(/\?$/, '').split('<')[0];
   const collection = base === 'List' || base === 'Set' || base === 'Map' || base === 'Iterable';
   if (!nullable && !collection) return undefined;
-  const text = typeTextOf(type, use, classOf);
+  const text = typeTextOf(type, use, classOf, plainEnums);
   return text === 'unknown' ? undefined : text;
 }
 
@@ -324,6 +326,7 @@ export function paramListOf(
   use?: (name: string) => string,
   classOf?: (target: NodeId) => string | undefined,
   defaultValueOf?: (param: Node) => string,
+  plainEnums?: ReadonlySet<string>,
 ): string {
   return params
     .map((param) => {
@@ -346,7 +349,7 @@ export function paramListOf(
       const optional = param['required'] === false && defaultNode === undefined ? '?' : '';
       const defaultText = defaultNode !== undefined ? defaultValueOf?.(param) : undefined;
       const defaultClause = defaultText === undefined ? '' : ` = ${defaultText}`;
-      const paramType = typeTextOf(param['type'] as Node | undefined, use, classOf);
+      const paramType = typeTextOf(param['type'] as Node | undefined, use, classOf, plainEnums);
       if (namedOptional) return `${name}: ${paramType} = null as unknown as ${paramType}`;
       return `${name}${optional}: ${paramType}${defaultClause}`;
     })

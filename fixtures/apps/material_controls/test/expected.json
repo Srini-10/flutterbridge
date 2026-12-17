@@ -1,0 +1,67 @@
+{
+  "ControlsDemo": [
+    [
+      "> fav=false",
+      "> chip=false del=0",
+      "> seg=day multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=true",
+      "> chip=false del=0",
+      "> seg=day multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=false del=0",
+      "> seg=day multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=0",
+      "> seg=day multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=1",
+      "> seg=day multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=1",
+      "> seg=week multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=1",
+      "> seg=week multi=2 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=1",
+      "> seg=week multi=3 first=day",
+      "> tile",
+      "> sub"
+    ],
+    [
+      "> fav=false",
+      "> chip=true del=1",
+      "> seg=week multi=2 first=month",
+      "> tile",
+      "> sub"
+    ]
+  ]
+}

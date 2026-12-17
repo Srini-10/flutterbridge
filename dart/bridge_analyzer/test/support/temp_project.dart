@@ -753,6 +753,96 @@ class Slider extends Widget {
   final int? divisions;
 }
 
+class IconButton extends Widget {
+  const IconButton({required this.icon, this.selectedIcon, this.isSelected, this.onPressed, this.tooltip, super.key});
+  final Widget icon;
+  final Widget? selectedIcon;
+  final bool? isSelected;
+  final void Function()? onPressed;
+  final String? tooltip;
+}
+
+enum ListTileControlAffinity { leading, trailing, platform }
+
+class CheckboxListTile extends Widget {
+  const CheckboxListTile({
+    required this.value,
+    required this.onChanged,
+    this.tristate = false,
+    this.title,
+    this.subtitle,
+    this.secondary,
+    this.isThreeLine = false,
+    this.enabled,
+    this.selected = false,
+    this.controlAffinity,
+    super.key,
+  });
+  final bool? value;
+  final void Function(bool?)? onChanged;
+  final bool tristate;
+  final Widget? title;
+  final Widget? subtitle;
+  final Widget? secondary;
+  final bool isThreeLine;
+  final bool? enabled;
+  final bool selected;
+  final ListTileControlAffinity? controlAffinity;
+}
+
+class InputChip extends Widget {
+  const InputChip({
+    required this.label,
+    this.avatar,
+    this.deleteIcon,
+    this.selected = false,
+    this.isEnabled = true,
+    this.onSelected,
+    this.onPressed,
+    this.onDeleted,
+    this.tooltip,
+    super.key,
+  });
+  final Widget label;
+  final Widget? avatar;
+  final Widget? deleteIcon;
+  final bool selected;
+  final bool isEnabled;
+  final void Function(bool)? onSelected;
+  final void Function()? onPressed;
+  final void Function()? onDeleted;
+  final String? tooltip;
+}
+
+class ButtonSegment<T> {
+  const ButtonSegment({required this.value, this.label, this.icon, this.tooltip, this.enabled = true});
+  final T value;
+  final Widget? label;
+  final Widget? icon;
+  final String? tooltip;
+  final bool enabled;
+}
+
+class SegmentedButton<T> extends Widget {
+  const SegmentedButton({
+    required this.segments,
+    required this.selected,
+    this.onSelectionChanged,
+    this.multiSelectionEnabled = false,
+    this.emptySelectionAllowed = false,
+    this.showSelectedIcon = true,
+    this.selectedIcon,
+    super.key,
+  });
+  final List<ButtonSegment<T>> segments;
+  final Set<T> selected;
+  final void Function(Set<T>)? onSelectionChanged;
+  final bool multiSelectionEnabled;
+  final bool emptySelectionAllowed;
+  final bool showSelectedIcon;
+  final Widget? selectedIcon;
+}
+
 class MaterialApp extends Widget {
   const MaterialApp({
     this.home,

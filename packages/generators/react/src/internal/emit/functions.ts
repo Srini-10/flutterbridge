@@ -867,7 +867,7 @@ export function emitFunctionModules(
       // instantiation parsing and would otherwise silently render `Future<int>` as `unknown`. `isAsync`
       // is what drives re-wrapping the result in `Promise<...>` here, at render time.
       const isMemberAsync = method['isAsync'] === true;
-      const valueReturnType = typeTextOf(method['returnType'] as Node | undefined, (rt) => useRuntime(scratch, rt), classOf);
+      const valueReturnType = typeTextOf(method['returnType'] as Node | undefined, (rt) => useRuntime(scratch, rt), classOf, scope.plainEnums);
       const returnType = isMemberAsync ? `Promise<${valueReturnType}>` : valueReturnType;
       // `helperScope`, not the outer `scope` (M10-E): a default value can never actually reference `self`
       // or this method's own parameters (Dart's own rule — a default is a constant expression, evaluated
@@ -882,6 +882,7 @@ export function emitFunctionModules(
         (rt) => useRuntime(scratch, rt),
         classOf,
         (param) => emitExpression(param['defaultValue'] as Node, helperScope),
+        scope.plainEnums,
       );
       // A static method has no receiver at all (M11-A, ADR-0045 §8) — no `self` parameter is synthesized
       // for it, mirroring a plain top-level function's own signature exactly. Dart itself forbids a static
@@ -1073,16 +1074,17 @@ export function emitFunctionModules(
       const fnTypeParams = Array.isArray(fn['typeParameters']) ? (fn['typeParameters'] as string[]) : [];
       for (const tp of fnTypeParams) typeParamScope.add(tp);
       const returnType = isSoleExhaustiveSwitch
-        ? `: ${typeTextOf(fn['returnType'] as Node | undefined, (name) => useRuntime(scratch, name), classOf)}`
+        ? `: ${typeTextOf(fn['returnType'] as Node | undefined, (name) => useRuntime(scratch, name), classOf, scope.plainEnums)}`
         : '';
       const extensionOn = fn['extensionOn'] as Node | undefined;
-      const thisParam = extensionOn === undefined ? '' : `$this: ${typeTextOf(extensionOn, (name) => useRuntime(scratch, name), classOf)}`;
+      const thisParam = extensionOn === undefined ? '' : `$this: ${typeTextOf(extensionOn, (name) => useRuntime(scratch, name), classOf, scope.plainEnums)}`;
       const signature = `(${[thisParam, paramListOf(
         params,
         identifierOf,
         (name) => useRuntime(scratch, name),
         classOf,
         (param) => emitExpression(param['defaultValue'] as Node, fnScope),
+        scope.plainEnums,
       )].filter((part) => part !== '').join(', ')})${returnType}`;
       const lines = emitStatements(body, fnScope);
       for (const tp of fnTypeParams) typeParamScope.delete(tp);

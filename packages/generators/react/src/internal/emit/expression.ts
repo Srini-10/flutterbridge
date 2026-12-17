@@ -358,6 +358,8 @@ export interface EmitScope {
    * `x is Class` is `dartIs(x, Class)`.
    */
   readonly generalClasses: ReadonlyMap<NodeId, { readonly path: string; readonly module: string; readonly name: string }>;
+  /** Names of unambiguous plain `logic.EnumDecl`s (without `library`), whose values lower to `string`. */
+  readonly plainEnums?: ReadonlySet<string>;
   /**
    * Set only while emitting a project-class member helper's own body (ADR-0038, M9-Q) — the receiver
    * every implicit/`this.`-qualified instance-field read inside that body must rewrite to, and the class
@@ -3410,6 +3412,7 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         type,
         (rt) => scope.module.use(RUNTIME, rt),
         (target) => (scope.generalClasses.has(target) ? generalClassName(target, scope) : undefined),
+        scope.plainEnums,
       );
       if (text.includes('unknown')) return operand;
       return `${scope.module.use(RUNTIME, 'dartAs')}<${text}>(${operand}, ($v) => ${test}, ${JSON.stringify(name)})`;

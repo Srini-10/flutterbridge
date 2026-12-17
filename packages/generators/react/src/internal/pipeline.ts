@@ -730,6 +730,18 @@ function rootScope(
   const projectStaticFieldIds = new Set<NodeId>();
   const generalClasses = new Map<NodeId, { readonly path: string; readonly module: string; readonly name: string }>();
 
+  const nonPlainTypes = new Set<string>();
+  for (const decl of context.program.ofKind('logic.ClassDecl') as unknown as Node[]) {
+    if (typeof decl['name'] === 'string') nonPlainTypes.add(decl['name']);
+  }
+  const plainEnums = new Set<string>();
+  for (const decl of context.program.ofKind('logic.EnumDecl') as unknown as Node[]) {
+    if (typeof decl['name'] !== 'string') continue;
+    if (typeof decl['library'] === 'string') nonPlainTypes.add(decl['name']);
+    else plainEnums.add(decl['name']);
+  }
+  for (const name of nonPlainTypes) plainEnums.delete(name);
+
   const scope: EmitScope = {
     module: new ModuleBuilder('<none>'),
     report,
@@ -746,6 +758,7 @@ function rootScope(
     projectClassGetterIds,
     projectStaticFieldIds,
     generalClasses,
+    plainEnums,
     node: (id: NodeId) => context.program.get(id) as AnyUirNode | undefined,
     // A bare reference at the root resolves nothing — every store member reachable here is resolved
     // explicitly, per component, by `declareStoreConsumption` (M7-F), which is the only thing that knows

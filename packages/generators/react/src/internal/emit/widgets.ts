@@ -198,6 +198,13 @@ const WRAP_CROSS_ALIGNMENT: Readonly<Record<string, string>> = {
   center: 'center',
 };
 
+/** `ListTileControlAffinity` — where the control sits inside a `CheckboxListTile`. */
+const CONTROL_AFFINITY: Readonly<Record<string, string>> = {
+  leading: 'leading',
+  trailing: 'trailing',
+  platform: 'platform',
+};
+
 /**
  * The widgets this generator can render, and nothing else.
  *
@@ -623,6 +630,21 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { value: 'value', onChanged: 'onChanged' },
     roles: ['primary', 'onPrimary', 'onSurfaceVariant'],
   },
+  CheckboxListTile: {
+    component: 'CheckboxListTile',
+    props: {
+      value: 'value',
+      onChanged: 'onChanged',
+      tristate: 'tristate',
+      isThreeLine: 'isThreeLine',
+      enabled: 'enabled',
+      selected: 'selected',
+      controlAffinity: 'controlAffinity',
+    },
+    slots: { title: 'title', subtitle: 'subtitle', secondary: 'secondary' },
+    enums: { controlAffinity: CONTROL_AFFINITY },
+    roles: ['onSurface', 'onSurfaceVariant', 'primary', 'onPrimary'],
+  },
   Switch: {
     component: 'Switch',
     props: { value: 'value', onChanged: 'onChanged' },
@@ -701,9 +723,9 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   },
   IconButton: {
     component: 'IconButton',
-    props: { onPressed: 'onPressed', tooltip: 'tooltip' },
-    slots: { icon: 'icon' },
-    roles: ['onSurfaceVariant'],
+    props: { onPressed: 'onPressed', tooltip: 'tooltip', isSelected: 'isSelected' },
+    slots: { icon: 'icon', selectedIcon: 'selectedIcon' },
+    roles: ['onSurfaceVariant', 'primary'],
   },
   FloatingActionButton: {
     component: 'FloatingActionButton',
@@ -841,6 +863,38 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { onPressed: 'onPressed' },
     slots: { label: 'label', avatar: 'avatar' },
     roles: ['secondaryContainer', 'onSecondaryContainer', 'onSurfaceVariant', 'outlineVariant'],
+  },
+  InputChip: {
+    component: 'InputChip',
+    props: {
+      selected: 'selected',
+      isEnabled: 'isEnabled',
+      onSelected: 'onSelected',
+      onPressed: 'onPressed',
+      onDeleted: 'onDeleted',
+      tooltip: 'tooltip',
+    },
+    slots: { label: 'label', avatar: 'avatar', deleteIcon: 'deleteIcon' },
+    roles: ['secondaryContainer', 'onSecondaryContainer', 'onSurfaceVariant', 'outlineVariant'],
+  },
+  SegmentedButton: {
+    component: 'SegmentedButton',
+    props: {
+      selected: 'selected',
+      onSelectionChanged: 'onSelectionChanged',
+      multiSelectionEnabled: 'multiSelectionEnabled',
+      emptySelectionAllowed: 'emptySelectionAllowed',
+      showSelectedIcon: 'showSelectedIcon',
+      direction: 'direction',
+    },
+    slots: { selectedIcon: 'selectedIcon' },
+    enums: { direction: AXIS },
+    roles: ['onSurface', 'outline', 'onSecondaryContainer', 'secondaryContainer'],
+  },
+  ButtonSegment: {
+    component: 'ButtonSegment',
+    props: { value: 'value', enabled: 'enabled', tooltip: 'tooltip' },
+    slots: { label: 'label', icon: 'icon' },
   },
 
   // ── M5-A: found by running real applications ──

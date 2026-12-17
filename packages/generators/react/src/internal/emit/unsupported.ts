@@ -262,11 +262,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
   Draggable: { capability: 'the gesture model, plus drag-and-drop', owner: 'runtime' },
   // Both were "controlled inputs" until M4-F built those. What each still needs is now different, and
   // saying so is the difference between a triage note and an actionable one.
-  CheckboxListTile: {
-    capability: 'a mapping — it is a ListTile and a Checkbox composed, and both exist',
-    owner: 'generator',
-    workaround: 'a `ListTile` with a `Checkbox` in its `trailing` slot renders the same control',
-  },
   DropdownButton: {
     capability: OVERLAY_ROUTE,
     owner: 'schema',
@@ -472,14 +467,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
       '`SegmentedButton`. The catalog and the SDK metrics are in place; only the component is not',
     owner: 'generator',
     workaround: 'a `Row` of `FilterChip`s expresses the same multi-selection and renders today',
-  },
-  SegmentedButton: {
-    capability:
-      'a mapping — its `ButtonSegment`s are already named as its children in the catalog, so the structure ' +
-      'reaches the generator intact. What is missing is the component and the `Set<T>` selection lowering: ' +
-      'a set literal is `BRG1302` in extraction today',
-    owner: 'analyzer',
-    workaround: 'a `Row` of `ChoiceChip`s expresses single selection and renders today',
   },
   FadeInImage: {
     capability:

@@ -35,6 +35,11 @@ Done, on `main` (local only, not pushed):
 - CI workflows moved to Flutter 3.47.0 (not yet run on GitHub); fixture lockfiles committed.
 - ADR-0078: constant `colorSchemeSeed`/`fromSeed` derive the palette; separate dark seed honoured; roles
   written beside `fromSeed` win; unsupported variants are refused. Checked against Flutter (36 colour values).
+- Branch `fix/task1-controls-and-wrappers` (local only, not pushed): fixed N7 single-slot wrapper flattening
+  (`RepaintBoundary`, `Container`, `SizedBox`, `DecoratedBox`), added `IconButton.isSelected`/`selectedIcon`,
+  `CheckboxListTile`, `SegmentedButton`/`ButtonSegment` (with `Set` `.first`/`.last`/`.single`/`.firstOrNull`/`.lastOrNull`
+  and plain-enum `string` type resolution), and `InputChip` (plus `chipStyle` catalog-key fix). Checked against
+  real Flutter (`fixtures/apps/material_controls`). 99 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -47,14 +52,16 @@ outside this repo. Copy the sibling folder `analysis_defaults` too, delete the `
 line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy tool.
 - The raw sample stops at one normalizer error (`BRG2305`, `useLightMode`). To see past it, pass `true`
   in place of `_useLightMode` in `lib/main.dart` → 321 generator errors.
-- Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → **149 errors, 14 root causes**.
-Continue only if counts fall without a similarly large set of new causes appearing.
+- Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → **131 errors,
+  14 root causes** after `fix/task1-controls-and-wrappers` (19 errors fixed; 1 previously-hidden `Focus`
+  inside `RepaintBoundary` exposed). Continue only if counts fall without a similarly large set of new
+  causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 149.** Run the taxonomy, list the exact names, fix the largest general causes first:
-   missing widget parameters (`IconButton.isSelected/selectedIcon`, `Text.style` cases, `Tooltip.preferBelow`),
-   missing widgets (`CheckboxListTile`, `SegmentedButton`, `PopupMenuButton`, slivers, `InputChip`,
-   `DropdownMenu`), `SearchController`, `MaterialApp.themeMode`. Look first for errors that are knock-ons.
+1. **The rest of the 131.** Continue burning down the remaining non-theme causes in `material_3_demo`:
+   `SearchController`/`SearchAnchor`, `DropdownMenu`, `PopupMenuButton`, `MenuAnchor`, slivers
+   (`CustomScrollView`/`SliverPadding`), `BackButton`, `Focus`/`FocusTraversalGroup`, `CarouselView`,
+   `Dialog.fullscreen`. (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
 3. **Preview mode** (decision D3, needs an ADR).
 4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).

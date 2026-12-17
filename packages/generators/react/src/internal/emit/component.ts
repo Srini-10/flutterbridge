@@ -106,7 +106,7 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
       for (const param of params) {
         const paramName = identifierOf(String(param['name'] ?? '_'));
         const optional = param['required'] === true ? '' : '?';
-        module.line(`readonly ${paramName}${optional}: ${typeTextOf(param['type'] as Node | undefined, undefined, classOf)};`);
+        module.line(`readonly ${paramName}${optional}: ${typeTextOf(param['type'] as Node | undefined, undefined, classOf, scope.plainEnums)};`);
       }
     });
     module.line('}');
@@ -999,7 +999,7 @@ function declareLocalSignals(
         propNames.has(paramName) ? `props.${identifierOf(paramName)}` : scope.paramInScope(paramName),
     };
     const initial = node['initial'] === undefined ? 'null' : emitExpression(node['initial'] as Node, initialScope);
-    const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined, (name) => useRuntimeType(module, name));
+    const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined, (name) => useRuntimeType(module, name), undefined, scope.plainEnums);
     module.line(`const [${local}] = ${useState}(() => ${signalFn}${typeArgument === undefined ? '' : `<${typeArgument}>`}(${initial}));`);
   }
 
@@ -1192,7 +1192,7 @@ function declareLocalActions(
     const actionParams = declared
       .map(
         (param) =>
-          `${identifierOf(String(param['name'] ?? '_'))}: ${typeTextOf(param['type'] as Node | undefined, (rt) => useRuntimeType(module, rt))}`,
+          `${identifierOf(String(param['name'] ?? '_'))}: ${typeTextOf(param['type'] as Node | undefined, (rt) => useRuntimeType(module, rt), undefined, scope.plainEnums)}`,
       )
       .join(', ');
 
@@ -1432,6 +1432,7 @@ function childScope(
     projectClassGetterIds: parent.projectClassGetterIds,
     projectStaticFieldIds: parent.projectStaticFieldIds,
     generalClasses: parent.generalClasses,
+    ...(parent.plainEnums === undefined ? {} : { plainEnums: parent.plainEnums }),
     storeAccessRead: (id) => storeInstanceReads.get(id) ?? parent.storeAccessRead(id),
     // Forwarded, not rebuilt: the router is declared once per component and every nested scope inside it
     // refers to that one declaration. Spread rather than assigned, because `exactOptionalPropertyTypes`

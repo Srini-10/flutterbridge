@@ -582,7 +582,8 @@
     {
       "name": "IconButton",
       "slots": [
-        "icon"
+        "icon",
+        "selectedIcon"
       ]
     },
     {
@@ -694,6 +695,14 @@
     },
     {
       "name": "Checkbox"
+    },
+    {
+      "name": "CheckboxListTile",
+      "slots": [
+        "title",
+        "subtitle",
+        "secondary"
+      ]
     },
     {
       "name": "Switch"
@@ -997,12 +1006,23 @@
       ]
     },
     {
+      "name": "InputChip",
+      "slots": [
+        "label",
+        "avatar",
+        "deleteIcon"
+      ]
+    },
+    {
       "name": "ToggleButtons",
       "childrenProp": "children"
     },
     {
       "$comment": "`ButtonSegment` is NOT a Widget — the same shape as NavigationRailDestination. Naming `segments` as the children property is what puts them in the UI tree; see docs/m4/m4g §3.",
       "name": "SegmentedButton",
+      "slots": [
+        "selectedIcon"
+      ],
       "childrenProp": "segments"
     },
     {
@@ -1223,8 +1243,9 @@
         "smallSize": 40.0
       },
       "IconButton": {
-        "$comment": "material/icon_button.dart:995-1012 (the documented _IconButtonDefaultsM3 style) — padding all(8), minimumSize 40x40, iconSize 24, StadiumBorder, elevation 0, transparent background (:1070-1071), foreground onSurfaceVariant (:1074-1083).",
+        "$comment": "material/icon_button.dart:995-1012 (the documented _IconButtonDefaultsM3 style) — padding all(8), minimumSize 40x40, iconSize 24, StadiumBorder, elevation 0, transparent background (:1070-1071), foreground onSurfaceVariant unselected and primary selected (:1074-1083).",
         "colorRole": "onSurfaceVariant",
+        "selectedColorRole": "primary",
         "iconSize": 24.0,
         "minSize": 40.0,
         "padding": 8.0

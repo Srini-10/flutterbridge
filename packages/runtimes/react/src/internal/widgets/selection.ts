@@ -24,10 +24,11 @@
 // Every colour is a token and every dimension comes from `generated/material_metadata.ts` — the catalog's
 // transcription of Flutter's own defaults classes.
 
-import { createElement, type CSSProperties, type ReactElement } from 'react';
+import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { componentDefault } from '../generated/material_metadata.js';
 import { useThemeSurface } from '../react/theme.js';
+import { ListTile } from './material_components.js';
 
 const num = (component: string, field: string): number => Number(componentDefault(component, field));
 const role = (component: string, field: string): string => String(componentDefault(component, field));
@@ -73,6 +74,81 @@ export function Checkbox(props: CheckboxProps): ReactElement {
     style,
     onChange: (event: { target: { checked: boolean } }): void => props.onChanged?.(event.target.checked),
   });
+}
+
+/** Where the checkbox sits on a {@link CheckboxListTile}. Flutter's `ListTileControlAffinity`. */
+export type ListTileControlAffinity = 'leading' | 'trailing' | 'platform';
+
+/** Props for {@link CheckboxListTile}. Flutter's `CheckboxListTile`. */
+export interface CheckboxListTileProps {
+  /** Whether the box is ticked. `null` renders indeterminate when {@link tristate} is `true`. */
+  readonly value?: boolean | null;
+  /** Called with the next value (`false → true → (tristate ? null : false)`). **`null`/`undefined` disables**. */
+  readonly onChanged?: ((value: boolean | null) => void) | null | undefined;
+  /** Whether clicking cycles through three states (`false → true → null → false`). */
+  readonly tristate?: boolean;
+  /** The primary line. Flutter's `title` slot. */
+  readonly title?: ReactNode;
+  /** The secondary line. Flutter's `subtitle` slot. */
+  readonly subtitle?: ReactNode;
+  /** A widget placed opposite the checkbox. Flutter's `secondary` slot. */
+  readonly secondary?: ReactNode;
+  /** Whether the tile is laid out for three lines. */
+  readonly isThreeLine?: boolean;
+  /** Explicit override for whether the tile is interactive. Defaults to `onChanged != null`. */
+  readonly enabled?: boolean | null | undefined;
+  /** Whether the tile itself is styled as selected. */
+  readonly selected?: boolean;
+  /** Where to place the checkbox relative to {@link secondary}. Defaults to `'platform'` (trailing). */
+  readonly controlAffinity?: ListTileControlAffinity;
+}
+
+/**
+ * Flutter's `CheckboxListTile` — a {@link ListTile} paired with a {@link Checkbox} where tapping anywhere on
+ * the tile cycles the value identically to tapping the checkbox (`checkbox_list_tile.dart:527-633`).
+ *
+ * @param props - see {@link CheckboxListTileProps}.
+ * @returns the tile.
+ */
+export function CheckboxListTile(props: CheckboxListTileProps): ReactElement {
+  const hasCallback = props.onChanged !== undefined && props.onChanged !== null;
+  const interactive = (props.enabled ?? hasCallback) && hasCallback;
+  const tristate = props.tristate === true;
+
+  const handleToggle = (): void => {
+    if (!interactive) return;
+    const next = props.value === false ? true : props.value === true ? (tristate ? null : false) : false;
+    props.onChanged?.(next);
+  };
+
+  // Stop click bubbling from the inner checkbox so clicking the box itself toggles once rather than twice.
+  const control = createElement(
+    'span',
+    { onClick: (event: { stopPropagation(): void }): void => event.stopPropagation() },
+    createElement(Checkbox, {
+      ...(props.value === undefined ? {} : { value: props.value }),
+      ...(interactive ? { onChanged: () => handleToggle() } : {}),
+    }),
+  );
+
+  const affinity = props.controlAffinity ?? 'platform';
+  const leading = affinity === 'leading' ? control : props.secondary;
+  const trailing = affinity === 'leading' ? props.secondary : control;
+
+  return createElement(
+    'div',
+    {
+      onClick: interactive ? handleToggle : undefined,
+      style: { cursor: interactive ? 'pointer' : 'default' },
+    },
+    createElement(ListTile, {
+      leading,
+      title: props.title,
+      subtitle: props.subtitle,
+      trailing,
+      ...(props.isThreeLine === undefined ? {} : { isThreeLine: props.isThreeLine }),
+    }),
+  );
 }
 
 /** Props for {@link Switch}. Flutter's `Switch`. */

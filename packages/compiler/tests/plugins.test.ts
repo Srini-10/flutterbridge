@@ -218,4 +218,34 @@ describe('N7 flattens transparent wrappers — through metadata, not knowledge',
     expect(once.program.ofKind('ui.Element')).toHaveLength(0);
     expect(twice.program.toNdjson()).toBe(once.program.toNdjson());
   });
+
+  it('a single-slot wrapper (the real analyzer shape: Container/RepaintBoundary with slots.child) collapses too', async () => {
+    const registry = WidgetRegistry.from((await materialHost()).plugins);
+    const slotted = (id: string, name: string, child: Record<string, unknown>, constructorName?: string): AnyUirNode =>
+      ({
+        id,
+        kind: 'ui.Element',
+        span,
+        component: {
+          name,
+          library: FLUTTER,
+          userDefined: false,
+          ...(constructorName === undefined ? {} : { constructorName }),
+        },
+        slots: { child },
+      }) as unknown as AnyUirNode;
+
+    const repaint = flatten(Program.of([slotted('r', 'RepaintBoundary', text('t'))]), registry);
+    expect(repaint.program.ofKind('ui.Element')).toHaveLength(0);
+    expect(repaint.program.ofKind('ui.Text')).toHaveLength(1);
+    expect(repaint.diagnostics.map((d) => d.code)).toEqual(['BRG2109']);
+
+    const container = flatten(Program.of([slotted('c', 'Container', text('t'))]), registry);
+    expect(container.program.ofKind('ui.Element')).toHaveLength(0);
+    expect(container.diagnostics.map((d) => d.code)).toEqual(['BRG2109']);
+
+    // Named constructors such as `SizedBox.expand` carry behaviour without props and must stay.
+    const expand = Program.of([slotted('s', 'SizedBox', text('t'), 'expand')]);
+    expect(flatten(expand, registry).program).toBe(expand);
+  });
 });

@@ -337,6 +337,10 @@ export interface IconButtonProps {
   readonly onPressed?: (() => void) | null | undefined;
   /** The icon. Flutter's `icon` slot. */
   readonly icon?: ReactNode;
+  /** The icon shown when {@link isSelected} is `true`. Flutter's `selectedIcon` slot. */
+  readonly selectedIcon?: ReactNode;
+  /** Whether a toggleable icon button is selected (`undefined` for a normal button). Flutter's `isSelected`. */
+  readonly isSelected?: boolean | undefined;
   /** The accessible name. Flutter's `tooltip`, which is also what a screen reader reads. */
   readonly tooltip?: string;
 }
@@ -348,16 +352,21 @@ export interface IconButtonProps {
  * its tooltip, so a converted app without it is a button a screen reader announces as "button". Flutter's own
  * `IconButton` does exactly this — it wraps the icon in a `Tooltip` *and* a `Semantics` node.
  *
+ * When `isSelected` is provided, it behaves as a toggle button (`icon_button.dart:136-138`): rendering
+ * `selectedIcon` when `isSelected` is `true` and `selectedIcon` is present, and otherwise `icon`.
+ *
  * `type="button"` for the reason `ElevatedButton` states: a `<button>` inside a `<form>` submits by default,
  * and an app bar's action button inside a form screen would reload the page.
  *
  * @param props - see {@link IconButtonProps}.
  * @returns the button.
- * @throws RuntimeError - `BRG4006` if the theme defines no `onSurfaceVariant`.
+ * @throws RuntimeError - `BRG4006` if the theme defines no `onSurfaceVariant` (or `primary` when selected).
  */
 export function IconButton(props: IconButtonProps): ReactElement {
   const theme = useThemeSurface();
   const onPressed = props.onPressed ?? null;
+  const selected = props.isSelected === true;
+  const content = selected && props.selectedIcon !== undefined ? props.selectedIcon : props.icon;
   const style: CSSProperties = {
     display: 'inline-flex',
     alignItems: 'center',
@@ -369,7 +378,7 @@ export function IconButton(props: IconButtonProps): ReactElement {
     borderRadius: '50%',
     border: 'none',
     background: 'transparent',
-    color: theme.color(role('IconButton', 'colorRole')),
+    color: theme.color(role('IconButton', selected ? 'selectedColorRole' : 'colorRole')),
     boxSizing: 'border-box',
   };
   return createElement(
@@ -379,9 +388,10 @@ export function IconButton(props: IconButtonProps): ReactElement {
       style,
       disabled: onPressed === null,
       onClick: onPressed ?? undefined,
+      ...(props.isSelected === undefined ? {} : { 'aria-pressed': selected }),
       ...(props.tooltip === undefined ? {} : { title: props.tooltip, 'aria-label': props.tooltip }),
     },
-    props.icon,
+    content,
   );
 }
 

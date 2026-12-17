@@ -99,7 +99,7 @@ export function emitStore(store: Node, module: ModuleBuilder, scope: EmitScope):
     for (const [id, local] of signals) {
       const node = scope.node(id) as unknown as Node;
       const initial = node['initial'] === undefined ? 'null' : emitExpression(node['initial'] as Node, inner);
-      const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined);
+      const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined, undefined, undefined, scope.plainEnums);
       module.line(`const ${local} = signal${typeArgument === undefined ? '' : `<${typeArgument}>`}(${initial});`);
     }
     for (const [id, local] of derived) {
@@ -215,6 +215,7 @@ function storeScope(
     projectClassGetterIds: parent.projectClassGetterIds,
     projectStaticFieldIds: parent.projectStaticFieldIds,
     generalClasses: parent.generalClasses,
+    ...(parent.plainEnums === undefined ? {} : { plainEnums: parent.plainEnums }),
     storeAccessRead: (id) => parent.storeAccessRead(id),
     node: parent.node.bind(parent),
     isStoreOwned: (id) => parent.isStoreOwned(id),

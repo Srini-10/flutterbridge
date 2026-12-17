@@ -729,6 +729,46 @@ class Screen extends StatelessWidget {
       }
     });
 
+    test('IconButton.selectedIcon and CheckboxListTile slots are extracted as slots, not props', () async {
+      final Extracted app = await extract('''
+import 'package:flutter/material.dart';
+
+class Screen extends StatelessWidget {
+  const Screen({super.key});
+  @override
+  Widget build(BuildContext context) => Column(
+    children: <Widget>[
+      IconButton(
+        isSelected: true,
+        icon: const Text('off'),
+        selectedIcon: const Text('on'),
+        onPressed: () {},
+      ),
+      CheckboxListTile(
+        value: false,
+        title: const Text('Title'),
+        subtitle: const Text('Sub'),
+        secondary: const Text('Sec'),
+        onChanged: (bool? v) {},
+      ),
+    ],
+  );
+}
+''');
+
+      expect(app.errors, isEmpty);
+      final Map<String, dynamic> iconBtn = app.ofKind('ui.Element').firstWhere(
+        (Map<String, dynamic> e) => (e['component']! as Map<String, dynamic>)['name'] == 'IconButton',
+      );
+      expect((iconBtn['slots']! as Map<String, dynamic>).keys, containsAll(<String>['icon', 'selectedIcon']));
+      expect((iconBtn['props']! as Map<String, dynamic>).containsKey('isSelected'), isTrue);
+
+      final Map<String, dynamic> tile = app.ofKind('ui.Element').firstWhere(
+        (Map<String, dynamic> e) => (e['component']! as Map<String, dynamic>)['name'] == 'CheckboxListTile',
+      );
+      expect((tile['slots']! as Map<String, dynamic>).keys, containsAll(<String>['title', 'subtitle', 'secondary']));
+    });
+
     test('children keep source order — it is the order they appear on screen', () async {
       final Extracted app = await extract(counterApp);
 

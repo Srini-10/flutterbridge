@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   Checkbox,
+  CheckboxListTile,
   FocusNode,
   Form,
   InputDecoration,
@@ -320,5 +321,60 @@ describe('selection controls are controlled, and a null callback disables them',
   it('a continuous slider takes any value', () => {
     const input = field(app(createElement(Slider, { value: 0.5, onChanged: vi.fn() })));
     expect(input.getAttribute('step')).toBe('any');
+  });
+
+  it('CheckboxListTile cycles tristate values when either the row or the box is clicked', () => {
+    const calls: Array<boolean | null> = [];
+    const container = app(
+      createElement(CheckboxListTile, {
+        value: false,
+        tristate: true,
+        title: createElement('span', null, 'Opt'),
+        onChanged: (v) => calls.push(v),
+      }),
+    );
+    const input = field(container) as HTMLInputElement;
+    // Clicking the checkbox directly fires once (does not bubble to double-toggle).
+    act(() => input.click());
+    expect(calls).toEqual([true]);
+
+    // Clicking the tile row when value=true and tristate=true produces null.
+    const container2 = app(
+      createElement(CheckboxListTile, {
+        value: true,
+        tristate: true,
+        title: createElement('span', null, 'Opt 2'),
+        onChanged: (v) => calls.push(v),
+      }),
+    );
+    act(() => (container2.querySelector('span') as HTMLElement).closest('div')!.click());
+    expect(calls).toEqual([true, null]);
+
+    // Null -> false.
+    const container3 = app(
+      createElement(CheckboxListTile, {
+        value: null,
+        tristate: true,
+        title: createElement('span', null, 'Opt 3'),
+        onChanged: (v) => calls.push(v),
+      }),
+    );
+    act(() => (field(container3) as HTMLInputElement).click());
+    expect(calls).toEqual([true, null, false]);
+  });
+
+  it('CheckboxListTile with onChanged null disables the control and places leading/trailing per affinity', () => {
+    const disabled = app(
+      createElement(CheckboxListTile, {
+        value: true,
+        onChanged: null,
+        title: createElement('span', null, 'Disabled'),
+        secondary: createElement('span', null, 'Sec'),
+        controlAffinity: 'leading',
+      }),
+    );
+    expect((field(disabled) as HTMLInputElement).disabled).toBe(true);
+    const textOrder = disabled.textContent;
+    expect(textOrder).toBe('DisabledSec');
   });
 });

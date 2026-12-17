@@ -345,6 +345,39 @@ describe('the shell buttons', () => {
     expect(only(themed(createElement(FloatingActionButton, { onPressed: () => {} }))).getAttribute('type')).toBe('button');
   });
 
+  it('a toggleable IconButton switches between icon and selectedIcon and sets aria-pressed', () => {
+    const unselected = only(
+      themed(
+        createElement(IconButton, {
+          isSelected: false,
+          icon: createElement('span', null, 'off'),
+          selectedIcon: createElement('span', null, 'on'),
+          onPressed: () => {},
+        }),
+      ),
+    );
+    expect(unselected.textContent).toBe('off');
+    expect(unselected.getAttribute('aria-pressed')).toBe('false');
+
+    const selected = only(
+      themed(
+        createElement(IconButton, {
+          isSelected: true,
+          icon: createElement('span', null, 'off'),
+          selectedIcon: createElement('span', null, 'on'),
+          onPressed: () => {},
+        }),
+      ),
+    );
+    expect(selected.textContent).toBe('on');
+    expect(selected.getAttribute('aria-pressed')).toBe('true');
+    // Falls back to `icon` when `selectedIcon` is omitted.
+    const fallback = only(
+      themed(createElement(IconButton, { isSelected: true, icon: createElement('span', null, 'only'), onPressed: () => {} })),
+    );
+    expect(fallback.textContent).toBe('only');
+  });
+
   it('a FloatingActionButton is 56 square, 40 when mini, and a stadium when extended', () => {
     const regular = only(themed(createElement(FloatingActionButton, { onPressed: () => {} })));
     expect(regular.style.width).toBe(`${size('FloatingActionButton', 'size')}px`);

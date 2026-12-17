@@ -177,6 +177,7 @@ export const COMPONENT_DEFAULTS: Readonly<Record<string, Readonly<Record<string,
       "iconSize": 24.0,
       "minSize": 40.0,
       "padding": 8.0,
+      "selectedColorRole": "primary",
     },
     "InputDecorator": {
       "borderColorRole": "onSurfaceVariant",
