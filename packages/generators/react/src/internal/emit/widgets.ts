@@ -1021,6 +1021,19 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { scrollDirection: 'scrollDirection', reverse: 'reverse' },
     enums: { scrollDirection: AXIS },
   },
+  CarouselView: {
+    component: 'CarouselView',
+    props: {
+      itemExtent: 'itemExtent',
+      shrinkExtent: 'shrinkExtent',
+      itemSnapping: 'itemSnapping',
+      scrollDirection: 'scrollDirection',
+      reverse: 'reverse',
+      onTap: 'onTap',
+      padding: 'padding',
+    },
+    enums: { scrollDirection: AXIS },
+  },
 
   // ── M4-I: expansion, tabs and the selectable chips ──
   //

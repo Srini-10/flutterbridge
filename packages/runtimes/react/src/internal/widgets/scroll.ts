@@ -361,3 +361,82 @@ export function PageView(props: PageViewProps): ReactElement {
     Children.map(props.children, (child) => createElement('div', { style: page }, child)),
   );
 }
+
+/** Props for {@link CarouselView}. Flutter's `CarouselView`. */
+export interface CarouselViewProps {
+  /** Main-axis size of each item in logical pixels. */
+  readonly itemExtent?: number;
+  /** Minimum main-axis size when an item shrinks. */
+  readonly shrinkExtent?: number;
+  /** Whether scrolling snaps to item boundaries. Defaults to `false`. */
+  readonly itemSnapping?: boolean;
+  /** Scroll axis — `'horizontal'` (the default) or `'vertical'`. */
+  readonly scrollDirection?: 'horizontal' | 'vertical';
+  /** Whether items flow in reverse order. Defaults to `false`. */
+  readonly reverse?: boolean;
+  /** Called with the item index when an item is tapped. */
+  readonly onTap?: ((index: number) => void) | undefined;
+  /** Outer padding around each item. */
+  readonly padding?: EdgeInsets;
+  /** Item children. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * Flutter's `CarouselView` — a scrollable strip of fixed-extent cards with optional snapping.
+ */
+export function CarouselView(props: CarouselViewProps): ReactElement {
+  const horizontal = (props.scrollDirection ?? 'horizontal') === 'horizontal';
+  const snapping = props.itemSnapping === true;
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: horizontal
+      ? props.reverse === true
+        ? 'row-reverse'
+        : 'row'
+      : props.reverse === true
+        ? 'column-reverse'
+        : 'column',
+    gap: 8,
+    overflowX: horizontal ? 'auto' : 'hidden',
+    overflowY: horizontal ? 'hidden' : 'auto',
+    ...(snapping ? { scrollSnapType: `${horizontal ? 'x' : 'y'} mandatory` } : {}),
+    height: '100%',
+    width: '100%',
+  };
+
+  const itemPadding = props.padding === undefined ? undefined : edgeInsetsStyle(props.padding, 'padding');
+  const extent = props.itemExtent ?? 200;
+  const itemStyle: CSSProperties = {
+    flexShrink: 0,
+    overflow: 'hidden',
+    ...(horizontal
+      ? {
+          width: extent,
+          ...(props.shrinkExtent === undefined ? {} : { minWidth: props.shrinkExtent }),
+          height: '100%',
+        }
+      : {
+          height: extent,
+          ...(props.shrinkExtent === undefined ? {} : { minHeight: props.shrinkExtent }),
+          width: '100%',
+        }),
+    ...(snapping ? { scrollSnapAlign: 'start' } : {}),
+    ...(itemPadding ?? {}),
+  };
+
+  return createElement(
+    'div',
+    { style },
+    Children.map(props.children, (child, index) =>
+      createElement(
+        'div',
+        {
+          style: props.onTap === undefined ? itemStyle : { ...itemStyle, cursor: 'pointer' },
+          onClick: props.onTap === undefined ? undefined : () => props.onTap?.(index),
+        },
+        child,
+      ),
+    ),
+  );
+}

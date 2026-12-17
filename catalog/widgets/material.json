@@ -412,6 +412,9 @@
       ]
     },
     {
+      "name": "CarouselView"
+    },
+    {
       "name": "PopupMenuButton",
       "slots": [
         "icon",

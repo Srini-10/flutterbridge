@@ -133,6 +133,14 @@ export class BoxConstraints implements BoxConstraintsOptions {
     });
   }
 
+  /** A box tight on the specified `width` and/or `height` — Flutter's `BoxConstraints.tightFor`. */
+  public static tightFor(options: { readonly width?: number; readonly height?: number } = {}): BoxConstraints {
+    return new BoxConstraints({
+      ...(options.width === undefined ? {} : { minWidth: options.width, maxWidth: options.width }),
+      ...(options.height === undefined ? {} : { minHeight: options.height, maxHeight: options.height }),
+    });
+  }
+
   /** A box no larger than `width` × `height` — Flutter's `BoxConstraints.loose`. */
   public static loose(size: { readonly width: number; readonly height: number }): BoxConstraints {
     return new BoxConstraints({ maxWidth: size.width, maxHeight: size.height });

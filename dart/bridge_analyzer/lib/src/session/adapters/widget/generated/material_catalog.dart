@@ -124,6 +124,7 @@ abstract final class MaterialCatalog {
   'BackButton': WidgetEntry(name: 'BackButton'),
   'DropdownMenu': WidgetEntry(name: 'DropdownMenu', slots: <String>{'label', 'leadingIcon', 'trailingIcon', 'selectedTrailingIcon'}),
   'SearchAnchor': WidgetEntry(name: 'SearchAnchor', slots: <String>{'barLeading', 'viewLeading'}),
+  'CarouselView': WidgetEntry(name: 'CarouselView'),
   'PopupMenuButton': WidgetEntry(name: 'PopupMenuButton', slots: <String>{'icon', 'child'}),
   'PopupMenuItem': WidgetEntry(name: 'PopupMenuItem', slots: <String>{'child'}),
   'PopupMenuDivider': WidgetEntry(name: 'PopupMenuDivider'),

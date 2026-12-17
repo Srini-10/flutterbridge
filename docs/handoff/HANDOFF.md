@@ -68,7 +68,11 @@ Done, on `main` (local only, not pushed):
   `openView()`, `closeView([selectedText])`, `clear()`, `dispose()`), `TextSelection` + `TextEditingValue`,
   `ListTile.onTap`/`enabled`, `Iterable<Widget>`/`FutureOr` builder recognition in `widget_extractor.dart`, and
   `bind.Param` fallback to `scope.paramInScope(name)` in `component.ts`. Checked against real Flutter
-  (`fixtures/apps/search_anchor_controller`). 116 widgets compile now.
+  (`fixtures/apps/search_anchor_controller`).
+- Branch `fix/task1-carousel-view` (local only, built atop `fix/task1-search-anchor-controller`, not pushed):
+  added `CarouselView` (`itemExtent`, `shrinkExtent`, `itemSnapping`, `scrollDirection`, `reverse`, `onTap`,
+  `padding`) and `BoxConstraints.tightFor`. Checked against real Flutter (`fixtures/apps/carousel_view`).
+  117 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -84,13 +88,13 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 - Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → 131 errors
   (`fix/task1-controls-and-wrappers`) → 128 errors (`fix/task1-dialogs-focus-controllers`) → 125 errors
   (`fix/task1-menus-back-textstyle`) → 117 errors (`fix/task1-radio-translation-clipboard`) → 113 errors
-  (`fix/task1-popup-menu-anchor`) → **103 errors, 14 root causes** (`fix/task1-search-anchor-controller`:
-  `SearchAnchor.bar` 1→0, `SearchController` members 9→0).
+  (`fix/task1-popup-menu-anchor`) → 103 errors (`fix/task1-search-anchor-controller`) → **101 errors,
+  14 root causes** (`fix/task1-carousel-view`: `CarouselView` 2→0).
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 103.** Continue burning down the remaining non-theme causes in `material_3_demo`:
-   slivers (`CustomScrollView`/`SliverPadding`), `CarouselView`, `SnackBar`, `AnimatedBuilder`.
+1. **The rest of the 101.** Continue burning down the remaining non-theme causes in `material_3_demo`:
+   slivers (`CustomScrollView`/`SliverPadding`), `SnackBar`, `AnimatedBuilder`.
    (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
 3. **Preview mode** (decision D3, needs an ADR).

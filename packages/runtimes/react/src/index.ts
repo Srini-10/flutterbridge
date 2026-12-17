@@ -428,6 +428,8 @@ export {
   type SingleChildScrollViewProps,
   PageView,
   type PageViewProps,
+  CarouselView,
+  type CarouselViewProps,
 } from './internal/widgets/scroll.js';
 
 // ── Material components (M4-D) ────────────────────────────────────────────────────────────────────
