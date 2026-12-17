@@ -81,7 +81,7 @@ type Node = Record<string, unknown>;
  * fell through the library check below and refused, even though the kit had carried the exact shape it
  * needed since M4-H.
  */
-const SDK_VALUE_TYPES: ReadonlySet<string> = new Set(['dart:core#Duration']);
+const SDK_VALUE_TYPES: ReadonlySet<string> = new Set(['dart:core#Duration', 'dart:ui#TextAlign']);
 
 /**
  * Whether a constructed type is provided by the runtime kit, and so must be imported from it.

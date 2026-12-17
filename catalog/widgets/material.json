@@ -387,6 +387,24 @@
       "childrenProp": "children"
     },
     {
+      "name": "DefaultTextStyle",
+      "slots": [
+        "child"
+      ]
+    },
+    {
+      "name": "BackButton"
+    },
+    {
+      "name": "DropdownMenu",
+      "slots": [
+        "label",
+        "leadingIcon",
+        "trailingIcon",
+        "selectedTrailingIcon"
+      ]
+    },
+    {
       "name": "Dialog",
       "slots": [
         "child"

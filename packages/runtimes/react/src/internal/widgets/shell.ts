@@ -40,6 +40,7 @@ import { createElement, type CSSProperties, type ReactElement, type ReactNode } 
 
 import { extent, type Size } from '../layout/constraints.js';
 import { componentDefault } from '../generated/material_metadata.js';
+import { useRouterOptional } from '../react/context.js';
 import { useThemeSurface } from '../react/theme.js';
 import { typographyIfDefined } from '../theme/surface.js';
 
@@ -392,6 +393,68 @@ export function IconButton(props: IconButtonProps): ReactElement {
       ...(props.tooltip === undefined ? {} : { title: props.tooltip, 'aria-label': props.tooltip }),
     },
     content,
+  );
+}
+
+/** Props for {@link BackButton}. */
+export interface BackButtonProps {
+  /** Optional custom press handler; defaults to `router?.pop()` when `canPop` is true. */
+  readonly onPressed?: (() => void) | null | undefined;
+}
+
+/**
+ * Flutter's `BackButton` — renders a standard back icon button that pops the enclosing router if
+ * `canPop` is true (matching `Navigator.maybePop`), or calls `onPressed` when provided.
+ *
+ * @param props - see {@link BackButtonProps}.
+ * @returns the back button element.
+ * @throws RuntimeError - `BRG4006` if the theme defines no `onSurfaceVariant`.
+ */
+export function BackButton(props: BackButtonProps): ReactElement {
+  const theme = useThemeSurface();
+  const router = useRouterOptional();
+  const style: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: size('IconButton', 'minSize'),
+    minHeight: size('IconButton', 'minSize'),
+    padding: size('IconButton', 'padding'),
+    borderRadius: '50%',
+    border: 'none',
+    background: 'transparent',
+    color: theme.color(role('IconButton', 'colorRole')),
+    boxSizing: 'border-box',
+  };
+  const onClick = (): void => {
+    if (props.onPressed != null) {
+      props.onPressed();
+    } else if (router?.canPop.get() === true) {
+      router.pop();
+    }
+  };
+  return createElement(
+    'button',
+    {
+      type: 'button',
+      style,
+      title: 'Back',
+      'aria-label': 'Back',
+      onClick,
+    },
+    createElement(
+      'svg',
+      {
+        width: 24,
+        height: 24,
+        viewBox: '0 0 24 24',
+        fill: 'currentColor',
+        'aria-hidden': 'true',
+      },
+      createElement('path', {
+        d: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+      }),
+    ),
   );
 }
 

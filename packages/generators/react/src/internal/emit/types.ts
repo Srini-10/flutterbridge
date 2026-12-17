@@ -120,8 +120,16 @@ export function typeTextOf(
   // package URI, never `dart:core`, confirmed directly against real Continuum evidence (no such class
   // exists there, but the check does not rely on that — it is sound regardless).
   const library = type?.['library'];
-  // A class of a package the kit mirrors (`Dio`, `Response<T>`, `DioException`): the runtime's own class, with its type arguments (ADR-0075).
-  const kitName = kitPackageClass(library, name);
+  // A class of a package the kit mirrors (`Dio`, `Response<T>`, `DioException`) or generic Flutter kit type (`DropdownMenuEntry<T>`).
+  const bareName = name.split('<')[0] ?? name;
+  const kitName =
+    kitPackageClass(library, name) ??
+    (bareName === 'DropdownMenuEntry' &&
+    (library === undefined ||
+      library === 'package:flutter/src/material/dropdown_menu.dart' ||
+      library === 'package:flutter/material.dart')
+      ? 'DropdownMenuEntry'
+      : undefined);
   if (use !== undefined && kitName !== undefined) {
     const base = use(kitName);
     // The structured array (a class's own `superclass` field carries one even though it, itself, is external —
@@ -142,7 +150,10 @@ export function typeTextOf(
     // type is `unknown` instead: the field-declaration call site already omits the annotation for exactly that
     // text and lets `tsc`'s own constructor-argument inference supply the real one, which it can, from the
     // initializer this annotation would only get in the way of.
-    if (arguments_.includes('unknown')) return nullable ? 'unknown | null' : 'unknown';
+    if (arguments_.includes('unknown')) {
+      if (kitName === 'DropdownMenuEntry') return nullable ? `${base} | null` : base;
+      return nullable ? 'unknown | null' : 'unknown';
+    }
     const applied = arguments_.length === 0 ? base : `${base}<${arguments_.join(', ')}>`;
     return nullable ? `${applied} | null` : applied;
   }

@@ -272,3 +272,15 @@ export function useRouter(): RouterInstance {
   if (router === null) throw missingProvider('the router', 'RouterProvider');
   return router;
 }
+
+/**
+ * Reads the router provided by an enclosing {@link RouterProvider}, or `null` when none is mounted.
+ *
+ * Used by {@link BackButton} so it matches Flutter's `Navigator.maybePop(context)` without throwing
+ * when rendered outside a router.
+ *
+ * @returns the router, or `null`.
+ */
+export function useRouterOptional(): RouterInstance | null {
+  return useContext(RouterContext);
+}

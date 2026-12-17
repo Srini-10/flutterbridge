@@ -13,6 +13,8 @@ import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { catchTypeTest, compilePattern, emitBindingValue, emitExpression, scopeWithNames, markValueUnused, setStatementLowering, type EmitScope } from './expression.js';
 import { identifierOf } from './module.js';
 import { readsCallSiteState, routeNameOf, screenKeyFor } from './routes.js';
+import { useRuntimeType } from './runtime.js';
+import { typeTextOf } from './types.js';
 import { opaqueDetailOf, opaqueReasonSuffix } from './unsupported.js';
 
 type Node = Record<string, unknown>;
@@ -203,6 +205,21 @@ export function emitStatement(statement: Stmt | Node | undefined, scope: EmitSco
       // scope, which is not what any Dart local means. A `final` with no initializer cannot be `const`.
       const keyword = node['isFinal'] === true ? 'const' : 'let';
       if (initializer === undefined) return [`let ${name};`];
+      const initNode = initializer as Node;
+      if (kindOf(initNode) === 'logic.ListLit' && asArray(initNode['elements']).length === 0) {
+        const classOf = (target: string): string | undefined => {
+          const info = scope.generalClasses.get(target as never) ?? scope.classModules.get(target as never);
+          if (info === undefined) return undefined;
+          return info.path === scope.module.path ? info.name : scope.module.use(info.module, info.name, { typeOnly: true });
+        };
+        const typeText = typeTextOf(
+          node['type'] as Node | undefined,
+          (rt) => useRuntimeType(scope.module, rt),
+          classOf,
+          scope.plainEnums,
+        );
+        return [`${keyword} ${name}: ${typeText} = [];`];
+      }
       return [`${keyword} ${name} = ${emitExpression(initializer as Node, scope)};`];
     }
 

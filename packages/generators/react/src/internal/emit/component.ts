@@ -65,6 +65,14 @@ export interface ComponentScope extends EmitScope {
   readonly signals: ReadonlyMap<NodeId, string>;
 }
 
+function componentClassOf(module: ModuleBuilder, scope: EmitScope): (target: NodeId) => string | undefined {
+  return (target: NodeId): string | undefined => {
+    const info = scope.generalClasses.get(target) ?? scope.classModules.get(target);
+    if (info === undefined) return undefined;
+    return info.path === module.path ? info.name : module.use(info.module, info.name, { typeOnly: true });
+  };
+}
+
 /**
  * Emits a `ui.Component` into `module`.
  *
@@ -98,11 +106,7 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
       // A project-class-typed prop (ADR-0034): a same-file class needs no import; a cross-file one goes
       // through `module.use`, the identical same-file/cross-file split `functions.ts`'s own `classOf`
       // closure and `expression.ts`'s `functionModules` lookup both already use.
-      const classOf = (target: NodeId): string | undefined => {
-        const info = scope.classModules.get(target);
-        if (info === undefined) return undefined;
-        return info.path === module.path ? info.name : module.use(info.module, info.name, { typeOnly: true });
-      };
+      const classOf = componentClassOf(module, scope);
       for (const param of params) {
         const paramName = identifierOf(String(param['name'] ?? '_'));
         const optional = param['required'] === true ? '' : '?';
@@ -999,7 +1003,7 @@ function declareLocalSignals(
         propNames.has(paramName) ? `props.${identifierOf(paramName)}` : scope.paramInScope(paramName),
     };
     const initial = node['initial'] === undefined ? 'null' : emitExpression(node['initial'] as Node, initialScope);
-    const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined, (name) => useRuntimeType(module, name), undefined, scope.plainEnums);
+    const typeArgument = signalTypeArgumentOf(node['type'] as Node | undefined, (name) => useRuntimeType(module, name), componentClassOf(module, scope), scope.plainEnums);
     module.line(`const [${local}] = ${useState}(() => ${signalFn}${typeArgument === undefined ? '' : `<${typeArgument}>`}(${initial}));`);
   }
 
@@ -1192,7 +1196,7 @@ function declareLocalActions(
     const actionParams = declared
       .map(
         (param) =>
-          `${identifierOf(String(param['name'] ?? '_'))}: ${typeTextOf(param['type'] as Node | undefined, (rt) => useRuntimeType(module, rt), undefined, scope.plainEnums)}`,
+          `${identifierOf(String(param['name'] ?? '_'))}: ${typeTextOf(param['type'] as Node | undefined, (rt) => useRuntimeType(module, rt), componentClassOf(module, scope), scope.plainEnums)}`,
       )
       .join(', ');
 

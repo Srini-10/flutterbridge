@@ -573,6 +573,12 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { text: 'text', textAlign: 'textAlign', softWrap: 'softWrap', maxLines: 'maxLines' },
     enums: { textAlign: TEXT_ALIGN },
   },
+  DefaultTextStyle: {
+    component: 'DefaultTextStyle',
+    props: { textAlign: 'textAlign', softWrap: 'softWrap', maxLines: 'maxLines' },
+    slots: { child: 'child' },
+    enums: { textAlign: TEXT_ALIGN },
+  },
   SelectableText: { component: 'SelectableText', props: { data: 'data', textAlign: 'textAlign' }, enums: { textAlign: TEXT_ALIGN } },
 
   // ── M4-F: forms and input ──
@@ -728,6 +734,35 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     // M3 paints an app bar's leading icon `onSurface` and its action icons `onSurfaceVariant`. Both are
     // declared: a theme missing either would render one of the two wrong, on every screen.
     roles: ['surface', 'onSurface', 'onSurfaceVariant'],
+  },
+  BackButton: {
+    component: 'BackButton',
+    props: { onPressed: 'onPressed' },
+    roles: ['onSurfaceVariant'],
+  },
+  DropdownMenu: {
+    component: 'DropdownMenu',
+    props: {
+      dropdownMenuEntries: 'dropdownMenuEntries',
+      initialSelection: 'initialSelection',
+      controller: 'controller',
+      focusNode: 'focusNode',
+      onSelected: 'onSelected',
+      enabled: 'enabled',
+      enableFilter: 'enableFilter',
+      enableSearch: 'enableSearch',
+      width: 'width',
+      hintText: 'hintText',
+      helperText: 'helperText',
+      errorText: 'errorText',
+    },
+    slots: {
+      label: 'label',
+      leadingIcon: 'leadingIcon',
+      trailingIcon: 'trailingIcon',
+      selectedTrailingIcon: 'selectedTrailingIcon',
+    },
+    roles: ['onSurface', 'onSurfaceVariant', 'outline', 'primary', 'error'],
   },
   PreferredSize: {
     component: 'PreferredSize',
@@ -1061,6 +1096,12 @@ export const UNSUPPORTED_PARAMETERS: Readonly<Record<string, string>> = {
     'custom `MouseCursor` values are not modelled on `MouseRegion`. Owner: the runtime kit.',
   'MouseRegion.hitTestBehavior':
     'custom `HitTestBehavior` values are not modelled on `MouseRegion`. Owner: the runtime kit.',
+  'DropdownMenu.filterCallback':
+    'custom `filterCallback` predicates are not modelled on `DropdownMenu`; use `enableFilter: true` for standard substring filtering. Owner: the runtime kit.',
+  'DropdownMenu.searchCallback':
+    'custom `searchCallback` predicates are not modelled on `DropdownMenu`. Owner: the runtime kit.',
+  'DropdownMenu.decorationBuilder':
+    'custom `decorationBuilder` callbacks are not modelled on `DropdownMenu`. Owner: the runtime kit.',
 };
 
 /** The mapping for `name`, or `undefined` if this generator cannot render it. */

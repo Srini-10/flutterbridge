@@ -826,3 +826,246 @@ export function FocusTraversalGroup(props: FocusTraversalGroupProps): ReactEleme
     props.child ?? props.children,
   );
 }
+
+/** Options for constructing a {@link DropdownMenuEntry}. */
+export interface DropdownMenuEntryOptions<T = unknown> {
+  /** Value returned to `onSelected` when this entry is chosen. */
+  readonly value: T;
+  /** Plain text label shown in the field when selected (and used for filtering). */
+  readonly label: string;
+  /** Optional custom widget rendered inside the open menu list instead of plain text. */
+  readonly labelWidget?: ReactNode;
+  /** Optional widget displayed before the label in the menu list. */
+  readonly leadingIcon?: ReactNode;
+  /** Optional widget displayed after the label in the menu list. */
+  readonly trailingIcon?: ReactNode;
+  /** Whether the entry can be selected. Defaults to `true`. */
+  readonly enabled?: boolean;
+}
+
+/**
+ * Flutter's `DropdownMenuEntry<T>` — one selectable item in a {@link DropdownMenu}.
+ */
+export class DropdownMenuEntry<T = unknown> implements DropdownMenuEntryOptions<T> {
+  /** Value returned to `onSelected` when chosen. */
+  public readonly value: T;
+  /** Plain text label shown in the field and used for filtering. */
+  public readonly label: string;
+  /** Optional custom label widget for the open menu. */
+  public readonly labelWidget?: ReactNode;
+  /** Optional leading icon in the open menu. */
+  public readonly leadingIcon?: ReactNode;
+  /** Optional trailing icon in the open menu. */
+  public readonly trailingIcon?: ReactNode;
+  /** Whether this entry is enabled. */
+  public readonly enabled: boolean;
+
+  public constructor(options: DropdownMenuEntryOptions<T>) {
+    this.value = options.value;
+    this.label = options.label;
+    if (options.labelWidget !== undefined) this.labelWidget = options.labelWidget;
+    if (options.leadingIcon !== undefined) this.leadingIcon = options.leadingIcon;
+    if (options.trailingIcon !== undefined) this.trailingIcon = options.trailingIcon;
+    this.enabled = options.enabled ?? true;
+  }
+}
+
+/** Props for {@link DropdownMenu}. */
+export interface DropdownMenuProps<T = unknown, E = T> {
+  /** The entries shown in the dropdown menu. */
+  readonly dropdownMenuEntries: readonly DropdownMenuEntryOptions<E>[];
+  /** Optional initially selected value. */
+  readonly initialSelection?: T | null;
+  /** Optional text controller synchronised with the selected label or filter query. */
+  readonly controller?: TextEditingController;
+  /** Optional focus node attached to the input element. */
+  readonly focusNode?: FocusNode;
+  /** Called when an entry is chosen. */
+  readonly onSelected?: ((value: T | null) => void) | null | undefined;
+  /** Whether the menu is interactive. Defaults to `true`. */
+  readonly enabled?: boolean;
+  /** Whether typing into the field filters the visible entries. Defaults to `false`. */
+  readonly enableFilter?: boolean;
+  /** Whether typing highlights matching entries. Defaults to `true`. */
+  readonly enableSearch?: boolean;
+  /** Optional fixed width in logical pixels. */
+  readonly width?: number;
+  /** Optional placeholder text. */
+  readonly hintText?: string;
+  /** Optional helper text shown below the field. */
+  readonly helperText?: string;
+  /** Optional error text shown below the field. */
+  readonly errorText?: string;
+  /** Optional label widget. Flutter's `label` slot. */
+  readonly label?: ReactNode;
+  /** Optional leading icon widget. Flutter's `leadingIcon` slot. */
+  readonly leadingIcon?: ReactNode;
+  /** Optional trailing icon widget when closed. Flutter's `trailingIcon` slot. */
+  readonly trailingIcon?: ReactNode;
+  /** Optional trailing icon widget when open. Flutter's `selectedTrailingIcon` slot. */
+  readonly selectedTrailingIcon?: ReactNode;
+}
+
+/**
+ * Flutter's `DropdownMenu<T>` — a text input anchored to a selectable menu of {@link DropdownMenuEntry} items.
+ *
+ * @param props - see {@link DropdownMenuProps}.
+ * @returns the rendered dropdown menu field and popup list.
+ */
+export function DropdownMenu<T = unknown, E = T>(props: DropdownMenuProps<T, E>): ReactElement {
+  const [fallback] = useState(() => new TextEditingController());
+  const controller = props.controller ?? fallback;
+  const text = useSignal(controller.textSignal);
+  const [open, setOpen] = useState(false);
+  const [filtering, setFiltering] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const enabled = props.enabled !== false;
+
+  useEffect(() => {
+    if (props.initialSelection == null || controller.text !== '') return;
+    const match = props.dropdownMenuEntries.find((entry) => (entry.value as unknown) === (props.initialSelection as unknown));
+    if (match !== undefined) controller.text = match.label;
+  }, []);
+
+  const attach = useCallback(
+    (element: Focusable | null): void => {
+      props.focusNode?.attach(element);
+    },
+    [props.focusNode],
+  );
+
+  const visibleEntries =
+    props.enableFilter === true && filtering && text.trim() !== ''
+      ? props.dropdownMenuEntries.filter((entry) => entry.label.toLowerCase().includes(text.trim().toLowerCase()))
+      : props.dropdownMenuEntries;
+
+  const inputRow = createElement(
+    'div',
+    { style: { display: 'flex', alignItems: 'center', width: '100%' } satisfies CSSProperties },
+    createElement('input', {
+      ref: attach,
+      role: 'combobox',
+      'aria-expanded': open,
+      'aria-autocomplete': props.enableFilter === true ? 'list' : 'none',
+      value: text,
+      disabled: !enabled,
+      readOnly: props.enableFilter !== true,
+      placeholder: props.hintText,
+      onFocus: (): void => setFocused(true),
+      onBlur: (): void => setFocused(false),
+      onClick: (): void => {
+        if (enabled) setOpen((was) => !was);
+      },
+      onChange: (event: { target: { value: string } }): void => {
+        controller.text = event.target.value;
+        if (props.enableFilter === true) {
+          setFiltering(true);
+          setOpen(true);
+        }
+      },
+      style: {
+        border: 'none',
+        outline: 'none',
+        background: 'transparent',
+        font: 'inherit',
+        color: 'inherit',
+        flex: '1 1 0%',
+        minWidth: 0,
+        padding: 0,
+      } satisfies CSSProperties,
+    }),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        disabled: !enabled,
+        'aria-label': 'Toggle menu',
+        'aria-expanded': open,
+        onClick: (): void => {
+          if (enabled) setOpen((was) => !was);
+        },
+        style: {
+          border: 'none',
+          background: 'transparent',
+          color: 'inherit',
+          cursor: enabled ? 'pointer' : 'default',
+          padding: 0,
+        } satisfies CSSProperties,
+      },
+      open ? (props.selectedTrailingIcon ?? props.trailingIcon ?? '▴') : (props.trailingIcon ?? '▾'),
+    ),
+  );
+
+  const decoration: InputDecorationOptions = {
+    ...(props.hintText === undefined ? {} : { hintText: props.hintText }),
+    ...(props.helperText === undefined ? {} : { helperText: props.helperText }),
+    ...(props.errorText === undefined ? {} : { errorText: props.errorText }),
+    ...(props.leadingIcon === undefined ? {} : { prefixIcon: props.leadingIcon }),
+  };
+
+  return createElement(
+    'div',
+    {
+      className: 'bridge-dropdown-menu',
+      style: {
+        display: 'inline-flex',
+        flexDirection: 'column',
+        position: 'relative',
+        ...(props.width === undefined ? {} : { width: props.width }),
+      } satisfies CSSProperties,
+    },
+    props.label === undefined ? null : createElement('div', { className: 'bridge-dropdown-label' }, props.label),
+    createElement(InputDecorator, {
+      decoration,
+      isFocused: focused,
+      isDisabled: !enabled,
+      child: inputRow,
+    }),
+    !open
+      ? null
+      : createElement(
+          'div',
+          {
+            role: 'listbox',
+            style: {
+              display: 'flex',
+              flexDirection: 'column',
+              border: '1px solid currentColor',
+              marginTop: 4,
+            } satisfies CSSProperties,
+          },
+          visibleEntries.map((entry, index) =>
+            createElement(
+              'button',
+              {
+                key: index,
+                type: 'button',
+                role: 'option',
+                'aria-selected': (entry.value as unknown) === (props.initialSelection as unknown),
+                disabled: entry.enabled === false,
+                onClick: (): void => {
+                  controller.text = entry.label;
+                  setFiltering(false);
+                  setOpen(false);
+                  props.onSelected?.(entry.value as unknown as T);
+                },
+                style: {
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  textAlign: 'left',
+                  border: 'none',
+                  background: 'transparent',
+                  color: 'inherit',
+                  padding: '8px 12px',
+                  opacity: entry.enabled === false ? 0.5 : 1,
+                } satisfies CSSProperties,
+              },
+              entry.leadingIcon ?? null,
+              entry.labelWidget ?? entry.label,
+              entry.trailingIcon ?? null,
+            ),
+          ),
+        ),
+  );
+}

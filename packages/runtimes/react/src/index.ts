@@ -233,6 +233,8 @@ export {
 // A controller is a signal, a callback is a closure and disposal is an unmount effect — all three were
 // already modelled before this milestone, which is why the input layer is components rather than machinery.
 export {
+  DropdownMenu,
+  DropdownMenuEntry,
   Focus,
   FocusNode,
   FocusTraversalGroup,
@@ -246,6 +248,8 @@ export {
   TextInputAction,
   TextInputType,
   controlStyle,
+  type DropdownMenuEntryOptions,
+  type DropdownMenuProps,
   type FocusProps,
   type FocusTraversalGroupProps,
   type FormProps,
@@ -441,10 +445,12 @@ export {
 } from './internal/widgets/material.js';
 
 export {
+  DefaultTextStyle,
   RichText,
   SelectableText,
   Text,
   TextSpan,
+  type DefaultTextStyleProps,
   type RichTextProps,
   type SelectableTextProps,
   type TextProps,
@@ -674,6 +680,7 @@ export {
 // component would mount the application a second time.
 export {
   AppBar,
+  BackButton,
   BottomAppBar,
   Drawer,
   DrawerHeader,
@@ -683,6 +690,7 @@ export {
   PreferredSize,
   Scaffold,
   type AppBarProps,
+  type BackButtonProps,
   type BottomAppBarProps,
   type DrawerHeaderProps,
   type DrawerProps,

@@ -201,3 +201,40 @@ export function SelectableText(props: SelectableTextProps): ReactElement {
   };
   return createElement('span', { style }, props.data ?? props.children);
 }
+
+/** Props for {@link DefaultTextStyle}. */
+export interface DefaultTextStyleProps {
+  /** Default text alignment for descendant text. */
+  readonly textAlign?: TextAlign;
+  /** Whether descendant text wraps. Defaults to `true`. */
+  readonly softWrap?: boolean;
+  /** Maximum number of lines before clipping. */
+  readonly maxLines?: number;
+  /** The subtree receiving these inherited text defaults. */
+  readonly child?: ReactNode;
+  /** Positional children fallback. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * Flutter's `DefaultTextStyle` — applies inherited text layout properties (`textAlign`, `softWrap`,
+ * `maxLines`) to its `child` subtree via CSS inheritance.
+ *
+ * @param props - see {@link DefaultTextStyleProps}.
+ * @returns the styled wrapper around `child`.
+ */
+export function DefaultTextStyle(props: DefaultTextStyleProps): ReactElement {
+  const style: CSSProperties = {
+    ...(props.textAlign === undefined ? {} : { textAlign: textAlign(props.textAlign) as CSSProperties['textAlign'] }),
+    ...(props.softWrap === false ? { whiteSpace: 'nowrap' } : {}),
+    ...(props.maxLines === undefined
+      ? {}
+      : {
+          display: '-webkit-box',
+          WebkitBoxOrient: 'vertical',
+          WebkitLineClamp: props.maxLines,
+          overflow: 'hidden',
+        }),
+  };
+  return createElement('div', { style }, props.child ?? props.children);
+}

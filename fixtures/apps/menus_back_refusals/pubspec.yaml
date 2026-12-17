@@ -1,0 +1,12 @@
+name: menus_back_refusals
+description: >-
+  Negative-control fixture proving unmodeled DropdownMenu callbacks fail loudly in the generator.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
