@@ -9,7 +9,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, harness, structural
 // even though it differs from the field's own declaration order (`count`, then `name`).
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11, unmodified), real generator, real `tsc`
-// against the real, unmocked `@bridge/runtime-react` — matching every other build-proof in this suite.
+// against the real, unmocked `@flutterbridge/runtime-react` — matching every other build-proof in this suite.
 
 afterAll(cleanupBuildProofTemporaries);
 

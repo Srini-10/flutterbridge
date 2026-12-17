@@ -12,7 +12,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, growingScopeRaw, ha
 // point, never by name, with evaluation order preserved.
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11, unmodified), real generator, real `tsc`
-// against the real, unmocked `@bridge/runtime-react` — no hand-authored UIR anywhere, matching every
+// against the real, unmocked `@flutterbridge/runtime-react` — no hand-authored UIR anywhere, matching every
 // other build-proof in this suite.
 
 afterAll(cleanupBuildProofTemporaries);

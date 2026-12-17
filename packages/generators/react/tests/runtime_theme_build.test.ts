@@ -27,7 +27,7 @@ describe('Runtime theme choice & Theme.of helpers (real analyzer to real tsc)', 
     expect(demo).toContain('.textTheme.apply(');
   });
 
-  it('passes real tsc against @bridge/runtime-react', () => {
+  it('passes real tsc against @flutterbridge/runtime-react', () => {
     const { context } = harness(after);
     const { files } = reactGenerator.generate(context);
     typecheckEmitted(files);

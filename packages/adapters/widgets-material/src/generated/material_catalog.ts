@@ -5,7 +5,7 @@
 // Framework metadata is authored **once** and generated into both language domains (ADR-18). To change
 // what the compiler knows about a widget, change the JSON.
 
-import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@bridge/plugin-sdk';
+import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@flutterbridge/plugin-sdk';
 
 const LIBRARY = "package:flutter/";
 const LIBRARIES: readonly string[] = ["package:flutter/","package:material_ui/"];
@@ -163,7 +163,7 @@ export const materialCatalog: WidgetCatalog = {
 
 /** The plugin the compiler's host loads at runtime. */
 export const materialWidgets: BridgePlugin = {
-  name: '@bridge/widgets-material',
+  name: '@flutterbridge/widgets-material',
   version: '0.0.0',
   widgets: materialCatalog,
 };

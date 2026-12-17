@@ -12,7 +12,7 @@
 // ordered children, when it is a transparent wrapper. That is authored once and generated into every domain
 // that needs it, because the analyzer and the compiler both need the same answer and once gave two.
 //
-// This is not that. "Flutter's `Column` is rendered by `@bridge/runtime-react`'s `Column`" is a fact about
+// This is not that. "Flutter's `Column` is rendered by `@flutterbridge/runtime-react`'s `Column`" is a fact about
 // **one target**, needed by exactly one package. Putting it in the shared catalog would push React's
 // vocabulary into the file the Dart analyzer generates from, which is the direction ADR-18 exists to prevent.
 // A Vue generator will have its own table, naming its own kit, and the two will not disagree — they are not
@@ -30,7 +30,7 @@
 
 /** How a Flutter widget is rendered by the kit. */
 export interface WidgetMapping {
-  /** The component exported by `@bridge/runtime-react`. */
+  /** The component exported by `@flutterbridge/runtime-react`. */
   readonly component: string;
   /**
    * Flutter prop → runtime prop. Props absent from this map are **not forwarded**.
@@ -210,7 +210,7 @@ const CONTROL_AFFINITY: Readonly<Record<string, string>> = {
  *
  * M3-B's supported surface, deliberately minimal per its brief ("support the smallest complete end-to-end
  * application", "do NOT begin implementing advanced widgets"). Every entry here has a real component in
- * `@bridge/runtime-react`; adding a row without adding the component is how a generator emits an import that
+ * `@flutterbridge/runtime-react`; adding a row without adding the component is how a generator emits an import that
  * does not resolve.
  */
 export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {

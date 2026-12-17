@@ -106,10 +106,10 @@ The message lists everything that is supported. If it is a **package** widget, t
 
 ## `bridge doctor` says the analyzer was not found
 
-The analyzer ships inside `@bridge/cli`, so this means the install is incomplete. Reinstall:
+The analyzer ships inside `@flutterbridge/cli`, so this means the install is incomplete. Reinstall:
 
 ```bash
-npm install -g @bridge/cli
+npm install -g @flutterbridge/cli
 ```
 
 To use an analyzer of your own — a checkout, or a compiled binary — point at it explicitly:
@@ -128,7 +128,7 @@ The bundled analyzer resolves its own dependencies on first use, and `dart pub g
 directory. Some system-wide global prefixes are read-only. Either resolve it yourself:
 
 ```bash
-cd "$(npm root -g)/@bridge/cli/vendor/dart/bridge_analyzer" && dart pub get
+cd "$(npm root -g)/@flutterbridge/cli/vendor/dart/bridge_analyzer" && dart pub get
 ```
 
 …or install somewhere you own — `npm config set prefix ~/.npm-global` — and reinstall.

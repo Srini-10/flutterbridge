@@ -259,6 +259,6 @@ catalog should be shaped by real code rather than by our own fixtures.
 | `spikes/m0-extractor/` | **M1-T7** (superseded by `dart/bridge_analyzer`) |
 | `spikes/m0-compat-report/` | M1/M2 (superseded by `bridge analyze`) — **but keep it alive until C1 is discharged; it is the tool that measures C1** |
 | `spikes/m0-react-reference/` | M2 — **except `src/screens/login-screen.tsx`, which is promoted to the G2 golden** |
-| `spikes/m0-golden/` | M4 (superseded by `@bridge/verification`) — baselines retained as evidence |
+| `spikes/m0-golden/` | M4 (superseded by `@flutterbridge/verification`) — baselines retained as evidence |
 
 **First M1 task:** M1-T1 (schema-codegen tool) — no blockers.

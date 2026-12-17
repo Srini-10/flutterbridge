@@ -239,7 +239,7 @@ The repository gate is **green** (`just ci`: build 9/9, tests 18/18, dependency 
 OK, negative dep-cruiser test passes, `flutter analyze` clean).
 
 The spike is intentionally **outside CI**: it is throwaway, it needs a browser download and a Flutter
-web build, and it is superseded by `@bridge/verification` at M4.
+web build, and it is superseded by `@flutterbridge/verification` at M4.
 
 ### Repository changes outside `spikes/`
 

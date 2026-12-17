@@ -194,7 +194,7 @@ ordinary render-tree child, not via routing). Golden UIR committed at `fixtures/
 - 4 new generator tests (`cross_package_build.test.ts`): no generator errors, both files emitted;
   `HomeScreen` imports and constructs `GreetingCard` from its own emitted file; the constant prop crosses
   the package boundary and the dependency's own local state/action are genuinely its own; **real `tsc`**
-  against the real, unmocked `@bridge/runtime-react` succeeds.
+  against the real, unmocked `@flutterbridge/runtime-react` succeeds.
 - `bridge validate` on the fixture: build succeeds, **deterministic** (two full runs agree byte for
   byte), **fixed point** (`normalize(normalize(x)) == normalize(x)`) — §10.
 

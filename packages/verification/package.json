@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/verification",
+  "name": "@flutterbridge/verification",
   "version": "0.1.0",
   "description": "Verifier host, first-party verifiers (static + visual at MVP), reference-build manager, report renderer.",
   "type": "module",
@@ -21,8 +21,8 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/uir": "workspace:*",
-    "@bridge/plugin-sdk": "workspace:*"
+    "@flutterbridge/uir": "workspace:*",
+    "@flutterbridge/plugin-sdk": "workspace:*"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:",

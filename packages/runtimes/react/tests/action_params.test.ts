@@ -19,7 +19,7 @@ import { defineStore, effect, instantiateStore, RuntimeError } from '../src/inde
 // ## On "argument validation"
 //
 // There is deliberately no runtime arity or type check. The kit is called by generated TypeScript, and
-// `tests/build.test.ts` in `@bridge/gen-react` compiles that output against this package: an action called
+// `tests/build.test.ts` in `@flutterbridge/gen-react` compiles that output against this package: an action called
 // with the wrong arity does not reach runtime, because `tsc` refuses it first. A runtime check would
 // re-answer at every dispatch a question already answered once at build time, and would answer it worse —
 // after the fact, in production, for a defect that is a compiler bug rather than a user error.

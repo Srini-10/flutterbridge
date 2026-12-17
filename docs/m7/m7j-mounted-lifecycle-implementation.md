@@ -124,7 +124,7 @@ export function useMounted(): RefObject<boolean> {
 }
 ```
 
-Exported from `@bridge/runtime-react`'s public surface (`src/index.ts`).
+Exported from `@flutterbridge/runtime-react`'s public surface (`src/index.ts`).
 
 ### Why a ref beat a boolean snapshot and tied with a getter (Phase 7/STOP condition 6/7)
 
@@ -256,7 +256,7 @@ separately.
 
 `e2e/tests/async-push-guard.spec.ts` (production) and `.dev-only.spec.ts` (development), against
 `fixtures/apps/async_push_guard` built through the real pipeline. Required a release-tarball repack
-(`node tools/pack-release.mjs`) mid-milestone: the e2e suite installs `@bridge/runtime-react` from a
+(`node tools/pack-release.mjs`) mid-milestone: the e2e suite installs `@flutterbridge/runtime-react` from a
 packed artifact rather than a workspace link (by design — the closest honest approximation of what a
 user installs), and the tarball built before this milestone's runtime changes did not carry
 `useMounted`; `next build` failed with `Module has no exported member 'useMounted'` until it was
@@ -371,7 +371,7 @@ intrinsic's `NodeId` is content-addressed exactly like every other node (ADR-17)
 
 ## CI (Phase 27)
 
-`pnpm --filter @bridge/gen-react test`: 194 tests, 12 files, green. `pnpm --filter @bridge/runtime-react
+`pnpm --filter @flutterbridge/gen-react test`: 194 tests, 12 files, green. `pnpm --filter @flutterbridge/runtime-react
 test`: 391 tests, 15 files, green (30 in `react.test.ts`, +6 for `useMounted`). `dart test`
 (`bridge_analyzer`): 256 tests, green (+8 for ADR-0026's recognition group). `just ci`: exits 0 (build,
 typecheck, every package's test suite, `codegen-check`, `lint`/`lint:deps`, `lint-negative`, `uir-lint`,

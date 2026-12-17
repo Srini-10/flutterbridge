@@ -4,7 +4,7 @@ FlutterBridge compiles a Flutter application to another target. It installs from
 SDK, because it reads your app through Dart's resolved element model rather than by parsing text.
 
 ```bash
-npm install -g @bridge/cli
+npm install -g @flutterbridge/cli
 ```
 
 Then, in any Flutter project:
@@ -84,21 +84,21 @@ and therefore the emitted application, are unaffected. Adding `* text=auto eol=l
 
 ## What gets installed
 
-`npm install -g @bridge/cli` pulls **seven** `@bridge` packages plus one third-party dependency:
+`npm install -g @flutterbridge/cli` pulls **seven** `@bridge` packages plus one third-party dependency:
 
 | Package | What it is |
 | --- | --- |
-| `@bridge/cli` | the `bridge` command, and the **Dart analyzer** under `vendor/dart/` |
-| `@bridge/compiler` | loader, pass manager, N1–N11 normalization |
-| `@bridge/core` | plugin host, diagnostics, configuration |
-| `@bridge/uir` | the intermediate representation and its schema |
-| `@bridge/plugin-sdk` | the extension interfaces |
-| `@bridge/gen-react` | the default generator (React / Next.js) |
-| `@bridge/widgets-material` | the default widget catalog (Material) |
+| `@flutterbridge/cli` | the `bridge` command, and the **Dart analyzer** under `vendor/dart/` |
+| `@flutterbridge/compiler` | loader, pass manager, N1–N11 normalization |
+| `@flutterbridge/core` | plugin host, diagnostics, configuration |
+| `@flutterbridge/uir` | the intermediate representation and its schema |
+| `@flutterbridge/plugin-sdk` | the extension interfaces |
+| `@flutterbridge/gen-react` | the default generator (React / Next.js) |
+| `@flutterbridge/widgets-material` | the default widget catalog (Material) |
 | `@material/material-color-utilities` | Material 3 role derivation (third-party) |
 
-**`@bridge/runtime-react` is not among them.** It is the kit your *generated application* depends on, and
-`npm install` inside the emitted project is what fetches it — not this install. `@bridge/verification` is
+**`@flutterbridge/runtime-react` is not among them.** It is the kit your *generated application* depends on, and
+`npm install` inside the emitted project is what fetches it — not this install. `@flutterbridge/verification` is
 not published at all: its source is currently `export {}`.
 
 The analyzer ships as Dart source rather than a compiled binary. A binary is per-platform, and shipping
@@ -157,10 +157,10 @@ ninth appears only when a `bridge.yaml` is present, to say that it is read by no
 ## Upgrading
 
 ```bash
-npm install -g @bridge/cli@latest
+npm install -g @flutterbridge/cli@latest
 ```
 
-**All `@bridge/*` packages release in lockstep and upgrade together.** They pin exact versions of each
+**All `@flutterbridge/*` packages release in lockstep and upgrade together.** They pin exact versions of each
 other, so npm handles it — but if you installed any individually, match the versions.
 
 Then, in each project:
@@ -181,7 +181,7 @@ compiler **refuses** one built against a different schema:
 The refusal is the feature. An old document still *deserializes* — with a field missing, or an enum value
 the reader has never heard of — and the compiler would carry on and be quietly wrong.
 
-Your generated app depends on `@bridge/runtime-react` through a caret range, so `npm install` in the output
+Your generated app depends on `@flutterbridge/runtime-react` through a caret range, so `npm install` in the output
 directory picks up compatible kit releases without regenerating. See
 [version compatibility](./compatibility.md) for exactly what works with what.
 
@@ -200,12 +200,12 @@ npm install --save-dev @someone/bridge-gen-vue
 ```
 
 **A package installed in your project wins over the bundled one**, so you can also replace
-`@bridge/gen-react` with a fork by installing it locally. See [plugins and generators](./plugins.md).
+`@flutterbridge/gen-react` with a fork by installing it locally. See [plugins and generators](./plugins.md).
 
 ## Uninstalling
 
 ```bash
-npm uninstall -g @bridge/cli
+npm uninstall -g @flutterbridge/cli
 ```
 
 Per project, `bridge clean` removes `.bridge/` and the output directory. Nothing is written anywhere else:

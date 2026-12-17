@@ -35,7 +35,7 @@
 // A widget the registry has never heard of is **never transparent**. That is the safe default: guessing
 // that a prop-less widget must be a pass-through is how a compiler silently deletes a layout.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import type { Analysis, Pass, PassContext } from '../normalize/pass.js';

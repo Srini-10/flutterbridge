@@ -343,7 +343,7 @@ is.
 
 - `dart analyze --fatal-infos` (bridge_analyzer): clean.
 - `dart test`: 297/297 (one pre-existing test updated — §21).
-- `pnpm --filter @bridge/gen-react exec vitest run`: 216/216 (two assertions updated for real, explained
+- `pnpm --filter @flutterbridge/gen-react exec vitest run`: 216/216 (two assertions updated for real, explained
   behavior changes — `layout_proof.ndjson`'s `build`-duplication fix, §9; `hello_bridge`'s node-count
   drift, §18).
 - `just ci`: **exit 0**, full green (build, typecheck, test, codegen-check, lint, lint-negative,

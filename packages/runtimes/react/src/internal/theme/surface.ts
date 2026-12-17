@@ -30,7 +30,7 @@
 //
 // The role names are Material's, and Material's metadata has exactly one home: `packages/uir/schema/l3.json`
 // defines `MaterialRole`, all 46 of them, and ADR-18 forbids restating framework metadata in a second
-// language. The kit also declines a dependency on `@bridge/uir` (ADR-19, ADR-6: kits version independently of
+// language. The kit also declines a dependency on `@flutterbridge/uir` (ADR-19, ADR-6: kits version independently of
 // the schema hash). Both hold at once because **the kit does not need the enumeration — it needs lookup.**
 // A role is a string here; the *generator* holds `MaterialRole` and checks, at build time, that every role a
 // mapped widget paints is one the program's tokens define (`BRG3010`). Type safety sits where the schema is,

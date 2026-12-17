@@ -371,7 +371,7 @@ No.
 None added to the automated suite as new test *files* this milestone — the fix was validated via: (a) live,
 real-Dart probes (documented above, reproducible), (b) the existing `dart/bridge_analyzer` suite re-run in
 full (420/420, one pre-existing test bug found and fixed — see §101/§43), (c) the existing
-`@bridge/gen-react` suite re-run in full (382/382, unaffected), (d) seven committed fixture goldens
+`@flutterbridge/gen-react` suite re-run in full (382/382, unaffected), (d) seven committed fixture goldens
 regenerated and reconciled (§45).
 
 ## 97. Negative controls
@@ -505,7 +505,7 @@ via the full 420/420 Dart suite and 382/382 TS suite.
 
 ## 124. `just ci`
 
-Green, exit 0. All packages' own test suites passed, including `@bridge/gen-react` (39 files, 382 tests),
+Green, exit 0. All packages' own test suites passed, including `@flutterbridge/gen-react` (39 files, 382 tests),
 Dart `bridge_analyzer` (420 tests) and `bridge_uir` (28 tests), plus `codegen-check`, `lint`, `lint-negative`,
 `uir-lint`, `analyzer-lint`, `dart-analyze` (on `hello_bridge`, clean).
 

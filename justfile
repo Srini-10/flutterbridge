@@ -76,7 +76,7 @@ ci: install dart-deps build typecheck test codegen-check lint lint-negative uir-
 
 # ── release (M5-C) ────────────────────────────────────────────────────────────
 
-# Copy the Dart analyzer into @bridge/cli so that publishing the CLI publishes the frontend with it.
+# Copy the Dart analyzer into @flutterbridge/cli so that publishing the CLI publishes the frontend with it.
 # Runs automatically as the CLI's `prepack`; here for inspecting the result.
 bundle-analyzer:
     node tools/bundle-analyzer.mjs
@@ -105,18 +105,18 @@ corpus:
 
 # The full browser suite: generate a real app, npm install, next build, then drive it in Chromium.
 # Retires the M2 stub this recipe used to be — its text named exactly this pipeline.
-# Needs a Flutter SDK and `pnpm --filter @bridge/e2e exec playwright install chromium` once.
+# Needs a Flutter SDK and `pnpm --filter @flutterbridge/e2e exec playwright install chromium` once.
 e2e:
-    pnpm --filter @bridge/e2e run e2e
+    pnpm --filter @flutterbridge/e2e run e2e
 
 # Rebuild only the applications the browser suite runs against, without launching a browser.
 e2e-fixtures:
-    pnpm --filter @bridge/e2e run build-fixtures
+    pnpm --filter @flutterbridge/e2e run build-fixtures
 
 # Prove the whole pipeline is reproducible: 3 complete runs, byte-compared.
 determinism:
-    pnpm --filter @bridge/e2e exec node src/determinism.mjs
+    pnpm --filter @flutterbridge/e2e exec node src/determinism.mjs
 
 # Measure the pipeline and the browser. Measurement only — never optimize without one.
 measure:
-    pnpm --filter @bridge/e2e exec node src/measure.mjs
+    pnpm --filter @flutterbridge/e2e exec node src/measure.mjs

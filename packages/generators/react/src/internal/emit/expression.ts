@@ -20,7 +20,7 @@
 // function. The default branch reports `BRG3002` rather than falling through to something plausible: an
 // expression the generator cannot lower is an expression whose value it would have to invent.
 
-import type { AnyUirNode, Expr, NodeId } from '@bridge/uir';
+import type { AnyUirNode, Expr, NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
@@ -548,7 +548,7 @@ const CONTROLLER_MEMBERS: Readonly<
 };
 
 /**
- * Whether `type` is a Flutter controller/focus handle or editing value mirrored by `@bridge/runtime-react`
+ * Whether `type` is a Flutter controller/focus handle or editing value mirrored by `@flutterbridge/runtime-react`
  * (`TextEditingController`, `SearchController`, `FocusNode`, `MenuController`, `TextEditingValue`, `TextSelection`).
  */
 const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<ControllerTypeName> = new Set([

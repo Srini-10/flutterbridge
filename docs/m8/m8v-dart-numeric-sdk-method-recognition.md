@@ -172,7 +172,7 @@ lower, or explicitly refuse — never guess, never silently pass through wrong c
 body. `numeric_sdk_build.test.ts` proves: zero generator errors; `d: Duration` (not `unknown`); each
 getter lowers to `Math.trunc(d.inMilliseconds / N)`; `.remainder(60)` lowers to `(Math.trunc(d.inMilliseconds
 / 60000) % 60)`, never `.remainder(`; and the whole fixture — Flutter → real analyzer → real N1–N11
-normalize → this generator → real `tsc` against the real, unmocked `@bridge/runtime-react` — typechecks
+normalize → this generator → real `tsc` against the real, unmocked `@flutterbridge/runtime-react` — typechecks
 with zero errors.
 
 ## 12. `formatBytes` — end-to-end proof

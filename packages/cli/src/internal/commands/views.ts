@@ -5,8 +5,8 @@
 // the same edge set the loader links against. A debugger that re-derives the compiler's facts will
 // eventually disagree with it, and then it is worse than useless — it is misleading.
 
-import { referencesOf, type Program } from '@bridge/compiler';
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import { referencesOf, type Program } from '@flutterbridge/compiler';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { flag, type Args } from '../args.js';
 import { navigation, type Document } from '../document.js';

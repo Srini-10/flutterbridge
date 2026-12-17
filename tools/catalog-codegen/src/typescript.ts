@@ -32,7 +32,7 @@ export function generateTypeScript(catalog: Catalog): string {
 // Framework metadata is authored **once** and generated into both language domains (ADR-18). To change
 // what the compiler knows about a widget, change the JSON.
 
-import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@bridge/plugin-sdk';
+import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@flutterbridge/plugin-sdk';
 
 const LIBRARY = ${JSON.stringify(catalog.library)};${
     hasMultipleLibraries
@@ -53,7 +53,7 @@ export const ${catalog.catalog}Catalog: WidgetCatalog = {
 
 /** The plugin the compiler's host loads at runtime. */
 export const ${catalog.catalog}Widgets: BridgePlugin = {
-  name: '@bridge/widgets-${catalog.catalog}',
+  name: '@flutterbridge/widgets-${catalog.catalog}',
   version: '0.0.0',
   widgets: ${catalog.catalog}Catalog,
 };

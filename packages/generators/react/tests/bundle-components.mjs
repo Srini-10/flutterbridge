@@ -13,6 +13,6 @@ await build({
   jsx: 'automatic',
   logLevel: 'error',
   nodePaths: [nodePath],
-  alias: { '@': `${root}/src`, '@bridge/runtime-react': runtimeEntry },
+  alias: { '@': `${root}/src`, '@flutterbridge/runtime-react': runtimeEntry },
   define: { 'process.env.NODE_ENV': '"development"' },
 });

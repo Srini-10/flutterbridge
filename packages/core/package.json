@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/core",
+  "name": "@flutterbridge/core",
   "version": "0.1.0",
   "description": "Plugin host, VFS + hash-guard, diagnostics engine, config loader, structured logging.",
   "type": "module",
@@ -21,8 +21,8 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/uir": "workspace:*",
-    "@bridge/plugin-sdk": "workspace:*"
+    "@flutterbridge/uir": "workspace:*",
+    "@flutterbridge/plugin-sdk": "workspace:*"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:",

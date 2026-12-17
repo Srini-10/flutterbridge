@@ -127,15 +127,15 @@ negative controls in §4) continues to report it, unchanged.
   helpers mirroring the existing `catchExceptionDecl`/`tryCatch` ones.
 - `packages/generators/react/tests/loop_variables_build.test.ts` — 9 new tests: real analyzer → real
   `bridge normalize` (N1–N11, unmodified) → real generator → real `tsc` against the real, unmocked
-  `@bridge/runtime-react`.
+  `@flutterbridge/runtime-react`.
 - `fixtures/apps/loop_variables/` + `fixtures/uir/loop_variables.ndjson` — a new, permanent, generic
   fixture (no application-specific names), the analyzer-produced golden verified reproducible byte-for-byte
   from a fresh `bridge analyze` run before being committed.
 
 ## 10. Validation
 
-- `just ci`: exit 0. Dart `bridge_analyzer` 345/345 ("All tests passed"). TS `@bridge/compiler` 155/155,
-  `@bridge/gen-react` 31 files / 320 tests, all green.
+- `just ci`: exit 0. Dart `bridge_analyzer` 345/345 ("All tests passed"). TS `@flutterbridge/compiler` 155/155,
+  `@flutterbridge/gen-react` 31 files / 320 tests, all green.
 - `just determinism`: full e2e harness across the 5 tracked apps (`counter`, `promoted-counter`,
   `inline-push-props`, `async-push-guard`, `local-store`) — "byte-identical across every run," exit 0, no
   environmental kill this run.

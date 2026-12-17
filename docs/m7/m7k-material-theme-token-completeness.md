@@ -184,7 +184,7 @@ the new role-tagged tokens so it stays scoped to what it always tested — the t
 - The pre-existing `BRG3010 — a widget painting a role the theme does not define is refused (INV-20)` test
   (`generate.test.ts`) still passes unmodified: a role genuinely absent from the program's tokens is still
   refused. The fix widens which programs supply a role, not what happens when one is missing.
-- `@bridge/gen-react` suite: **194/194 passing** (3 pre-existing hello_bridge assertions updated to match
+- `@flutterbridge/gen-react` suite: **194/194 passing** (3 pre-existing hello_bridge assertions updated to match
   the new, correct golden; no other test touched).
 - Full Dart suite: **262/262 passing**, `dart analyze --fatal-infos`: clean on both `bridge_uir` and
   `bridge_analyzer`.

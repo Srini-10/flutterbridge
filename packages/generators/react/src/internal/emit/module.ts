@@ -3,7 +3,7 @@
 // ## Why imports and symbols are resolved here and not at the call site
 //
 // An emitter deep in a UI tree discovers it needs `useSignal` while it is halfway through a JSX attribute. It
-// cannot write an import there. So it *declares* the need — `module.use('@bridge/runtime-react', 'useSignal')`
+// cannot write an import there. So it *declares* the need — `module.use('@flutterbridge/runtime-react', 'useSignal')`
 // — and gets back the local name to write. The import block is rendered at the end, from the accumulated set.
 //
 // That indirection buys the two properties the milestone is judged on:
@@ -27,7 +27,7 @@ import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 
 /** Anything an emitted file needs from another module. */
 export interface ImportRequest {
-  /** The module specifier, e.g. `@bridge/runtime-react`. */
+  /** The module specifier, e.g. `@flutterbridge/runtime-react`. */
   readonly from: string;
   /** The exported name. */
   readonly name: string;
@@ -64,7 +64,7 @@ const RESERVED = new Set([
  *
  *   - `arguments` and `eval`: legal Dart names, illegal binding names in a module (strict mode, TS1215);
  *   - `props`: the component function's own parameter, which a State field would shadow;
- *   - every **lowercase-initial value export of `@bridge/runtime-react`**, plus the React hooks the generator uses.
+ *   - every **lowercase-initial value export of `@flutterbridge/runtime-react`**, plus the React hooks the generator uses.
  *     Capitalised exports are widgets and types, and a Dart variable is not named `Column`. This list is copied,
  *     because the generator must not import the kit (ADR-19), and a copy drifts — `runtime_names.test.ts`
  *     compares it with the kit's actual exports and fails when the kit gains one.
@@ -337,7 +337,7 @@ export class ModuleBuilder {
  * Whether a specifier points inside the generated project.
  *
  * `./x` and `@/x` are both local — `@/` is the tsconfig path alias the scaffolder configures, not a scope on
- * npm. Missing that is easy: `@/theme` and `@bridge/runtime-react` both begin with `@`, and sorting them
+ * npm. Missing that is easy: `@/theme` and `@flutterbridge/runtime-react` both begin with `@`, and sorting them
  * together puts the app's own modules above the packages they depend on.
  */
 const isLocal = (specifier: string): boolean => specifier.startsWith('.') || specifier.startsWith('@/');

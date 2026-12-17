@@ -1,4 +1,4 @@
-// @bridge/verification — Verifier host, first-party verifiers (static + visual at MVP), reference-build manager, report renderer.
+// @flutterbridge/verification — Verifier host, first-party verifiers (static + visual at MVP), reference-build manager, report renderer.
 //
 // BRIDGE-STUB(M2): public surface — runVerifiers(build, config) with the static and visual verifiers. Remaining five verifiers land at M4 (Blueprint §3 M4-T1..T6).
 //

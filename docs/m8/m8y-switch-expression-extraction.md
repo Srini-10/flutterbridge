@@ -312,7 +312,7 @@ No analyzer/generator changes outside these four files. No N-pass touched.
 
 `fixtures/apps/switch_expression` — `describeTransferFailure`'s own exact shape, a second independent enum
 switch (null-pattern rung), and a function-call-result rung — real analyzer → real N1–N11 normalize → real
-generator → real `tsc` against the real, unmocked `@bridge/runtime-react`. **Zero errors, all 5 tests
+generator → real `tsc` against the real, unmocked `@flutterbridge/runtime-react`. **Zero errors, all 5 tests
 green**, including the real `typecheckEmitted` proof.
 
 ## 21. Continuum before/after — both apps, fresh
@@ -357,7 +357,7 @@ census) remain untouched by this milestone.
 - **M8-X** (`Navigator.of` retirement): confirmed untouched — no file this milestone changed intersects
   `routes.ts`/the navigation code path at all.
 
-Full suite: 29 test files, **305 tests**, all green (`pnpm --filter @bridge/gen-react test`). Dart suite:
+Full suite: 29 test files, **305 tests**, all green (`pnpm --filter @flutterbridge/gen-react test`). Dart suite:
 **328 tests**, all green (`dart test`, `dart/bridge_analyzer`).
 
 ## 23. Validation
@@ -367,7 +367,7 @@ Full suite: 29 test files, **305 tests**, all green (`pnpm --filter @bridge/gen-
 - `just dart-analyze`: clean (`flutter analyze` on `hello_bridge`, "No issues found!").
 - `just ci`: **exit 0**. All turbo task groups fully green (build 11/11, typecheck 19/19, test 22/22);
   `dart/bridge_uir` (28 tests) and `dart/bridge_analyzer` (328 tests) both "All tests passed"; every
-  `@bridge/*` package's own vitest suite green, including `gen-react` (29 files, 305 tests).
+  `@flutterbridge/*` package's own vitest suite green, including `gen-react` (29 files, 305 tests).
 - `bridge validate --json` on `fixtures/apps/switch_expression` (relative `work`/`out`, routing around the
   pre-existing CLI path-join bug M8-V §17 already documented): `{"ok": true, "checks": [{"deterministic":
   true}, {"fixed point": true}]}`.

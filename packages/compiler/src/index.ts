@@ -1,4 +1,4 @@
-// @bridge/compiler — Loader/linker, pass manager, normalization + analysis passes, legalization,
+// @flutterbridge/compiler — Loader/linker, pass manager, normalization + analysis passes, legalization,
 // orchestrator, manifest.
 //
 // ## What this package owns, and why it is not in Dart

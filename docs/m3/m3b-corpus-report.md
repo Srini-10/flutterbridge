@@ -1,6 +1,6 @@
 # M3-B — corpus evaluation
 
-**Date:** 2026-07-17. **Generator:** `@bridge/gen-react` at M3-B. **Input:** `fixtures/uir/hello_bridge.normalized.ndjson`.
+**Date:** 2026-07-17. **Generator:** `@flutterbridge/gen-react` at M3-B. **Input:** `fixtures/uir/hello_bridge.normalized.ndjson`.
 
 ## Summary
 
@@ -231,7 +231,7 @@ negatives, not the check.
 
 Proved by `tests/build.test.ts`, which emits a counter application — a store with a signal, a derived and an
 action; a component that reads and writes it; a theme; a route — writes it to disk, and runs `tsc` against
-the **real, unmocked `@bridge/runtime-react`**. It typechecks.
+the **real, unmocked `@flutterbridge/runtime-react`**. It typechecks.
 
 The store it emits is ADR-19's lowering table, exactly:
 

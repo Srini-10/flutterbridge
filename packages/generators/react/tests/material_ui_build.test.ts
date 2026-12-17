@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { type AnyUirNode } from '@bridge/uir';
+import { type AnyUirNode } from '@flutterbridge/uir';
 import { reactGenerator } from '../src/index.js';
 import { cleanupBuildProofTemporaries, fileAt, harness, typecheckEmitted } from './support.js';
 
@@ -21,7 +21,7 @@ function token(name: string, value: string): AnyUirNode {
   } as unknown as AnyUirNode;
 }
 
-describe('Task 6 package:material_ui support in @bridge/gen-react', () => {
+describe('Task 6 package:material_ui support in @flutterbridge/gen-react', () => {
   it('compiles material_ui widgets, ThemeData, SearchController and passes real tsc', () => {
     const nodes: AnyUirNode[] = [
       token('surface', '#FEF7FF'),

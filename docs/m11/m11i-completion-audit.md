@@ -130,7 +130,7 @@ optional `unknown` prop (`props._items`), which is undefined at runtime — note
 ## E — State, mutation and `dart:core` value semantics
 
 A driver (scratch, not committed) took a Dart source through the **real analyzer, real generator, strict `tsc`,
-and a jsdom mount on the real `@bridge/runtime-react`**, clicked, and compared the DOM text with what Dart prints.
+and a jsdom mount on the real `@flutterbridge/runtime-react`**, clicked, and compared the DOM text with what Dart prints.
 54 State cases + 20 string-literal + 34 identifier cases. Recorded fully in ADR-0049.
 
 **E1 scalar State — 12 of 16 correct [runtime-executed].** The four that are not: a write *without* `setState`

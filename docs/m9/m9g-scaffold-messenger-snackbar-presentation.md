@@ -286,7 +286,7 @@ surface reads the theme) and outside nothing else — conditional on the program
 `DialogHost`/`useRouter`/`useMounted` already follow.
 
 8 build-proof tests (`snackbar_presentation_build.test.ts`), including a real `tsc` typecheck against the
-real, unmocked `@bridge/runtime-react` — all pass.
+real, unmocked `@flutterbridge/runtime-react` — all pass.
 
 ## 13. Negative controls
 
@@ -459,8 +459,8 @@ Every prior capability this milestone could plausibly have touched, reconfirmed 
 - `just dart-analyze` — `hello_bridge` unaffected, clean.
 - `dart analyze lib/` (bridge_analyzer) — no issues.
 - `dart test` — 406/406 pass.
-- `pnpm --filter @bridge/gen-react test` — 367/367 pass.
-- `pnpm --filter @bridge/runtime-react test` — 410/410 pass.
+- `pnpm --filter @flutterbridge/gen-react test` — 367/367 pass.
+- `pnpm --filter @flutterbridge/runtime-react test` — 410/410 pass.
 - `bridge validate` on the new fixture — deterministic, fixed point, both hold.
 - The broader E2E determinism harness (`just determinism`, a fixed 5-app list this fixture is not a member
   of) was attempted and killed by the environment (exit 137, an apparent resource constraint unrelated to

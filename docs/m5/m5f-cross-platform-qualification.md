@@ -153,7 +153,7 @@ honestly labelled, because the Dart gap is real and Linux-fatal.
 Every command exactly as a user runs it, from a global install off a registry:
 
 ```bash
-npm install -g @bridge/cli          # added 8 packages in 1s
+npm install -g @flutterbridge/cli          # added 8 packages in 1s
 bridge version                      # 0.1.0
 
 cd my-app                           # a Flutter project; only lib/ and pubspec.yaml

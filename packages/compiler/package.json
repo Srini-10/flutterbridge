@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/compiler",
+  "name": "@flutterbridge/compiler",
   "version": "0.1.0",
   "description": "Loader/linker, pass manager, normalization + analysis passes, legalization, orchestrator, manifest.",
   "type": "module",
@@ -21,13 +21,13 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/core": "workspace:*",
-    "@bridge/plugin-sdk": "workspace:*",
-    "@bridge/uir": "workspace:*",
+    "@flutterbridge/core": "workspace:*",
+    "@flutterbridge/plugin-sdk": "workspace:*",
+    "@flutterbridge/uir": "workspace:*",
     "@material/material-color-utilities": "^0.4.0"
   },
   "devDependencies": {
-    "@bridge/widgets-material": "workspace:*",
+    "@flutterbridge/widgets-material": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@types/node": "catalog:",
     "tsup": "catalog:",

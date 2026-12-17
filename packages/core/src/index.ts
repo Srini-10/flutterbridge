@@ -1,4 +1,4 @@
-// @bridge/core — Plugin host, VFS + hash-guard, diagnostics engine, config loader, structured logging.
+// @flutterbridge/core — Plugin host, VFS + hash-guard, diagnostics engine, config loader, structured logging.
 //
 // BRIDGE-STUB(M2): VFS + hash-guard, and the structured logger. See Blueprint §3 M2-T2..T5.
 //

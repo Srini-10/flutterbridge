@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies the Dart analyzer into `@bridge/cli` so that publishing the CLI publishes the compiler
+// Copies the Dart analyzer into `@flutterbridge/cli` so that publishing the CLI publishes the compiler
 // frontend with it.
 //
 // ## Why the analyzer ships as Dart source

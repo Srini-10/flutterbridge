@@ -31,7 +31,7 @@ git rev-parse HEAD         → 7dfa59d04c94b2c9536027d38f7abc8295920e18
 git rev-parse origin/main  → 7dfa59d04c94b2c9536027d38f7abc8295920e18
 ```
 Confirmed containing `7dfa59d` (M8-K's own commit) before any change. Fresh `pnpm --filter
-@bridge/gen-react test`: 222/222 (16 files) before this milestone's own test was added.
+@flutterbridge/gen-react test`: 222/222 (16 files) before this milestone's own test was added.
 
 ## 2. Minimal zero-nesting reproduction
 
@@ -291,7 +291,7 @@ and the task explicitly forbids using it for this) — the check is purely on th
 genuinely missing target still gets `BRG3006`, unweakened; two same-named functions each classify
 independently (not deduplicated, not conflated); a targeted top-level **const** (`FieldDecl`) is
 confirmed *unaffected* — still `BRG3006`, the sibling gap left deliberately untouched (§10.11); an enum
-constant reference (M8-D) is confirmed unaffected. `pnpm --filter @bridge/gen-react test`: 222 → 228
+constant reference (M8-D) is confirmed unaffected. `pnpm --filter @flutterbridge/gen-react test`: 222 → 228
 (222 pre-existing + 6 new), all green.
 
 ## 17. Full-lowering gate result
@@ -324,7 +324,7 @@ be proved safe, ship only the diagnostic correction and documentation" — done.
 
 ## 19. Regression evidence
 
-`pnpm --filter @bridge/gen-react test`: 228/228 (17 test files). `just ci`: exit 0 — `build`,
+`pnpm --filter @flutterbridge/gen-react test`: 228/228 (17 test files). `just ci`: exit 0 — `build`,
 `typecheck`, the full TS `test` suite (306 Dart tests via `analyzer-test` + 228 TS tests via the
 gen-react package + every other package's own suite), `codegen-check`, `lint`, `lint-negative`,
 `uir-lint`, `uir-test`, `analyzer-lint`, `analyzer-test` (306/306, unchanged), `dart-analyze` — all

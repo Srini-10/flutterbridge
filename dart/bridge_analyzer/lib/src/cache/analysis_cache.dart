@@ -48,7 +48,7 @@ final class CacheStats {
 /// Caches analyzer artifacts.
 ///
 /// Deliberately **not** a query engine. Spec §7.2 and ADR-5 place the memoized query graph in
-/// `@bridge/compiler`, on the TypeScript side; the analyzer's job in that design is to produce
+/// `@flutterbridge/compiler`, on the TypeScript side; the analyzer's job in that design is to produce
 /// per-file modules and the fingerprints the engine keys on. This class is that job, and nothing more
 /// — building a second, parallel query engine here would be two engines to keep sound instead of one.
 final class AnalysisCache {

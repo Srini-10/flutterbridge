@@ -37,7 +37,7 @@
 //
 // This pass contains no widget names. Every fact comes from `context.widgets`.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import type { WidgetRef } from '../plugins/widget_registry.js';

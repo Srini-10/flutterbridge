@@ -283,11 +283,11 @@ was dismissed as "safe" without being exercised.
 ## 20. Validation results
 
 - `dart test` (`dart/bridge_analyzer`) — all tests pass, including the new 10-test M11-D group.
-- `pnpm --filter @bridge/gen-react exec vitest run` — 561/561 tests pass (60 files), including the 15 new
+- `pnpm --filter @flutterbridge/gen-react exec vitest run` — 561/561 tests pass (60 files), including the 15 new
   M11-D tests: 13 in `render_tree_callback_identity_build.test.ts` (a `BRG1310` control, an all-clear
   control, a real `tsc --strict` proof, and 10 per-rung assertions) and 2 in
   `render_tree_callback_shadow_refusal_build.test.ts` (a `BRG1310` control and the `BRG3019` refusal proof).
-- `pnpm --filter @bridge/gen-react exec tsc --noEmit -p .` — clean.
+- `pnpm --filter @flutterbridge/gen-react exec tsc --noEmit -p .` — clean.
 - Real `bridge build` (CLI) against both new fixtures: the positive fixture succeeds (21 files written,
   every rung typechecks — `tsc --strict` via the vitest harness); the negative fixture fails closed with
   exactly `BRG3019`, zero files written.

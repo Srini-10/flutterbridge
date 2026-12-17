@@ -62,7 +62,7 @@ describe('the lowerings, and a control that the policy does not over-reach', () 
   it('a double interpolates through doubleToString, so 3.0 keeps its .0', () => {
     const source = component('double-interpolation');
     expect(source).toMatch(/\$\{doubleToString\(_d\$\)\}/);
-    expect(source).toMatch(/import \{[^}]*doubleToString[^}]*\} from '@bridge\/runtime-react'/);
+    expect(source).toMatch(/import \{[^}]*doubleToString[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('join() with no argument is join(\'\') — Dart’s default separator, not JavaScript’s comma', () => {

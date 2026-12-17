@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/e2e",
+  "name": "@flutterbridge/e2e",
   "version": "0.1.0",
   "private": true,
   "description": "Browser validation: real generated applications, a real production build, a real browser.",

@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/plugin-sdk",
+  "name": "@flutterbridge/plugin-sdk",
   "version": "0.1.0",
   "description": "Every extension interface (SPI) + the plugin testkit and conformance runner.",
   "type": "module",
@@ -21,7 +21,7 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/uir": "workspace:*"
+    "@flutterbridge/uir": "workspace:*"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:",

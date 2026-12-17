@@ -34,7 +34,7 @@ git status --short        → (clean)
 git rev-parse HEAD          → 6f46a707ef751be3e54c24a48e1fbeaf53865cee
 git rev-parse origin/main   → 6f46a707ef751be3e54c24a48e1fbeaf53865cee
 ```
-`pnpm --filter @bridge/compiler test`: 146/146 (10 files). `pnpm --filter @bridge/gen-react test`:
+`pnpm --filter @flutterbridge/compiler test`: 146/146 (10 files). `pnpm --filter @flutterbridge/gen-react test`:
 254/254 (21 files). Both re-confirmed at the fresh baseline, before any change.
 
 ## 2. ADR / spec audit — read fresh, in full, this milestone
@@ -357,7 +357,7 @@ route state` suite, using the file's own established synthetic-UIR helpers (exte
    matching**: the local/parameter here is named `total`, colliding with nothing, and must not trigger a
    refusal on its own.
 
-All 151 tests (146 existing + 5 new) pass. `pnpm --filter @bridge/compiler exec tsc --noEmit`: clean.
+All 151 tests (146 existing + 5 new) pass. `pnpm --filter @flutterbridge/compiler exec tsc --noEmit`: clean.
 
 ## 15. Real Continuum re-measurement — fresh, before/after, same commit pair
 
@@ -386,7 +386,7 @@ real apps were not separately re-tallied — the case that mattered (`_forget`) 
 | Area | Check | Result |
 |---|---|---|
 | ADR-11/M7-E3 core promotion | existing N11 test suite (signal case, action case, consensus, outbound hazard, live object, unpromotable lambda, primitive, store-scoped signal, fixed point) | all pass, unmodified |
-| M7-N | `pnpm --filter @bridge/gen-react test` (254/254) | unaffected — this milestone touched only the compiler package |
+| M7-N | `pnpm --filter @flutterbridge/gen-react test` (254/254) | unaffected — this milestone touched only the compiler package |
 | M8-D (enum identity) | covered by gen-react suite | unaffected |
 | M8-F (cross-package assembly) | covered by gen-react suite | unaffected |
 | M8-H (write-nothing action) | `writes.length === 0` check untouched, still runs before the new check | unaffected |

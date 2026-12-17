@@ -462,7 +462,7 @@ is part of these totals, unmodified in content, all passing.
 ## 54. Validation
 
 - `dart test` (full): 438/438, zero `[E]`.
-- `pnpm --filter @bridge/gen-react test` (full): 389/389.
+- `pnpm --filter @flutterbridge/gen-react test` (full): 389/389.
 - `just ci`: exit 0 (includes `typecheck`/`lint`/`codegen-check`/`dart-analyze`/`flutter analyze` on
   `hello_bridge`, confirmed clean).
 - `just determinism`: byte-identical across every run, confirmed twice (once after the schema/extraction

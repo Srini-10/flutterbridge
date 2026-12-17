@@ -27,7 +27,7 @@ describe('RadioGroup, RadioListTile, FractionalTranslation, Clipboard.setData, a
     expect(demo).toContain('Clipboard.setData(new ClipboardData(');
   });
 
-  it('passes real tsc against @bridge/runtime-react', () => {
+  it('passes real tsc against @flutterbridge/runtime-react', () => {
     const { context, reported } = harness(after);
     const { files } = reactGenerator.generate(context);
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);

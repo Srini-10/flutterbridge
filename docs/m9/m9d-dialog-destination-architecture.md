@@ -235,7 +235,7 @@ own build-proof.
   `navFlutter` fixture's `widgets.dart` override.
 - `packages/generators/react/tests/dialog_destinations_build.test.ts` (new) — the real build-proof: real
   analyzer output (committed golden, `fixtures/uir/dialog_destinations.ndjson`) → real `bridge normalize`
-  → real generator → real `tsc` against the real, unmocked `@bridge/runtime-react`. 6 tests: no error / no
+  → real generator → real `tsc` against the real, unmocked `@flutterbridge/runtime-react`. 6 tests: no error / no
   `BRG3013`, one ref + one `DialogHost` per inline destination (two dialogs, `dialogRef0`/`dialogRef1`),
   each push shows its own dialog rather than calling a router, a dialog-only component declares no
   `router` at all, each `AlertDialog`'s title/content render in their own slots, and the full
@@ -275,7 +275,7 @@ validation (§15) and commit.
 
 - `just ci`: exit 0. Dart `bridge_analyzer` 373/373 ("All tests passed"), `dart analyze --fatal-infos`
   clean (including the new test file, after fixing 6 lint findings introduced while writing it — quote
-  style and an adjacent-string-literal boundary, §16). TS `@bridge/compiler` 159/159, `@bridge/gen-react`
+  style and an adjacent-string-literal boundary, §16). TS `@flutterbridge/compiler` 159/159, `@flutterbridge/gen-react`
   34 files / 347 tests, all green. `codegen:check`, `lint:deps`, `lint:stubs`, `lint:portability`,
   `verify:depcruise-negative`, `dart_uir` tests, and `flutter analyze` on `hello_bridge` all clean.
 - `bridge validate --json` on `fixtures/apps/dialog_destinations`: `{"ok": true, "checks":

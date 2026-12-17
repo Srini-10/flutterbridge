@@ -40,7 +40,7 @@ beforeEach(() => {
   mkdirSync(join(dir, '.bridge'));
   writeFileSync(
     join(dir, 'bridge.json'),
-    JSON.stringify({ source: '.', out: 'build/bridge', work: '.bridge', generator: '@bridge/gen-react', plugins: ['@bridge/widgets-material'] }),
+    JSON.stringify({ source: '.', out: 'build/bridge', work: '.bridge', generator: '@flutterbridge/gen-react', plugins: ['@flutterbridge/widgets-material'] }),
   );
   writeFileSync(join(dir, '.bridge', 'uir.ndjson'), refusedDocument());
   out = [];

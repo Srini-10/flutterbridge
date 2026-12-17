@@ -7,7 +7,7 @@
 // A normalization pass therefore never learns the word `Scaffold`. It asks `slotsOf(widget)` and gets an
 // answer, and the same pass normalizes a SwiftUI tree unchanged.
 
-import type { BridgePlugin, WidgetSpec } from '@bridge/plugin-sdk';
+import type { BridgePlugin, WidgetSpec } from '@flutterbridge/plugin-sdk';
 
 import type { Diagnostic } from '../diagnostic.js';
 

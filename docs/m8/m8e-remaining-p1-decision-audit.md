@@ -185,7 +185,7 @@ existing for this edge, per `BRG3013`'s own message), not G (multiple causes) â€
 ## 10. Semantic-safety findings
 
 The code's own comment (`statement_extractor.dart:172-180`) states the exact reason this boundary is
-narrow, and it is a **runtime capability gap, not merely an extraction-recognition gap**: `@bridge/
+narrow, and it is a **runtime capability gap, not merely an extraction-recognition gap**: `@flutterbridge/
 runtime-react`'s router `push`/`replace` are **synchronous** (`RouterInstance.push(destination): void`) â€”
 there is no way to await the eventual pop. Dropping Dart's `await` is unobservable only when nothing
 follows the navigation (the terminal case); dropping it when something does follow would silently run

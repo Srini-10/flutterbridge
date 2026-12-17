@@ -58,7 +58,7 @@ produced a wholly different document rather than a slightly different one.
 
 ### `install` — packaging, from outside the workspace
 
-Packs, publishes to a local Verdaccio, `npm install -g @bridge/cli`, then runs the whole user workflow in a
+Packs, publishes to a local Verdaccio, `npm install -g @flutterbridge/cli`, then runs the whole user workflow in a
 directory that contains only `lib/` and `pubspec.yaml`. Nothing may reference the checkout — a workspace
 assumption fails here by construction.
 

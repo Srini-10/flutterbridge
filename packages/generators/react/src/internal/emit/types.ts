@@ -4,7 +4,7 @@
 // §A18). It was private to the component emitter until actions gained parameters and needed the same answer —
 // and two functions answering "what is `int` in TypeScript" would eventually answer differently.
 
-import type { NodeId } from '@bridge/uir';
+import type { NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { typeArgumentsOf } from './collections.js';
@@ -57,7 +57,7 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/src/gestures/tap.dart#TapDownDetails', 'TapDownDetails'],
   ['package:flutter/src/gestures/tap.dart#TapUpDetails', 'TapUpDetails'],
   ['dart:ui#Offset', 'Offset'],
-  // Imperative field/focus controllers whose classes are exported by `@bridge/runtime-react` (`input.ts`).
+  // Imperative field/focus controllers whose classes are exported by `@flutterbridge/runtime-react` (`input.ts`).
   ['package:flutter/src/widgets/editable_text.dart#TextEditingController', 'TextEditingController'],
   ['package:flutter/material.dart#TextEditingController', 'TextEditingController'],
   ['package:flutter/src/widgets/focus_manager.dart#FocusNode', 'FocusNode'],

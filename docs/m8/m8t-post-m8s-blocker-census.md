@@ -17,8 +17,8 @@ git status --short   → only fixtures/apps/hello_bridge/analysis_options.yaml (
 git rev-parse HEAD          → 396571dfdc048080230c21a289a10dfb29ca763b
 git rev-parse origin/main   → 396571dfdc048080230c21a289a10dfb29ca763b
 ```
-Fresh test baseline (not cited from M8-S): `pnpm --filter @bridge/gen-react test` → 263/263 (23 files).
-`pnpm --filter @bridge/compiler test` → 153/153 (10 files). `dart test` (`bridge_analyzer`) → 317/317.
+Fresh test baseline (not cited from M8-S): `pnpm --filter @flutterbridge/gen-react test` → 263/263 (23 files).
+`pnpm --filter @flutterbridge/compiler test` → 153/153 (10 files). `dart test` (`bridge_analyzer`) → 317/317.
 All three re-run fresh, this milestone, before any investigation began.
 
 ## 2. Fresh Continuum pipeline census — PROVEN

@@ -31,7 +31,7 @@ things, and never a third:
 
 1. a **`WIDGET_MAP` entry** in the generator (`component`, `props`, `slots`, `enums`) — target-specific, one
    package, per ADR-18's line between shared metadata and per-target rendering; and
-2. a **runtime component** in `@bridge/runtime-react` — faithful CSS with documented degradations, in the
+2. a **runtime component** in `@flutterbridge/runtime-react` — faithful CSS with documented degradations, in the
    style `flex.ts` set.
 
 No `catalog/widgets/material.json` edit, no codegen re-run, no schema touch. That the catalog needed nothing

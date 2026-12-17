@@ -70,10 +70,10 @@ was refused. `1` and `3` are deliberately distinct: `3` can never succeed on ret
 ### A third-party generator could never have been loaded
 
 `PluginHost.load` used a bare `import(specifier)`. A bare specifier resolves relative to **the module
-performing the import** — which is `@bridge/compiler`'s own `host.ts`. So every plugin had to be a
+performing the import** — which is `@flutterbridge/compiler`'s own `host.ts`. So every plugin had to be a
 dependency of the compiler.
 
-That is why `@bridge/widgets-material` appears in `compiler/package.json`, and it is the exact opposite of
+That is why `@flutterbridge/widgets-material` appears in `compiler/package.json`, and it is the exact opposite of
 what Spec §1.2 rule 3 exists for:
 
 > the compiler discovers generators/adapters via the plugin host at runtime, never via static import. **This
@@ -89,7 +89,7 @@ nothing installed.
 
 ## 4. Configuration specification
 
-`bridge.json`, found by searching upward from the working directory. One parser, in `@bridge/core` — which
+`bridge.json`, found by searching upward from the working directory. One parser, in `@flutterbridge/core` — which
 its own description has named since M0 (*"…diagnostics engine, **config loader**, structured logging"*) as a
 tagged stub. Core sits below both the compiler and the CLI, so it is the one place both can read the same
 file without either importing the other. **There is no second parser in the workspace.**
@@ -99,8 +99,8 @@ file without either importing the other. **There is no second parser in the work
 | `source` | `"."` | `analyze` |
 | `out` | `"build/bridge"` | `generate`, `build`, `clean` |
 | `work` | `".bridge"` | all stages |
-| `generator` | `"@bridge/gen-react"` | `generate` |
-| `plugins` | `["@bridge/widgets-material"]` | all stages |
+| `generator` | `"@flutterbridge/gen-react"` | `generate` |
+| `plugins` | `["@flutterbridge/widgets-material"]` | all stages |
 | `diagnostics.level` | `"warning"` | `generate`, `build` |
 | `build.typecheck` | `true` | `build` |
 
@@ -197,7 +197,7 @@ by looking relative to itself or at `$BRIDGE_ANALYZER`, which works in a checkou
 
 ## 10. Remaining production blockers
 
-1. **The analyzer is not packaged.** A published `@bridge/cli` cannot find a Dart binary it does not ship.
+1. **The analyzer is not packaged.** A published `@flutterbridge/cli` cannot find a Dart binary it does not ship.
    This is the single blocker between "works from a checkout" and "works from `npm i -g`".
 2. **No incremental build.** 97% of build time is a full re-analysis.
 3. **A real application still cannot emit.** Unchanged from M5-A: framework primitives INV-22 should erase

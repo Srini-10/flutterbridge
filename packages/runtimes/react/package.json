@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/runtime-react",
+  "name": "@flutterbridge/runtime-react",
   "version": "0.1.0",
   "description": "Runtime compatibility kit: layout, theme, nav, state engines (animation engine post-MVP).",
   "type": "module",

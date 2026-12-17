@@ -43,7 +43,7 @@
 // own body here, the way a widget-returning helper already is (ADR-0062), is a real, bounded next step, not
 // attempted this milestone — named in `docs/m14/riverpod-usage-matrix.md` §4h, not silently worked around.
 
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 import { ModuleBuilder } from './module.js';
 import { emitExpression, type EmitScope } from './expression.js';

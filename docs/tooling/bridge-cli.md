@@ -45,7 +45,7 @@ writes a new file.
 | `--verbose` | list every node a diagnostic fired on (`diagnostics` only) |
 | `--out <path>` | where to write (`normalize` only; default stdout) |
 | `--manifest <path>` | default `<document>.manifest.json` |
-| `--plugin <spec>` | widget catalogs, comma-separated (default `@bridge/widgets-material`) |
+| `--plugin <spec>` | widget catalogs, comma-separated (default `@flutterbridge/widgets-material`) |
 
 ## Exit codes
 

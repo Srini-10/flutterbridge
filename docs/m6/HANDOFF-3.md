@@ -122,7 +122,7 @@ already-applied.
    wrote had the wrong shape. Mint one from the analyzer.
 4. **The `logic.Intrinsic` measurement** (§2), which unblocks the last BRG3006.
 5. **npm publish** — still the largest gap between "released" and "usable by a stranger":
-   `installation.md` tells people to run `npm install -g @bridge/cli` and nothing is on npm.
+   `installation.md` tells people to run `npm install -g @flutterbridge/cli` and nothing is on npm.
 6. Then M6-C (navigation), M6-D (runtime), M6-E (real applications).
 
 ## 5. What this session should be remembered for

@@ -5,7 +5,7 @@
 Started from `264f407` (`origin/main` == `HEAD`), the M11-F callback-parameter-collision commit.
 `git status --short` showed only the pre-existing, deliberately-untouched
 `fixtures/apps/hello_bridge/analysis_options.yaml` drift. Baseline counts confirmed by direct run before
-any change: Dart `dart test` — 593 passed; TypeScript `pnpm --filter @bridge/gen-react exec vitest run`
+any change: Dart `dart test` — 593 passed; TypeScript `pnpm --filter @flutterbridge/gen-react exec vitest run`
 — 582 passed (64 files).
 
 ## 2. Current capability inventory
@@ -298,7 +298,7 @@ normalize → real generator → real `tsc --strict`) for the positive fixture.
 
 ## 34. TypeScript test result
 
-`pnpm --filter @bridge/gen-react exec vitest run` — 589/589 pass (582 baseline + 7 new, 65 files), run
+`pnpm --filter @flutterbridge/gen-react exec vitest run` — 589/589 pass (582 baseline + 7 new, 65 files), run
 clean after all mutation reverts.
 
 ## 35. `just ci`

@@ -16,7 +16,7 @@
 //
 // ## Why the runtime kit comes from a packed tarball
 //
-// The emitted `package.json` depends on `@bridge/runtime-react@^0.1.0`, which is not on the public
+// The emitted `package.json` depends on `@flutterbridge/runtime-react@^0.1.0`, which is not on the public
 // registry. Installing it from `just package`'s tarball is the closest honest thing: it is the exact
 // artifact M5-C validated through a registry round-trip, installed by real `npm` into a real
 // `node_modules`. A `file:` link or a pnpm workspace link would be a different resolution path from the
@@ -96,7 +96,7 @@ const run = (program, args, cwd, env = {}) =>
  * nothing to do with the code under test — or, worse, would have passed against code that no longer exists.
  */
 function kitTarball() {
-  const tarball = join(repo, 'release/bridge-runtime-react-0.1.0.tgz');
+  const tarball = join(repo, 'release/flutterbridge-runtime-react-0.1.0.tgz');
   const built = join(repo, 'packages/runtimes/react/dist/index.js');
   const stale = existsSync(tarball) && existsSync(built) && statSync(built).mtimeMs > statSync(tarball).mtimeMs;
   if (!existsSync(tarball) || stale) {

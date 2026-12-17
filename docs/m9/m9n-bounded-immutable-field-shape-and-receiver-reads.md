@@ -396,7 +396,7 @@ rewrite (§37), all passing.
 ## 43. Validation
 
 - `dart test` (full): 452/452, zero `[E]`.
-- `pnpm --filter @bridge/gen-react test` (full): 394/394.
+- `pnpm --filter @flutterbridge/gen-react test` (full): 394/394.
 - `just ci`: exit 0.
 - `just determinism`: byte-identical across every run, confirmed twice (once mid-milestone, once final),
   no kill/retry needed either time.

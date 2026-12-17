@@ -16,7 +16,7 @@
 // The pass is a rewrite the moment a frontend gives it something to rewrite: an `Expr` shaped like a
 // cascade rather than an opaque blob. Nothing about it is Flutter-specific.
 
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 import type { Program } from '../program.js';
 import { walk, type Analysis, type Pass, type PassContext } from '../normalize/pass.js';

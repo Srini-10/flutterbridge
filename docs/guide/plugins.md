@@ -7,8 +7,8 @@ the guarantee that a Vue, Angular or Svelte generator can be added without touch
 
 | Extension | Answers | Default |
 | --- | --- | --- |
-| **Generator** | what target code looks like | `@bridge/gen-react` |
-| **Widget catalog** | what a widget *is* — which parameters are slots, which hold ordered children | `@bridge/widgets-material` |
+| **Generator** | what target code looks like | `@flutterbridge/gen-react` |
+| **Widget catalog** | what a widget *is* — which parameters are slots, which hold ordered children | `@flutterbridge/widgets-material` |
 
 ## Installing one
 
@@ -22,7 +22,7 @@ npm install --save-dev @someone/bridge-gen-vue
 ```json
 {
   "generator": "@someone/bridge-gen-vue",
-  "plugins": ["@bridge/widgets-material", "@someone/widgets-cupertino"]
+  "plugins": ["@flutterbridge/widgets-material", "@someone/widgets-cupertino"]
 }
 ```
 
@@ -38,7 +38,7 @@ both, and each contributes the widgets it knows about.
 In order:
 
 1. **Your project directory** — so a package you install wins.
-2. **The `@bridge/cli` install directory** — so the defaults work with nothing installed.
+2. **The `@flutterbridge/cli` install directory** — so the defaults work with nothing installed.
 
 That order is the whole design. It means you can replace even a first-party plugin by installing your own
 version locally, and it means `bridge init && bridge build` works out of the box without pretending the
@@ -47,12 +47,12 @@ defaults are built in.
 When a plugin cannot be loaded, `doctor` prints every directory it searched:
 
 ```text
-fail generator   plugin "@bridge/gen-vue" could not be loaded. Looked in:
-                 /Users/me/my-flutter-app, /usr/local/lib/node_modules/@bridge/cli/
-   → install @bridge/gen-vue, or change `generator`
+fail generator   plugin "@flutterbridge/gen-vue" could not be loaded. Looked in:
+                 /Users/me/my-flutter-app, /usr/local/lib/node_modules/@flutterbridge/cli/
+   → install @flutterbridge/gen-vue, or change `generator`
 ```
 
-> Before `0.1.0`, specifiers resolved relative to `@bridge/compiler` instead — which meant a plugin had to be
+> Before `0.1.0`, specifiers resolved relative to `@flutterbridge/compiler` instead — which meant a plugin had to be
 > a dependency *of the compiler*, and nobody outside this repository can add one of those. The rule was
 > enforced on import statements and defeated by resolution.
 
@@ -61,7 +61,7 @@ fail generator   plugin "@bridge/gen-vue" could not be loaded. Looked in:
 A plugin is a package whose default export is a `BridgePlugin`:
 
 ```ts
-import type { BridgePlugin, GeneratorContext, GeneratorOutput } from '@bridge/plugin-sdk';
+import type { BridgePlugin, GeneratorContext, GeneratorOutput } from '@flutterbridge/plugin-sdk';
 
 const plugin: BridgePlugin = {
   name: '@someone/bridge-gen-vue',
@@ -85,7 +85,7 @@ Three rules the SPI enforces, each for a reason worth knowing:
   `bridge validate` does exactly that, on your project.
 - **`runtimeRange` declares which runtime kit your output is written against** (INV-12/INV-13). Emit the
   same range into your generated `package.json`, from one constant rather than two.
-- **Depend only on `@bridge/uir` and `@bridge/plugin-sdk`.** A plugin that reaches into `@bridge/compiler`
+- **Depend only on `@flutterbridge/uir` and `@flutterbridge/plugin-sdk`.** A plugin that reaches into `@flutterbridge/compiler`
   is coupled to compiler internals that are not API.
 
 Report problems through `context.report` rather than throwing. A thrown error stops everything at the first
@@ -117,7 +117,7 @@ as a worked example of adding one package end to end.
 
 ## Testing a plugin
 
-`@bridge/plugin-sdk` ships a conformance runner. At minimum, assert what the host will:
+`@flutterbridge/plugin-sdk` ships a conformance runner. At minimum, assert what the host will:
 
 ```ts
 import { describe, expect, it } from 'vitest';
@@ -144,4 +144,4 @@ registry-resolvable ranges**. `workspace:*` in generated output makes every gene
 Nothing registers a plugin anywhere. Publish it to npm; users install it and name it in `bridge.json`.
 
 Name it so people can find it — `bridge-gen-<target>` or `bridge-widgets-<package>` — and declare
-`@bridge/plugin-sdk` as a peer dependency so your plugin and the CLI agree on the interface.
+`@flutterbridge/plugin-sdk` as a peer dependency so your plugin and the CLI agree on the interface.

@@ -9,7 +9,7 @@ import { boundedGetterExecutionRaw, cleanupBuildProofTemporaries, compiledFrom, 
 // `Model` prop and a locally-constructed one (M9-O).
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11, unmodified), real generator, real `tsc`
-// against the real, unmocked `@bridge/runtime-react` — matching every other build-proof in this suite.
+// against the real, unmocked `@flutterbridge/runtime-react` — matching every other build-proof in this suite.
 
 afterAll(cleanupBuildProofTemporaries);
 

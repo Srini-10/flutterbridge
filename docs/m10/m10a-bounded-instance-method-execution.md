@@ -172,7 +172,7 @@ architecture this ADR already discards, not merely toggling a flag in the shippe
 ## 15. Regressions
 
 - Dart: 537/537 (was 520/520 before this milestone; +17 new).
-- TypeScript (`@bridge/gen-react`): 444/444 (was 435/435 before this milestone; +9 new).
+- TypeScript (`@flutterbridge/gen-react`): 444/444 (was 435/435 before this milestone; +9 new).
 - `local_store_build.test.ts` (M7-N, store method/action calls) — regression found and fixed (§6),
   reconfirmed passing.
 - `unmodelled_class_member_refusal.test.ts` (M9-J/M9-R) — unaffected, all 9 tests still pass.
@@ -183,8 +183,8 @@ architecture this ADR already discards, not merely toggling a flag in the shippe
 
 ## 16. Validation
 
-`dart analyze --fatal-infos`, `dart test`, `pnpm --filter @bridge/gen-react exec tsc --noEmit`,
-`pnpm --filter @bridge/gen-react test`, real `tsc --strict` on every new fixture's generated output. `just
+`dart analyze --fatal-infos`, `dart test`, `pnpm --filter @flutterbridge/gen-react exec tsc --noEmit`,
+`pnpm --filter @flutterbridge/gen-react test`, real `tsc --strict` on every new fixture's generated output. `just
 ci`/`just lint`/`just typecheck`/`just codegen-check`/`just determinism` run before commit (§18).
 
 ## 17. FlutterBridge-only boundary and `hello_bridge` drift

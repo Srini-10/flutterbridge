@@ -27,7 +27,7 @@
 // Nothing here is Flutter-specific, or Dart-specific: it folds `logic.Binary` and `logic.Unary` over
 // `logic.Lit`, which every frontend produces.
 
-import { nodeIdOfContent, type AnyUirNode, type NodeId } from '@bridge/uir';
+import { nodeIdOfContent, type AnyUirNode, type NodeId } from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import type { Analysis, Pass, PassContext } from '../normalize/pass.js';

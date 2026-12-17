@@ -264,7 +264,7 @@ neither fixture's measured state moves:
 ## M7-F/M7-G/M7-H regression
 
 Not applicable in the sense of "re-tested" — no source file changed, so the full `pnpm --filter
-@bridge/gen-react test` (187 tests) and `dart test` (248 tests) suites were not re-run for this
+@flutterbridge/gen-react test` (187 tests) and `dart test` (248 tests) suites were not re-run for this
 milestone; there is nothing a documentation-only change could have regressed. (They were last confirmed
 green at the end of M7-H, commit `34465a6`.)
 

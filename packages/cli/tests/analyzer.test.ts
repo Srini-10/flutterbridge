@@ -25,7 +25,7 @@ function analyzerAt(root: string): string {
 describe('invoking the analyzer', () => {
   it('never passes `dart run` a path containing "@"', () => {
     // The defect: `dart run` parses its argument as `<package>@<version>`, unconditionally. An npm
-    // scoped package always installs under `node_modules/@bridge/`, so passing the packaged
+    // scoped package always installs under `node_modules/@flutterbridge/`, so passing the packaged
     // analyzer's absolute path made `dart run` fail while writing a synthetic pubspec —
     // "Not a valid package name" — on every machine, for every user, 100% of the time.
     //

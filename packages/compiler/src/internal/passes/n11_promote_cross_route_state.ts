@@ -85,8 +85,8 @@
 // not prove safe to touch (cases 3 and 4 above, which are reported, not silently carried). A violation
 // elsewhere is a compiler bug, not a user error.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
-import { nodeIdOfContent } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
+import { nodeIdOfContent } from '@flutterbridge/uir';
 
 import { navGraph, type ComponentBoundary, type NavGraph } from '../analysis/nav_graph.js';
 import { Program } from '../program.js';

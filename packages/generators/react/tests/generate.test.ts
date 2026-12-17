@@ -1,4 +1,4 @@
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { sortSpecifiers } from '../src/internal/emit/module.js';
@@ -68,8 +68,8 @@ function minimalApp(): AnyUirNode[] {
 describe('the generator is a plugin the host can load', () => {
   it('default-exports a BridgePlugin with a generator', () => {
     // `PluginHost.load` takes the default export and gates on `name` + `version`. Shaped exactly like
-    // `@bridge/widgets-material`'s, which is the point of ADR-22: one plugin kind, one loading path.
-    expect(reactPlugin.name).toBe('@bridge/gen-react');
+    // `@flutterbridge/widgets-material`'s, which is the point of ADR-22: one plugin kind, one loading path.
+    expect(reactPlugin.name).toBe('@flutterbridge/gen-react');
     expect(typeof reactPlugin.version).toBe('string');
     expect(reactPlugin.generator).toBe(reactGenerator);
     expect(reactPlugin.widgets).toBeUndefined();
@@ -152,7 +152,7 @@ describe('imports are stable and sorted', () => {
     for (const file of files) {
       // ADR-6: "Generated code may only use **public** kit entrypoints." A deep import into the kit's
       // internals would couple the app to a path the kit is free to move within its LTS window.
-      expect(file.contents, file.path).not.toMatch(/@bridge\/runtime-react\/(?!')/);
+      expect(file.contents, file.path).not.toMatch(/@flutterbridge\/runtime-react\/(?!')/);
     }
   });
 });
@@ -377,8 +377,8 @@ describe('M4-A widget coverage — flex children and Material rules', () => {
     expect(src).toMatch(/<Spacer \/>/);
     expect(src).toMatch(/<Flexible child=\{<Text>/);
     // All imported from the kit — no dangling reference.
-    expect(src).toMatch(/import \{[^}]*\bExpanded\b[^}]*\} from '@bridge\/runtime-react'/);
-    expect(src).toMatch(/import \{[^}]*\bSpacer\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(src).toMatch(/import \{[^}]*\bExpanded\b[^}]*\} from '@flutterbridge\/runtime-react'/);
+    expect(src).toMatch(/import \{[^}]*\bSpacer\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('emits Divider forwarding only representable props (never a Color)', () => {
@@ -1537,7 +1537,7 @@ describe('M7-L — Future.delayed(Duration(...)) lowers to delay(Duration)', () 
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
     const source = fileAt(files, 'src/components/home-screen.tsx') ?? '';
     expect(source).toContain('new Duration({ milliseconds: 250 })');
-    expect(source).toMatch(/import \{[^}]*\bDuration\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(source).toMatch(/import \{[^}]*\bDuration\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('await Future.delayed(Duration(...)) lowers to await delay(new Duration({ ... })), and the handler is async', () => {
@@ -1565,7 +1565,7 @@ describe('M7-L — Future.delayed(Duration(...)) lowers to delay(Duration)', () 
     const source = fileAt(files, 'src/components/home-screen.tsx') ?? '';
     expect(source).toContain('await delay(new Duration({ milliseconds: 400 }))');
     expect(source).toMatch(/const handle_\w+ = async \(\) => {/);
-    expect(source).toMatch(/import \{[^}]*\bdelay\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(source).toMatch(/import \{[^}]*\bdelay\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('a computation-bearing Future.delayed lowers to the delay and then the computation (ADR-0066)', () => {

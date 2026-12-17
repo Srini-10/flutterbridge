@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/catalog-codegen",
+  "name": "@flutterbridge/catalog-codegen",
   "version": "0.0.0",
   "private": true,
   "description": "Generates the framework widget catalogs for both language domains from one JSON source (ADR-18). Neither Dart nor TypeScript hand-writes framework metadata.",

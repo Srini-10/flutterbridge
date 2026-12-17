@@ -5,7 +5,7 @@
 // identity collision and are refused. And a document that is not valid NDJSON, or names a node kind the schema does not
 // have, is an input the compiler refuses (`LoadError`, exit 3) — not a stack trace.
 
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { IdentityCollisionError, LoadError, Program, load } from '../src/index.js';

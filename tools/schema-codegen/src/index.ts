@@ -1,5 +1,5 @@
 /**
- * `@bridge/schema-codegen` — the UIR model generator.
+ * `@flutterbridge/schema-codegen` — the UIR model generator.
  *
  * One schema, two languages. Neither TypeScript nor Dart hand-writes a UIR type (Spec §2.5): the
  * schema is the single source of truth, and a drift check in CI fails the build if a generated file

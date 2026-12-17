@@ -2,7 +2,7 @@
 //
 // Verification first. The most important test in this file is the one that asserts N8 does *nothing*.
 
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -22,7 +22,7 @@ const FLUTTER = 'package:flutter/src/widgets/framework.dart';
 let material: WidgetRegistry;
 
 beforeAll(async () => {
-  material = WidgetRegistry.from((await PluginHost.load(['@bridge/widgets-material'])).plugins);
+  material = WidgetRegistry.from((await PluginHost.load(['@flutterbridge/widgets-material'])).plugins);
 });
 
 function text(id: string): Record<string, unknown> {

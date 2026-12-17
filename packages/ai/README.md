@@ -1,6 +1,6 @@
 # packages/ai — reserved
 
-@bridge/ai — gap analyzer, knowledge base, suggester, confidence scorer, PR composer.
+@flutterbridge/ai — gap analyzer, knowledge base, suggester, confidence scorer, PR composer.
 
 **Milestone: M7.** This directory exists because Spec v2.0 §1.1 / the Implementation
 Blueprint §1.1 define the tree up front. It carries no code, no `package.json`, and is not a

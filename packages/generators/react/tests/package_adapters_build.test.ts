@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { type AnyUirNode } from '@bridge/uir';
+import { type AnyUirNode } from '@flutterbridge/uir';
 import { reactGenerator } from '../src/index.js';
 import { cleanupBuildProofTemporaries, fileAt, harness, typecheckEmitted } from './support.js';
 
@@ -8,7 +8,7 @@ afterAll(cleanupBuildProofTemporaries);
 
 const span = (file = 'lib/main.dart', line = 1) => ({ file, line, column: 1 });
 
-describe('Task 5 package adapters in @bridge/gen-react', () => {
+describe('Task 5 package adapters in @flutterbridge/gen-react', () => {
   it('lowers http, shared_preferences, url_launcher, and intl calls and passes real tsc', () => {
     const nodes: AnyUirNode[] = [
       {

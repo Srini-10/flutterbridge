@@ -20,7 +20,7 @@
 // form, and a generator handed one would emit a ternary that evaluates two subtrees instead of a branch
 // that renders one.
 
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 import type { Program } from '../program.js';
 import { walk, type Analysis, type Pass, type PassContext } from '../normalize/pass.js';

@@ -188,7 +188,7 @@ weakened. 12. No application-specific behaviour introduced.
   helper mirroring `forIn`/`tryCatch`.
 - `packages/generators/react/tests/multi_loop_variables_build.test.ts` — 9 new tests: real analyzer → real
   `bridge normalize` (N1–N11, unmodified) → real generator → real `tsc` against the real, unmocked
-  `@bridge/runtime-react`.
+  `@flutterbridge/runtime-react`.
 - `fixtures/apps/multi_loop_variables/` + `fixtures/uir/multi_loop_variables.ndjson` — a new, permanent,
   generic fixture, the analyzer-produced golden verified deterministic (`bridge validate`) before being
   committed.
@@ -218,8 +218,8 @@ suite confirmed clean afterward.
 
 ## 16. CI / determinism / fixed-point
 
-- `just ci`: exit 0. Dart `bridge_analyzer` 354/354 ("All tests passed"). TS `@bridge/compiler` 157/157,
-  `@bridge/gen-react` 32 files / 329 tests, all green.
+- `just ci`: exit 0. Dart `bridge_analyzer` 354/354 ("All tests passed"). TS `@flutterbridge/compiler` 157/157,
+  `@flutterbridge/gen-react` 32 files / 329 tests, all green.
 - `just determinism`: full e2e harness across the 5 tracked apps — "byte-identical across every run,"
   exit 0, no environmental kill this run.
 - `bridge validate --json` on `fixtures/apps/multi_loop_variables`: `{"ok": true, "checks":

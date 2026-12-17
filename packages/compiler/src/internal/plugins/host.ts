@@ -3,18 +3,18 @@
 // Loads adapters **by name, at runtime**. The compiler never imports one.
 //
 // `.dependency-cruiser.cjs` enforces that (`compiler-no-static-plugin-import`), and the rule is not
-// ceremony. A normalization pass that could `import { materialWidgets } from '@bridge/widgets-material'`
+// ceremony. A normalization pass that could `import { materialWidgets } from '@flutterbridge/widgets-material'`
 // is a pass that knows what Flutter is — and the moment one does, the pipeline stops being universal.
 // A SwiftUI frontend and a React frontend could no longer share it.
 //
-// So the compiler holds the *shape* of a plugin (`@bridge/plugin-sdk`) and nothing else, and the host
+// So the compiler holds the *shape* of a plugin (`@flutterbridge/plugin-sdk`) and nothing else, and the host
 // resolves the plugin itself through a dynamic `import()` of a specifier it is handed. Which adapters a
 // build uses is a fact about that build's configuration, not about the compiler's source.
 
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
-import type { BridgePlugin } from '@bridge/plugin-sdk';
+import type { BridgePlugin } from '@flutterbridge/plugin-sdk';
 
 /** A plugin that could not be loaded, and why. */
 export class PluginError extends Error {
@@ -33,8 +33,8 @@ export interface LoadOptions {
    * ## Why this exists
    *
    * A bare `import(specifier)` resolves relative to **the module performing the import**, which is this
-   * file. So without it every plugin had to be a dependency of `@bridge/compiler` — which is why
-   * `@bridge/widgets-material` appears in the compiler's own manifest, and which means **a third-party
+   * file. So without it every plugin had to be a dependency of `@flutterbridge/compiler` — which is why
+   * `@flutterbridge/widgets-material` appears in the compiler's own manifest, and which means **a third-party
    * generator could never have been loaded at all**: nobody can add a dependency to a package they do not
    * publish.
    *

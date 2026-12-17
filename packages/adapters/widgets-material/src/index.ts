@@ -1,4 +1,4 @@
-// @bridge/widgets-material — the Material widget catalog.
+// @flutterbridge/widgets-material — the Material widget catalog.
 //
 // **There is nothing hand-written here.** Every fact about every widget comes from
 // `catalog/widgets/material.json`, generated into this package and into the Dart analyzer's extraction

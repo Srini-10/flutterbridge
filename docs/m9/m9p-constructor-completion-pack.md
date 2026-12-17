@@ -145,7 +145,7 @@ is the *opposite* of the constructor's own declaration order: `Model.named({requ
 this.count})` declares `name` then `count`; the real fixture's own call site,
 `Model.named(count: 7, name: 'A')`, writes `count` then `name`. The generated object literal is
 `{ count: 7, name: 'A' }` — the call's own order — confirmed via real `tsc --strict` against the real,
-unmocked `@bridge/runtime-react`, not merely a unit-level assertion.
+unmocked `@flutterbridge/runtime-react`, not merely a unit-level assertion.
 
 ## 14. Adversarial mutations — 7 performed, one found and fixed a real coverage gap
 
@@ -266,7 +266,7 @@ call's own label order the reverse of the constructor's own declaration order, s
 `packages/generators/react/tests/named_structural_construction_build.test.ts`: generator reports no error;
 `Model.named(count: 7, name: 'A')` lowers to `{ count: 7, name: 'A' }` with no `new Model`/`class
 Model`/`Model.named`/`any`; no runtime import of `Model` for the unannotated local; real `tsc --strict`
-against the real, unmocked `@bridge/runtime-react`.
+against the real, unmocked `@flutterbridge/runtime-react`.
 
 ## 25. M9-O regression
 
@@ -309,7 +309,7 @@ all reconfirmed via the full 500-test Dart suite and 416-test TypeScript suite, 
 
 - `dart analyze` (all touched files): clean.
 - `dart test` (`dart/bridge_analyzer`, full suite): 500/500 passing.
-- `pnpm --filter @bridge/gen-react test` (full suite): 416/416 passing.
+- `pnpm --filter @flutterbridge/gen-react test` (full suite): 416/416 passing.
 - `just build`, `just typecheck` (19/19 tasks), `just lint` (deps/stubs/portability, all clean),
   `just codegen-check` (schema/generated-code parity, clean after both the `constructibleConstructors`
   migration and the `namedArgOrder` addition): all green.
@@ -317,7 +317,7 @@ all reconfirmed via the full 500-test Dart suite and 416-test TypeScript suite, 
   analyzer-test, dart-analyze): exit code 0, end to end.
 - `just determinism`: byte-identical across three runs of every corpus fixture it exercises.
 - Real fixture build-proof: `bridge normalize` (N1–N11, unmodified) → generator → real `tsc --strict`
-  against `@bridge/runtime-react`, passing, for both the M9-O and M9-P real fixtures.
+  against `@flutterbridge/runtime-react`, passing, for both the M9-O and M9-P real fixtures.
 
 ## 30. Silent-wrong-code audit
 

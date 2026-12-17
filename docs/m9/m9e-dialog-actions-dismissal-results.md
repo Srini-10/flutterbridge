@@ -344,7 +344,7 @@ revert and after all four.
 `fixtures/apps/dialog_destinations` extended with one action per dialog (one via the builder's own
 `dialogContext`, one via the outer page `context`). Real `bridge analyze` (zero errors) → committed golden
 → real `bridge normalize` (N1–N11 unmodified) → real generator → real `tsc` against the real, unmocked
-`@bridge/runtime-react`. All 7 build-proof tests pass, including the full chain. A second, hand-built
+`@flutterbridge/runtime-react`. All 7 build-proof tests pass, including the full chain. A second, hand-built
 generator-level test pins the orphaned-transition refusal (§18).
 
 ## 23. Regressions

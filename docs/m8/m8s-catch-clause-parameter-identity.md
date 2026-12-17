@@ -39,7 +39,7 @@ git fetch origin && git status --short   → only fixtures/apps/hello_bridge/ana
 git rev-parse HEAD          → 2c1fefdc7bbab9cf7c932bf0811b276ef486b1fd
 git rev-parse origin/main   → 2c1fefdc7bbab9cf7c932bf0811b276ef486b1fd
 ```
-`pnpm --filter @bridge/compiler test`: 151/151. `pnpm --filter @bridge/gen-react test`: 254/254. Both
+`pnpm --filter @flutterbridge/compiler test`: 151/151. `pnpm --filter @flutterbridge/gen-react test`: 254/254. Both
 confirmed fresh, before any change.
 
 ## 3. Root cause
@@ -194,9 +194,9 @@ fixture, not only synthetic UIR):** no `BRG3006` for either supported catch clau
 catching under the identical name `e` never collide, confirmed in the emitted TypeScript; a catch-bound
 exception correctly shadows an outer local of the identical name, confirmed in the emitted TypeScript;
 full Flutter → analyzer → compiler (N1–N11) → generator → real `tsc` against the real, unmocked
-`@bridge/runtime-react`. 4 new, all passing, including the real typecheck.
+`@flutterbridge/runtime-react`. 4 new, all passing, including the real typecheck.
 
-**Full suite:** `pnpm --filter @bridge/compiler test`: 153/153. `pnpm --filter @bridge/gen-react test`:
+**Full suite:** `pnpm --filter @flutterbridge/compiler test`: 153/153. `pnpm --filter @flutterbridge/gen-react test`:
 263/263 (254 + 9 new across both new generator test files). `dart test` (bridge_analyzer): 317/317.
 `dart test` (bridge_uir): 28/28, unaffected. 0 regressions anywhere.
 

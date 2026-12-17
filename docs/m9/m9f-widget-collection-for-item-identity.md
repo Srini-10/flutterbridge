@@ -280,7 +280,7 @@ revert and after all five together.
 repeated reads, an inline-callback closure capture (with `setState`), same-name nested shadowing, sibling
 same-name loops, and a distinctly-named nested loop whose inner template reads *both* its own item and the
 outer loop's own item. Real `bridge analyze` (zero errors) → committed golden → real `bridge normalize`
-(N1–N11 unmodified) → real generator → real `tsc` against the real, unmocked `@bridge/runtime-react`. All 7
+(N1–N11 unmodified) → real generator → real `tsc` against the real, unmocked `@flutterbridge/runtime-react`. All 7
 build-proof tests pass, including the full chain and the semantic, exact-string assertion that proved
 Mutation 3 (§20).
 

@@ -8,7 +8,7 @@ import { materialise } from './support.js';
 // Runs a generated project's components in jsdom — the piece the build-proof tests lacked: they check the *text* of the
 // emitted code and that it typechecks, never what it *does*. Real `react-dom`, the real runtime kit, the real emitted
 // `.tsx`; nothing is stubbed. Bundled with esbuild (the same engine `tsup` and `next` use), in a child process so the emitted `@/…` and
-// `@bridge/runtime-react` imports resolve exactly as they do in a build.
+// `@flutterbridge/runtime-react` imports resolve exactly as they do in a build.
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packageRoot = join(here, '..');

@@ -10,7 +10,7 @@
 // (logic.Assign) is exactly the kind of change that makes an old document unreadable while still
 // looking readable.
 
-import { UIR_SCHEMA_HASH, UIR_VERSION } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION } from '@flutterbridge/uir';
 
 import { parseNdjson, Program } from './program.js';
 

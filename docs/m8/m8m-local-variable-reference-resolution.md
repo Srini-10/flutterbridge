@@ -41,7 +41,7 @@ git status --short        → (clean)
 git rev-parse HEAD          → 1baeee0411f6b264777908d36531ee32984ba70f
 git rev-parse origin/main   → 1baeee0411f6b264777908d36531ee32984ba70f
 ```
-Contains `1baeee0` (M8-L's own commit). `pnpm --filter @bridge/gen-react test`: 222/222 (17 files).
+Contains `1baeee0` (M8-L's own commit). `pnpm --filter @flutterbridge/gen-react test`: 222/222 (17 files).
 `dart test` (bridge_analyzer): 306/306 (per M8-L's own last recorded run; unchanged, since nothing here
 touches that package). `just ci`: green at the M8-L checkpoint (confirmed at the end of that milestone).
 
@@ -479,7 +479,7 @@ diagnostic change was made.**
 
 ## 27. Build-proof
 
-Not applicable — no implementation. `pnpm --filter @bridge/gen-react test`: 222/222 (17 files), confirmed
+Not applicable — no implementation. `pnpm --filter @flutterbridge/gen-react test`: 222/222 (17 files), confirmed
 unchanged both before and after this milestone's investigation (no code touched).
 
 ## 28. Continuum evidence
@@ -526,7 +526,7 @@ this milestone's own local-variable evidence attached:
 ## 30. Regression results
 
 No production code changed, so no regression is possible in the strict sense — verified anyway:
-`pnpm --filter @bridge/gen-react test`: 222/222, unchanged (§2, §27). M7-N, M8-B, M8-D, M8-F, M8-H, M8-J,
+`pnpm --filter @flutterbridge/gen-react test`: 222/222, unchanged (§2, §27). M7-N, M8-B, M8-D, M8-F, M8-H, M8-J,
 M8-K, M8-L are all untouched by construction (no file any of them depends on was edited). Specifically
 re-confirmed: M8-L's own diagnostic fix (`BRG3013` for a targeted `logic.FunctionDecl` reference) still
 stands — its own test file (`toplevel_function_reference.test.ts`) still passes, 6/6, unmodified. A
@@ -538,7 +538,7 @@ scope (§17 — already correct, untouched).
 
 Not re-run in full (`just ci`) as a distinct step, since **no file in the repository changed** — the
 checkpoint's own `just ci` (green, confirmed at the M8-L commit, §2) already covers the exact tree state
-this milestone leaves behind. `pnpm --filter @bridge/gen-react test` was re-run directly (§2, §27) as the
+this milestone leaves behind. `pnpm --filter @flutterbridge/gen-react test` was re-run directly (§2, §27) as the
 narrowest sufficient confirmation that nothing was silently left broken by this milestone's own
 (exploratory-only) fixture work.
 

@@ -29,7 +29,7 @@ or React Native frontend feeding the same UIR.
 **No adapter, statically.** `compiler-no-static-plugin-import` (dependency-cruiser, plus a negative test
 in `tools/verify-depcruise-negative.mjs`) forbids the compiler from importing a catalog package. It may
 only receive one through `PluginHost.load(specifiers)`, which dynamic-imports at runtime.
-`@bridge/widgets-material` appears in the compiler's `devDependencies` — for tests — and nowhere else.
+`@flutterbridge/widgets-material` appears in the compiler's `devDependencies` — for tests — and nowhere else.
 
 These are checked mechanically, not by review.
 

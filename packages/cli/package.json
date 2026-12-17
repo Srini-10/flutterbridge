@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/cli",
+  "name": "@flutterbridge/cli",
   "version": "0.1.0",
   "description": "The `bridge` command surface. Contains no compilation logic (INV-17).",
   "type": "module",
@@ -24,12 +24,12 @@
     "prepack": "node ../../tools/bundle-analyzer.mjs"
   },
   "dependencies": {
-    "@bridge/compiler": "workspace:*",
-    "@bridge/core": "workspace:*",
-    "@bridge/gen-react": "workspace:*",
-    "@bridge/plugin-sdk": "workspace:*",
-    "@bridge/uir": "workspace:*",
-    "@bridge/widgets-material": "workspace:*"
+    "@flutterbridge/compiler": "workspace:*",
+    "@flutterbridge/core": "workspace:*",
+    "@flutterbridge/gen-react": "workspace:*",
+    "@flutterbridge/plugin-sdk": "workspace:*",
+    "@flutterbridge/uir": "workspace:*",
+    "@flutterbridge/widgets-material": "workspace:*"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:",

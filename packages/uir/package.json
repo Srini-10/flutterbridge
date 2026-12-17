@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/uir",
+  "name": "@flutterbridge/uir",
   "version": "0.1.0",
   "description": "UIR schema, node types, NodeId/Anchor, canonical form, NDJSON IO, validators, migrations.",
   "type": "module",

@@ -1,4 +1,4 @@
-// @bridge/runtime-react — Runtime compatibility kit: theme, nav and state engines.
+// @flutterbridge/runtime-react — Runtime compatibility kit: theme, nav and state engines.
 //
 // ## What this package is
 //
@@ -18,7 +18,7 @@
 //
 // ## Dependencies
 //
-// None from the workspace. `.dependency-cruiser.cjs` permits `@bridge/uir` ("types (tokens) and nothing
+// None from the workspace. `.dependency-cruiser.cjs` permits `@flutterbridge/uir` ("types (tokens) and nothing
 // else"); ADR-19 §"Why not even uir" explains why the kit declines it — `packages/uir` opens with a
 // top-level `import { createHash } from 'node:crypto'`, and ADR-6 requires kits to version independently of
 // the compiler's schema hash. React is a peer, pinned to the major Next 15.5.x carries (ADR-16).

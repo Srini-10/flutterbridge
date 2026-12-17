@@ -261,8 +261,8 @@ locals) are both unaffected by anything in this milestone, exactly as predicted.
 `dart test`: 312/312 (306 pre-existing + 6 new local-identity tests), including unmodified: M7-N's own
 store-member identity tests, M8-B's structured-build tests (evaluation-count/mutation semantics
 unchanged), M8-D's enum-identity tests, M8-F's cross-package assembly tests, M8-H's write-nothing-action
-tests, M8-J's top-level-identity tests. `pnpm --filter @bridge/compiler test`: 146/146 (143 + 3 new N5
-tests), 0 regressions. `pnpm --filter @bridge/gen-react test`: 228/228 (222 + 6 new
+tests, M8-J's top-level-identity tests. `pnpm --filter @flutterbridge/compiler test`: 146/146 (143 + 3 new N5
+tests), 0 regressions. `pnpm --filter @flutterbridge/gen-react test`: 228/228 (222 + 6 new
 `local_variables_build.test.ts`, including a real `tsc` build-proof), confirming M8-L's own
 `toplevel_function_reference.test.ts` (BRG3013 classification) still passes unmodified — `logic.FunctionDecl`
 references remain correctly `BRG3013`, never reverted to `BRG3006`. `just ci`: exit 0.

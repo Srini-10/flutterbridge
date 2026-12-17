@@ -16,7 +16,7 @@ import { batch, derived, effect, signal, type ReadableSignal } from '../src/inde
 //   comparison rather than a subgraph repaint.
 // - **R6 batching**: N writes in a batch cost one flush, not N.
 //
-// Run with `pnpm --filter @bridge/runtime-react bench`. Not part of `turbo run test`, and deliberately not a
+// Run with `pnpm --filter @flutterbridge/runtime-react bench`. Not part of `turbo run test`, and deliberately not a
 // CI gate: a timing assertion on a shared runner is a flaky test, and the properties above are asserted
 // exactly (as counts, not times) in `graph.test.ts`.
 

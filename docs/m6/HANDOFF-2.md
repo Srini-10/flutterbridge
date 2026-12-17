@@ -20,7 +20,7 @@
 Full detail: [`docs/release/v0.1.0-verification.md`](../release/v0.1.0-verification.md).
 
 **npm was deliberately not published** — it needs an account and a decision about claiming the `@bridge`
-scope. Until then `docs/guide/installation.md`'s `npm install -g @bridge/cli` does not work for a stranger.
+scope. Until then `docs/guide/installation.md`'s `npm install -g @flutterbridge/cli` does not work for a stranger.
 That is the single largest gap between "released" and "usable by someone else".
 
 ## 2. CI — two defects found and fixed, three open

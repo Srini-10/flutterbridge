@@ -44,7 +44,7 @@ import {
   type AnyUirNode,
   type NodeId,
   type SourceSpan,
-} from '@bridge/uir';
+} from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import { walk, walkNode, type Analysis, type Pass, type PassContext } from '../normalize/pass.js';

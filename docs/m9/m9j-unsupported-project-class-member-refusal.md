@@ -435,7 +435,7 @@ cited from M9-I) via a fresh `bridge analyze` run against a dedicated invalid fi
 
 ## 39. Regressions
 
-Full `dart/bridge_analyzer` suite: 420/420, unchanged (no Dart file touched). Full `@bridge/gen-react` test
+Full `dart/bridge_analyzer` suite: 420/420, unchanged (no Dart file touched). Full `@flutterbridge/gen-react` test
 suite: 382/382 (39 files) — confirmed both via `turbo`-orchestrated `just ci` and via a direct
 `vitest run --no-file-parallelism` (the full-parallelism run showed two `typechecks against the real
 runtime kit` tests timing out under contention from many concurrent real-`tsc` child processes; both pass
@@ -444,7 +444,7 @@ see §41).
 
 ## 40. CI
 
-`just ci` (build, typecheck, `@bridge/gen-react` test — 39 files/382 tests — and every other package's own
+`just ci` (build, typecheck, `@flutterbridge/gen-react` test — 39 files/382 tests — and every other package's own
 tests, `codegen-check`, `lint`, `lint-negative`, `uir-lint`, `uir-test` — 28 tests — `analyzer-lint`,
 `analyzer-test` — 420 tests — `dart-analyze` on `hello_bridge`): **fully green**, exit 0. `just typecheck`,
 `just lint`, `just codegen-check`, `just dart-analyze` are each included as `just ci`'s own component

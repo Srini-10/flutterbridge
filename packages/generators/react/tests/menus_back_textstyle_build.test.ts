@@ -29,7 +29,7 @@ describe('DefaultTextStyle, BackButton, DropdownMenu, and DropdownMenuEntry (rea
     expect(demo).toContain('new DropdownMenuEntry(');
   });
 
-  it('passes real tsc against @bridge/runtime-react', () => {
+  it('passes real tsc against @flutterbridge/runtime-react', () => {
     const { context, reported } = harness(after);
     const { files } = reactGenerator.generate(context);
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);

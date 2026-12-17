@@ -1,4 +1,4 @@
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';

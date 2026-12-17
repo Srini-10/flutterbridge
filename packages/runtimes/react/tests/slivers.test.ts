@@ -15,7 +15,7 @@ import {
   ThemeProvider,
 } from '../src/index.js';
 
-describe('Slivers in @bridge/runtime-react', () => {
+describe('Slivers in @flutterbridge/runtime-react', () => {
   it('renders CustomScrollView with SliverAppBar, SliverPadding, SliverToBoxAdapter, SliverList, and SliverGrid', () => {
     const html = renderToStaticMarkup(
       createElement(

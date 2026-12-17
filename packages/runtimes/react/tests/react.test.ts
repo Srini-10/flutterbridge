@@ -29,7 +29,7 @@ import {
 // The state facade (M3-A) — the graph on React, per ADR-4.
 //
 // ADR-4: "React is, ironically, the least signal-native target. The mismatch is absorbed by the state facade
-// in `@bridge/runtime-react` ... over `useSyncExternalStore`, not by the IR." These tests are about that
+// in `@flutterbridge/runtime-react` ... over `useSyncExternalStore`, not by the IR." These tests are about that
 // absorption: that a component re-renders when — and only when — the value it read changed, that a store's
 // lifetime is its provider's (ADR-15), and that the Flutter lifecycle callbacks land where the catalog says.
 //

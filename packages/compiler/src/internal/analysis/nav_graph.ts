@@ -6,7 +6,7 @@
 // It answers one question: **what crosses a route boundary?** — the routes, the components they render,
 // the transitions between them, and the argument each transition carries.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import type { Program } from '../program.js';
 

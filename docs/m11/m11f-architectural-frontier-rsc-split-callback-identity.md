@@ -5,7 +5,7 @@
 Started from `6e2d5cd` (`origin/main` == `HEAD`), the M11-E project-widget-composition commit.
 `git status --short` showed only the pre-existing, deliberately-untouched
 `fixtures/apps/hello_bridge/analysis_options.yaml` drift. Baseline counts confirmed by direct run before
-any change: Dart `dart test` — 588 passed; TypeScript `pnpm --filter @bridge/gen-react exec vitest run`
+any change: Dart `dart test` — 588 passed; TypeScript `pnpm --filter @flutterbridge/gen-react exec vitest run`
 — 571 passed (62 files).
 
 ## 2. Current capability inventory
@@ -275,7 +275,7 @@ generator → real `tsc --strict`.
 
 ## 32. TypeScript test result
 
-`pnpm --filter @bridge/gen-react exec vitest run` — 582/582 pass (571 baseline + 11 new, 64 files), run
+`pnpm --filter @flutterbridge/gen-react exec vitest run` — 582/582 pass (571 baseline + 11 new, 64 files), run
 clean after all mutation reverts.
 
 ## 33. `just ci`

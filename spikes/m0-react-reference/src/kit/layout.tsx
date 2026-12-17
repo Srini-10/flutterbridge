@@ -3,7 +3,7 @@
 // Four of the ten components. These implement Flutter's layout protocol on flexbox, which is the
 // whole thesis of ADR-6: the sharp edges live here, once, not in every generated file.
 //
-// This is NOT @bridge/runtime-react. That package is built at M2-T12..T15, against its own visual
+// This is NOT @flutterbridge/runtime-react. That package is built at M2-T12..T15, against its own visual
 // suite. This is a hand-rolled stand-in whose only job is to let the reference login screen render.
 
 import type { CSSProperties, ReactNode } from 'react';

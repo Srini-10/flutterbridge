@@ -77,13 +77,13 @@ recorded in M5-D's determinism runs**, before any M5-E change. And the committed
 swatch — is byte-compared by `build_proof_test.dart`, which passes.
 
 **D-2 — a second, weaker NDJSON parser in the CLI** *(fixed)*. `parseDocument` reimplemented what
-`@bridge/compiler` exports, and was worse twice over: `JSON.parse(line)` bare, so a malformed line gave a
+`@flutterbridge/compiler` exports, and was worse twice over: `JSON.parse(line)` bare, so a malformed line gave a
 raw `SyntaxError` with no line number in the one path users run; and the index came from a `.map` applied
 **after** a `.filter` that dropped blank lines, so every reported line number was wrong by the number of
 blank lines above it. Now delegates to `parseNdjson`.
 
-**D-3 — `@bridge/verification` was a published, empty package** *(fixed)*. Its source is `export {}` behind
-an M2 stub tag, nothing imports it, and it was both a runtime dependency of `@bridge/cli` and published at
+**D-3 — `@flutterbridge/verification` was a published, empty package** *(fixed)*. Its source is `export {}` behind
+an M2 stub tag, nothing imports it, and it was both a runtime dependency of `@flutterbridge/cli` and published at
 `0.1.0`. Every user downloaded an empty package promising "verifier host, first-party verifiers,
 reference-build manager, report renderer". Removed from the CLI's dependencies and marked `private`; it
 stays in the workspace because Spec §1.2's rules are enforced against its directory. Publishable packages:
@@ -215,7 +215,7 @@ Run end to end, from a **fresh registry publish and a clean global install**, af
 
 | Step | Result |
 | --- | --- |
-| `npm install -g @bridge/cli` | 8 packages, 1 s |
+| `npm install -g @flutterbridge/cli` | 8 packages, 1 s |
 | `bridge doctor` | ready to build |
 | `bridge doctor --config ./bridge.json` | ready to build *(RB-2, from an install)* |
 | `bridge build` | succeeded |

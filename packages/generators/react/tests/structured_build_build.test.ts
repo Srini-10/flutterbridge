@@ -9,7 +9,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, harness, structured
 // the final return (`docs/m8/m8a-real-application-baseline.md` §5, §15).
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11), real generator, real `tsc` against the real,
-// unmocked `@bridge/runtime-react` — no hand-authored UIR anywhere, matching every other build-proof in
+// unmocked `@flutterbridge/runtime-react` — no hand-authored UIR anywhere, matching every other build-proof in
 // this suite.
 
 afterAll(cleanupBuildProofTemporaries);

@@ -30,7 +30,7 @@ git status --short        → (clean)
 git rev-parse HEAD          → b33618558dadaf004af64ab91821354c000fd938
 git rev-parse origin/main   → b33618558dadaf004af64ab91821354c000fd938
 ```
-`pnpm --filter @bridge/gen-react test`: 254/254 (21 files), fresh baseline, re-confirmed unchanged at
+`pnpm --filter @flutterbridge/gen-react test`: 254/254 (21 files), fresh baseline, re-confirmed unchanged at
 the end of this investigation (no code touched).
 
 ## 2. Fresh Continuum baseline
@@ -288,7 +288,7 @@ improvement, exactly as expected for a docs-only milestone.
 
 ## 18. Regression matrix
 
-No code changed. Explicitly re-confirmed, not merely assumed unaffected: `pnpm --filter @bridge/gen-react
+No code changed. Explicitly re-confirmed, not merely assumed unaffected: `pnpm --filter @flutterbridge/gen-react
 test`: 254/254 (21 files, M7-N/M8-D/M8-F/M8-H/M8-J/M8-L/M8-N/M8-O/M8-P's own suites all included,
 unmodified, all passing). M8-N's `local_variables` and M8-O's `transitive_actions` fixtures were not
 re-validated this milestone specifically (no reason to, given zero code changed since M8-P's own last
@@ -306,7 +306,7 @@ categories, document it and leave it untouched."*
 No production code changed, so `just ci`/`just determinism` were not re-run as a distinct validation
 step for this milestone's own (nonexistent) diff — the checkpoint's own `just ci` (green, confirmed at
 the `b336185` commit) already covers the exact tree state this milestone leaves behind. `pnpm --filter
-@bridge/gen-react test` was re-run directly (§1, §18) as the narrowest sufficient confirmation that
+@flutterbridge/gen-react test` was re-run directly (§1, §18) as the narrowest sufficient confirmation that
 nothing was silently left broken by this milestone's own (exploratory-only) fixture work. `git diff
 --check`: clean, empty diff.
 

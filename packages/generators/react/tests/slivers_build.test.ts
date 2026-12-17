@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { type AnyUirNode } from '@bridge/uir';
+import { type AnyUirNode } from '@flutterbridge/uir';
 import { reactGenerator } from '../src/index.js';
 import { cleanupBuildProofTemporaries, fileAt, harness, typecheckEmitted } from './support.js';
 
@@ -21,7 +21,7 @@ function token(name: string, value: string): AnyUirNode {
   } as unknown as AnyUirNode;
 }
 
-describe('Task 1 remainder: Slivers in @bridge/gen-react', () => {
+describe('Task 1 remainder: Slivers in @flutterbridge/gen-react', () => {
   it('compiles CustomScrollView, SliverAppBar, SliverPadding, SliverToBoxAdapter, SliverList, and SliverGrid and passes real tsc', () => {
     const nodes: AnyUirNode[] = [
       token('surface', '#FEF7FF'),

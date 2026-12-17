@@ -10,7 +10,7 @@
 // not a refusal; it was a silent drop, which is worse, and it is exactly what §A18.4 warned would leave the
 // widget case broken while the store case looked fixed.
 
-import { nodeIdOfContent, UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { nodeIdOfContent, UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { N5LiftClosures, PassManager, Program, normalizationPipeline } from '../src/index.js';

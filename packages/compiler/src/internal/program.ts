@@ -11,7 +11,7 @@ import {
   UIR_REFERENCE_FIELDS,
   type AnyUirNode,
   type NodeId,
-} from '@bridge/uir';
+} from '@flutterbridge/uir';
 
 /** A UIR document: nodes, indexed by id, in canonical order. */
 export class Program {

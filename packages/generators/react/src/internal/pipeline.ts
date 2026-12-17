@@ -23,8 +23,8 @@
 // a hole in it produces an application that compiles and is wrong, which is worth strictly less than no
 // application and a list of reasons.
 
-import type { Diagnostic, EmittedFile, GeneratorContext, GeneratorOutput } from '@bridge/plugin-sdk';
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { Diagnostic, EmittedFile, GeneratorContext, GeneratorOutput } from '@flutterbridge/plugin-sdk';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from './diagnostics/codes.js';
 import { isAppRoot, reportAppRoot } from './emit/app_root.js';

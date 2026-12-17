@@ -36,8 +36,8 @@ import {
   MaterialDynamicColors,
   SchemeTonalSpot,
 } from '@material/material-color-utilities';
-import type { AnyUirNode, NodeId } from '@bridge/uir';
-import { nodeIdOfContent } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
+import { nodeIdOfContent } from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import type { Analysis, Pass, PassContext } from '../normalize/pass.js';

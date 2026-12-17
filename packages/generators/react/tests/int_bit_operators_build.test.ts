@@ -106,7 +106,7 @@ describe('a runtime int goes through the checked, exact helpers (ADR-0050)', () 
   });
 
   it('the helpers are imported from the runtime kit', () => {
-    expect(component('runtime-shift')).toMatch(/import \{[^}]*intShl[^}]*\} from '@bridge\/runtime-react'/);
+    expect(component('runtime-shift')).toMatch(/import \{[^}]*intShl[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 });
 

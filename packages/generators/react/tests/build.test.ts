@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { parseUirNode, type AnyUirNode } from '@bridge/uir';
+import { parseUirNode, type AnyUirNode } from '@flutterbridge/uir';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';
@@ -20,7 +20,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, harness, typecheckEmitted }
 // So the input is now the **committed golden** `fixtures/uir/layout_proof.ndjson` — real analyzer output,
 // pinned byte-for-byte by `build_proof_test.dart`, which mints it from real Flutter source. This test takes
 // it the rest of the way: the real compiler (N1–N11, through the `bridge` CLI), the real generator, and
-// `tsc` against the real, unmocked `@bridge/runtime-react`. Flutter source → analyzer → compiler → generator
+// `tsc` against the real, unmocked `@flutterbridge/runtime-react`. Flutter source → analyzer → compiler → generator
 // → tsc, with no hand-built node anywhere. Drift in either half fails a test: the analyzer half here, the
 // generator half in the Dart guard.
 //
@@ -124,7 +124,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
     // call was a hard `BRG3002` — the kit had carried the matching signature since M3-A with no way to reach
     // it — so this line is both the D2 regression and the proof that named-arg construction works.
     expect(componentSource).toContain('EdgeInsets.symmetric({ horizontal: 16, vertical: 8 })');
-    expect(componentSource).toMatch(/import \{[^}]*\bEdgeInsets\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bEdgeInsets\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   // ── M4-B: the infrastructure, proved through the same real chain ──
@@ -133,7 +133,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
     // `Alignment.bottomRight` is a `logic.Ref` to a static member of a framework value type. It lowers to the
     // same text with an import attached, which is only possible because the kit mirrors Dart's shape.
     expect(componentSource).toContain('Alignment.center');
-    expect(componentSource).toMatch(/import \{[^}]*\bAlignment\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bAlignment\b[^}]*\} from '@flutterbridge\/runtime-react'/);
     expect(componentSource).toMatch(/<Align alignment=\{Alignment\.center\}/);
     // `Stack(alignment:)` was dropped entirely in M4-A for want of the value type; it now forwards.
     expect(componentSource).toMatch(/<Stack alignment=\{Alignment\.center\}/);
@@ -141,7 +141,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
 
   it('the constraint model reaches the output — BoxConstraints as an options object', () => {
     expect(componentSource).toContain('new BoxConstraints({ maxWidth: 400 })');
-    expect(componentSource).toMatch(/import \{[^}]*\bBoxConstraints\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bBoxConstraints\b[^}]*\} from '@flutterbridge\/runtime-react'/);
     expect(componentSource).toMatch(/<AspectRatio aspectRatio=\{1\.5\}/);
     expect(componentSource).toMatch(/<FractionallySizedBox widthFactor=\{0\.5\}/);
     expect(componentSource).toMatch(/<SafeArea top=\{false\}/);
@@ -170,7 +170,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
     // The third spelling: `Image(image: AssetImage(...))`. It needed no ADR — a provider is a `logic.New` of
     // a `package:flutter/` type, which M4-B's kit-provided path already lowered.
     expect(componentSource).toContain("new AssetImage('images/bg.png')");
-    expect(componentSource).toMatch(/import \{[^}]*\bAssetImage\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bAssetImage\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('Icons.star is folded to its codepoint, so no icon table is shipped', () => {
@@ -187,7 +187,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
     // `bind.Const 'cover'` — so WIDGET_MAP's enum tables had only ever been exercised by hand-built UIR.
     // This asserts the path that real analyzer output actually takes.
     expect(componentSource).toContain('fit={BoxFit.cover}');
-    expect(componentSource).toMatch(/import \{[^}]*\bBoxFit\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bBoxFit\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   it('the Material family the metadata unlocked reaches the output', () => {
@@ -210,7 +210,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
   it('the scaffold provides the manifest, so an Image can resolve one', () => {
     const providers = generated.files.find((file) => file.path === 'app/providers.tsx')?.contents ?? '';
     expect(providers).toContain('<AssetProvider manifest={assetManifest}>');
-    expect(providers).toMatch(/import \{[^}]*\bAssetProvider\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(providers).toMatch(/import \{[^}]*\bAssetProvider\b[^}]*\} from '@flutterbridge\/runtime-react'/);
   });
 
   // ── M4-D: the widget families, through the same real chain ──
@@ -236,7 +236,7 @@ describe('the emitted project compiles against the real runtime (M3-D build-proo
 
   it('clipping reaches the output, with the BorderRadius value type imported', () => {
     expect(componentSource).toContain('BorderRadius.circular(12)');
-    expect(componentSource).toMatch(/import \{[^}]*\bBorderRadius\b[^}]*\} from '@bridge\/runtime-react'/);
+    expect(componentSource).toMatch(/import \{[^}]*\bBorderRadius\b[^}]*\} from '@flutterbridge\/runtime-react'/);
     expect(componentSource).toMatch(/<ClipRect child=\{/);
   });
 

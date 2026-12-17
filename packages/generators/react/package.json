@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/gen-react",
+  "name": "@flutterbridge/gen-react",
   "version": "0.1.0",
   "description": "Target #1 — Next.js generator: scaffolder, lower-signals, rsc-split, UINode emitters, route emitter.",
   "type": "module",
@@ -21,11 +21,11 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/plugin-sdk": "workspace:*",
-    "@bridge/uir": "workspace:*"
+    "@flutterbridge/plugin-sdk": "workspace:*",
+    "@flutterbridge/uir": "workspace:*"
   },
   "devDependencies": {
-    "@bridge/runtime-react": "workspace:*",
+    "@flutterbridge/runtime-react": "workspace:*",
     "@microsoft/api-extractor": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "19.2.7",

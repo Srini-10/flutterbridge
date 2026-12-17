@@ -6,7 +6,7 @@ versioning will follow [Semantic Versioning](https://semver.org/) from the first
 ## [0.1.0] — 2026-07-19
 
 **The first public release.** FlutterBridge compiles a Flutter application to a React/Next.js project:
-`npm install -g @bridge/cli`, then `bridge build` in a Flutter project.
+`npm install -g @flutterbridge/cli`, then `bridge build` in a Flutter project.
 
 What it is, in one paragraph: a Dart frontend reads your app through the resolved element model (never by
 parsing text), emits a layered intermediate representation, eleven target-neutral passes normalise it, and
@@ -64,7 +64,7 @@ fixed and CI-qualified but not yet hand-run. The platform table distinguishes th
   M5-A fix. Extracted to `session/colour_constants.dart`; output byte-identical.
 - **A second, weaker NDJSON parser in the CLI** reported no line number on malformed JSON, and reported
   wrong line numbers whenever a document had blank lines. Now delegates to the compiler's parser.
-- **`@bridge/verification` was published empty** (`export {}`) and was a runtime dependency of the CLI.
+- **`@flutterbridge/verification` was published empty** (`export {}`) and was a runtime dependency of the CLI.
   Unpublished and removed from the dependency graph — 9 published packages become 8.
 - **The stub census counted a retired stub** described in prose, and sorted with `localeCompare`. 16 → 15.
 - **A registry auth token had been written into the repository's `.npmrc`** by M5-C's validation harness,
@@ -112,16 +112,16 @@ against the real runtime kit, and a registry install.
 
 **The first installable release.** Before this, FlutterBridge ran only from a checkout of its own
 repository. Validated by a full publish-and-install cycle against a local registry on macOS arm64:
-`npm install -g @bridge/cli` → `doctor` → `init` → `build` → `npm install` in the emitted app → `tsc` clean
+`npm install -g @flutterbridge/cli` → `doctor` → `init` → `build` → `npm install` in the emitted app → `tsc` clean
 → `bridge validate`.
 
 ### Added
 
-- **The Dart analyzer ships inside `@bridge/cli`** (`vendor/dart/`), as source. Its dependencies resolve on
+- **The Dart analyzer ships inside `@flutterbridge/cli`** (`vendor/dart/`), as source. Its dependencies resolve on
   first use from a `pubspec.lock` shipped with it. Source rather than a binary because a binary is
   per-platform, and this release can honestly validate one platform.
 - **Eight packages published** at `0.1.0`, public, compiler train in lockstep with exact inter-pins.
-  `@bridge/verification` is not among them — its source is `export {}`, so there is nothing to ship.
+  `@flutterbridge/verification` is not among them — its source is `export {}`, so there is nothing to ship.
 - **`just package`** builds release tarballs and asserts each is installable — no `workspace:`/`catalog:`
   protocols survive, declared entry points are present, and the CLI carries the analyzer and its lockfile.
 - **`just analyzer-binary`** builds an optional native analyzer: 3.2 s vs 9.6 s per build, byte-identical
@@ -130,14 +130,14 @@ repository. Validated by a full publish-and-install cycle against a local regist
 
 ### Fixed
 
-- **The generator emitted `"@bridge/runtime-react": "workspace:*"`** into every application it generated.
+- **The generator emitted `"@flutterbridge/runtime-react": "workspace:*"`** into every application it generated.
   `workspace:` is a pnpm-only protocol, so **every generated app was uninstallable** with npm
   (`EUNSUPPORTEDPROTOCOL`). Now a caret range, declared once and shared with `runtimeRange`.
 - **`@types/react-dom@19.2.7` does not exist** — the generator derived the stub version from React's, and
   the `19.2.x` line ends at `19.2.3`. Every generated project failed `npm install` with `ETARGET`. Type
   stubs now have their own constants, tested against the versions this repository installs.
 - **`dart run` splits its path argument at `@`**, so the packaged analyzer — always under
-  `node_modules/@bridge/` — could never be launched. It is now run from its own directory with a relative
+  `node_modules/@flutterbridge/` — could never be launched. It is now run from its own directory with a relative
   entry point. Invisible from a checkout, where no path contains `@`.
 - **The analyzer inherited whatever `dart` was on `PATH`.** It now analyzes against the SDK the project was
   *resolved* with, derived from `package_config.json`. This also unblocked AOT compilation, which failed
@@ -148,7 +148,7 @@ repository. Validated by a full publish-and-install cycle against a local regist
 - **The default generator and catalog were `devDependencies`**, so a global install had neither and
   `bridge build` could not work out of the box.
 - **`findAnalyzer`'s checkout fallback was miscounted** by two directory levels and never matched.
-- **The inspection commands resolved plugins relative to `@bridge/compiler`** — M5-B fixed this for the
+- **The inspection commands resolved plugins relative to `@flutterbridge/compiler`** — M5-B fixed this for the
   production path only.
 
 ### Added — M5-B (developer experience)
@@ -156,14 +156,14 @@ repository. Validated by a full publish-and-install cycle against a local regist
 - **A production CLI.** `init`, `doctor`, `analyze`, `generate`, `build`, `validate`, `clean`, `version`
   alongside the existing inspection commands. Retires the `BRIDGE-STUB(M2)` the CLI carried from M0: until
   now the pipeline had no public entry point from Flutter source to an emitted project.
-- **`bridge.json`.** One parser, in `@bridge/core`, which the CLI and compiler both read.
+- **`bridge.json`.** One parser, in `@flutterbridge/core`, which the CLI and compiler both read.
 - **`examples/counter`** — a Flutter app that compiles with no diagnostics, end to end.
 - **Guides**: installation, quick start, CLI reference, configuration, architecture, troubleshooting.
 
 ### Fixed — M5-B
 
 - **Plugins resolved from the compiler, not from your project.** `PluginHost.load` used a bare
-  `import(specifier)`, which resolves relative to `@bridge/compiler` — so every plugin had to be a
+  `import(specifier)`, which resolves relative to `@flutterbridge/compiler` — so every plugin had to be a
   dependency of the compiler, and **a third-party generator could never have been loaded at all**. That is
   the opposite of what Spec §1.2 rule 3 exists for. Specifiers now resolve from the project first, then
   from the CLI.

@@ -249,7 +249,7 @@ jobs:
           uplinks:
             npmjs: { url: https://registry.npmjs.org/ }
           packages:
-            '@bridge/*': { access: $all, publish: $anonymous }
+            '@flutterbridge/*': { access: $all, publish: $anonymous }
             '**': { access: $all, publish: $anonymous, proxy: npmjs }
           log: { type: stdout, format: pretty, level: warn }
           EOF
@@ -279,7 +279,7 @@ jobs:
             npm publish "./$tarball" --registry=http://localhost:4873 --userconfig="$RUNNER_TEMP/npmrc"
           done
 
-          npm install -g @bridge/cli --registry=http://localhost:4873
+          npm install -g @flutterbridge/cli --registry=http://localhost:4873
           bridge version
 
           # From here nothing may reference the checkout: this is the external-user path. `lib/` and
@@ -319,13 +319,13 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
-      - run: pnpm --filter @bridge/e2e exec playwright install --with-deps chromium
+      - run: pnpm --filter @flutterbridge/e2e exec playwright install --with-deps chromium
 
       # Generates a real application, `npm install`s it, runs `next build`, then drives production *and*
       # development servers — React reports hydration mismatches, key warnings and hook-order violations
       # only in development.
       - name: browser suite
-        run: pnpm --filter @bridge/e2e run e2e
+        run: pnpm --filter @flutterbridge/e2e run e2e
 
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -10,8 +10,8 @@ needed.
 
 Two things to know, both enforced rather than documented-at:
 
-**1. The `@bridge/*` packages upgrade together.** The compiler train pins its members to each other
-exactly, so npm cannot construct a mixed install. `npm install -g @bridge/cli@latest` moves all of them.
+**1. The `@flutterbridge/*` packages upgrade together.** The compiler train pins its members to each other
+exactly, so npm cannot construct a mixed install. `npm install -g @flutterbridge/cli@latest` moves all of them.
 
 **2. Re-analyze after upgrading.**
 
@@ -33,7 +33,7 @@ reader has never heard of — and the compiler would carry on and be quietly wro
 
 ## Your generated application
 
-The emitted `package.json` depends on `@bridge/runtime-react` through a **caret range** (`^0.1.0`), so a
+The emitted `package.json` depends on `@flutterbridge/runtime-react` through a **caret range** (`^0.1.0`), so a
 compatible kit release is a drop-in `npm install` in your output directory with no regeneration.
 
 Pre-1.0, a caret is bounded by the minor: `^0.1.0` admits `0.1.x` and not `0.2.0`. A `0.2.0` kit means

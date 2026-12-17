@@ -264,8 +264,8 @@ single-brightness-per-tree design are both exactly as M7-E3/ADR-13 left them.
   `promoted_counter`, `inline_push_props` — none of which contain `isAsync` actions or Duration/Future
   constructions — are byte-identical (`git diff --stat fixtures/uir/` touches only `async_push_guard.*`).
 
-Full suite counts: `dart test` 262/262 (unchanged — no Dart code was touched this milestone), `@bridge/gen-
-react` 199/199 (was 194 at the M7-K baseline; +5 new: 4 M7-L unit tests + 1 async-handler test), `@bridge/
+Full suite counts: `dart test` 262/262 (unchanged — no Dart code was touched this milestone), `@flutterbridge/gen-
+react` 199/199 (was 194 at the M7-K baseline; +5 new: 4 M7-L unit tests + 1 async-handler test), `@flutterbridge/
 runtime-react` 395/395 (was 391 at baseline; +4 new: 3 `delay` tests + 1 real-primitive snapshot-bug proof).
 
 ## Phase 25 — corpus measurement
@@ -296,11 +296,11 @@ part of the full validation gate — see the commit's CI record for the exact ru
 
 ## Phase 29 — full validation
 
-`just ci`: green. `dart/bridge_analyzer` 262/262. `@bridge/gen-react` 199/199 (build-proof included, real
-`tsc` against real `@bridge/runtime-react`). `@bridge/runtime-react` 395/395. `pnpm run codegen:check`: not
+`just ci`: green. `dart/bridge_analyzer` 262/262. `@flutterbridge/gen-react` 199/199 (build-proof included, real
+`tsc` against real `@flutterbridge/runtime-react`). `@flutterbridge/runtime-react` 395/395. `pnpm run codegen:check`: not
 re-run for schema/catalog (neither changed this milestone) but exercised as part of `just ci`. Playwright:
 `async-push-guard-production` and `async-push-guard-development` — 11/11, both green, real `next build`
-against the repacked `@bridge/runtime-react` tarball. `just determinism`: green.
+against the repacked `@flutterbridge/runtime-react` tarball. `just determinism`: green.
 
 ## Remaining blocker categories (Phase 35)
 

@@ -4,7 +4,7 @@
 // Two separate promises, and M5-C found the first one broken outright:
 //
 //   1. **The range must be expressible to a package manager.** The generator emitted
-//      `"@bridge/runtime-react": "workspace:*"`, which is a pnpm-workspace protocol. Every generated
+//      `"@flutterbridge/runtime-react": "workspace:*"`, which is a pnpm-workspace protocol. Every generated
 //      application was therefore uninstallable anywhere but inside this monorepo — `npm install` in
 //      one fails with `EUNSUPPORTEDPROTOCOL` before it fetches anything. The generator's entire
 //      output is a project someone is meant to run, so this was the output being wrong, not the
@@ -25,7 +25,7 @@ import { describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';
 import { harness } from './support.js';
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 /** The runtime kit's own manifest — the thing the emitted range has to be satisfied by. */
 function kitManifest(): {
@@ -97,7 +97,7 @@ function satisfiesCaret(range: string, version: string): boolean {
 describe('the emitted runtime-kit dependency', () => {
   it('is installable by a package manager that is not pnpm', () => {
     const { dependencies } = emittedManifest();
-    const range = dependencies['@bridge/runtime-react'];
+    const range = dependencies['@flutterbridge/runtime-react'];
 
     expect(range, 'the emitted app must depend on the runtime kit').toBeDefined();
     // The specific regression: `workspace:` never reaches a registry.
@@ -109,7 +109,7 @@ describe('the emitted runtime-kit dependency', () => {
   it('is satisfied by the runtime kit this repository builds', () => {
     const { dependencies } = emittedManifest();
     const kit = kitManifest();
-    const range = dependencies['@bridge/runtime-react']!;
+    const range = dependencies['@flutterbridge/runtime-react']!;
 
     expect(
       satisfiesCaret(range, kit.version),

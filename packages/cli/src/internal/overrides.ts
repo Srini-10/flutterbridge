@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import type { Diagnostic, OverrideEntry, ProgramView } from '@bridge/plugin-sdk';
+import type { Diagnostic, OverrideEntry, ProgramView } from '@flutterbridge/plugin-sdk';
 
 const OVERRIDE_HEADER = /^\s*\/\/\s*@bridge-override\s+(\S+)/;
 

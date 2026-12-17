@@ -5,7 +5,7 @@
 // Framework metadata is authored **once** and generated into both language domains (ADR-18). To change
 // what the compiler knows about a widget, change the JSON.
 
-import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@bridge/plugin-sdk';
+import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@flutterbridge/plugin-sdk';
 
 const LIBRARY = "package:gap/";
 
@@ -24,7 +24,7 @@ export const gapCatalog: WidgetCatalog = {
 
 /** The plugin the compiler's host loads at runtime. */
 export const gapWidgets: BridgePlugin = {
-  name: '@bridge/widgets-gap',
+  name: '@flutterbridge/widgets-gap',
   version: '0.0.0',
   widgets: gapCatalog,
 };

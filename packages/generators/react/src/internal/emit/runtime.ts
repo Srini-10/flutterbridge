@@ -2,7 +2,7 @@
 //
 // ## The duplication this removes
 //
-// `'@bridge/runtime-react'` was a `const RUNTIME` in `component.ts` and another in `expression.ts`, and the
+// `'@flutterbridge/runtime-react'` was a `const RUNTIME` in `component.ts` and another in `expression.ts`, and the
 // list of widget names in the "supported today" diagnostic was a *third* hand-kept copy of `WIDGET_MAP`'s
 // keys — which had already drifted, still naming M3-B's seven after M4-A added eight more. Each copy was
 // individually reasonable and collectively the thing ADR-18 is written against, in miniature: one fact,
@@ -34,13 +34,13 @@ import { kitPackageClass } from './package_kit.js';
  * a generator's `runtimeRange` — the semver range it declares compatibility with — and the M4 verifier
  * enforces the pairing. One constant, so the two cannot disagree.
  */
-export const RUNTIME_MODULE = '@bridge/runtime-react';
+export const RUNTIME_MODULE = '@flutterbridge/runtime-react';
 
 /**
  * Declares that the file needs a runtime export, and returns the local name to write.
  *
  * The single door to the kit. Emitters call this rather than `module.use(RUNTIME, …)` so that the specifier
- * appears in exactly one file — and so a future kit split (`@bridge/runtime-react/layout`) is a change here
+ * appears in exactly one file — and so a future kit split (`@flutterbridge/runtime-react/layout`) is a change here
  * rather than a search across every emitter.
  *
  * @param module - the file being written.

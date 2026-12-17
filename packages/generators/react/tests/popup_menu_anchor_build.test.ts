@@ -29,7 +29,7 @@ describe('PopupMenuButton and MenuAnchor (real analyzer to real tsc)', () => {
     expect(demo).toContain('<SubmenuButton');
   });
 
-  it('passes real tsc against @bridge/runtime-react', () => {
+  it('passes real tsc against @flutterbridge/runtime-react', () => {
     const { context } = harness(after);
     const { files } = reactGenerator.generate(context);
     typecheckEmitted(files);

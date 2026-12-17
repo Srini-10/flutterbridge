@@ -234,7 +234,7 @@ validation; result recorded in the closing numbered report.
 
 ## 17. `bridge validate` — fixed-point/determinism proof
 
-Run against the real generator build (`pnpm --filter @bridge/gen-react run build` first, to avoid a stale
+Run against the real generator build (`pnpm --filter @flutterbridge/gen-react run build` first, to avoid a stale
 `dist/`) from within `fixtures/apps/safe_navigation_member_access/`: `deterministic = true` (two runs over
 the same input agree), `fixed point = true` (`normalize(normalize(x)) == normalize(x)`).
 

@@ -3,7 +3,7 @@
  * M0-T1 acceptance criterion: "dep-cruiser fails a deliberately-wrong import."
  *
  * A rule set that has never been observed failing is not a rule set. This writes a violating file
- * (@bridge/uir importing @bridge/core — forbidden by Spec §1.2 rule 1), then asserts BOTH:
+ * (@flutterbridge/uir importing @flutterbridge/core — forbidden by Spec §1.2 rule 1), then asserts BOTH:
  *
  *   1. the violation is reported, with the expected rule name and `error` severity; and
  *   2. the command CI actually runs (`lint:deps`, text reporter) exits non-zero because of it.
@@ -22,8 +22,8 @@ const VIOLATION = new URL('../packages/uir/src/__depcruise_violation__.ts', impo
 const EXPECTED_RULE = 'uir-imports-nothing';
 
 const SOURCE = `// Temporary file written by tools/verify-depcruise-negative.mjs. Never commit this.
-// It violates Spec §1.2 rule 1 on purpose: @bridge/uir must import nothing from the workspace.
-import { createHost } from '@bridge/core';
+// It violates Spec §1.2 rule 1 on purpose: @flutterbridge/uir must import nothing from the workspace.
+import { createHost } from '@flutterbridge/core';
 export const illegal = createHost;
 `;
 

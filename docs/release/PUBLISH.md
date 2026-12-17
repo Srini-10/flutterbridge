@@ -138,7 +138,7 @@ update it before the run** — that table's accuracy is the thing two milestones
 
 ```bash
 gh release view v0.1.0 --web         # README renders, links resolve
-npm view @bridge/cli                 # only after `npm publish`, which is a separate decision
+npm view @flutterbridge/cli                 # only after `npm publish`, which is a separate decision
 ```
 
 npm publishing is deliberately **not** in this runbook: it needs an npm account, an org for the `@bridge`

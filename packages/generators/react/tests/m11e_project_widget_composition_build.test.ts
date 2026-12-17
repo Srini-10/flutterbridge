@@ -100,6 +100,6 @@ describe('M11-E: a project widget composed as a child resolves by declaration id
     const { context } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     const home = fileAt(files, 'src/components/home-screen.tsx') ?? '';
-    expect(home).toContain("import { Column, Scaffold } from '@bridge/runtime-react';");
+    expect(home).toContain("import { Column, Scaffold } from '@flutterbridge/runtime-react';");
   });
 });

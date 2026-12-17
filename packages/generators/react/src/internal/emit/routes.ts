@@ -31,7 +31,7 @@ import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { stringLiteral, type EmitScope } from './expression.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
 
-const RUNTIME = '@bridge/runtime-react';
+const RUNTIME = '@flutterbridge/runtime-react';
 
 type Node = Record<string, unknown>;
 

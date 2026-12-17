@@ -7,7 +7,7 @@
 // exception that matters, `logic.Switch`, documented at its case. The rule is the same: anything without a
 // faithful lowering is reported (`BRG3003`), never approximated.
 
-import type { Stmt } from '@bridge/uir';
+import type { Stmt } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { catchTypeTest, compilePattern, emitBindingValue, emitExpression, scopeWithNames, markValueUnused, setStatementLowering, type EmitScope } from './expression.js';

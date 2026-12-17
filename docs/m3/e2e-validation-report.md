@@ -18,7 +18,7 @@ The full chain was exercised stage by stage against every locally-available prog
 `bridge generate`/`build` CLI command** (they are `BRIDGE-STUB(M2)` in `packages/cli/src/index.ts`) and
 `just e2e` is a deliberate stub, so a host driver over the generator's public API (`reactGenerator.generate`,
 ADR-22) was used to emit files, and `tsc --noEmit` typechecked them against the **real, unmocked**
-`@bridge/runtime-react`. Per an explicit scope decision, the build check is **tsc-level**: `next build`
+`@flutterbridge/runtime-react`. Per an explicit scope decision, the build check is **tsc-level**: `next build`
 and browser runtime (hydration / React-console warnings) were **not run** (they need a network install of
 Next and a browser this environment cannot drive; see §7).
 
@@ -110,7 +110,7 @@ renders banner → imports → body, so a body line lands after the imports. The
 ### D2 · defect — runtime value symbols referenced but not imported · owner: **generator**
 
 **Symptom.** `<Padding padding={EdgeInsets.all(16)}>` → `error TS2304: Cannot find name 'EdgeInsets'`.
-`EdgeInsets` **is** a real `@bridge/runtime-react` export; the expression emitter names it but never
+`EdgeInsets` **is** a real `@flutterbridge/runtime-react` export; the expression emitter names it but never
 registers the import.
 
 **Root cause.** The `bind.*`/expression emitter lowers a Flutter value constructor to a runtime call
@@ -158,7 +158,7 @@ incremental == clean (edited sources):  YES (byte-identical)
 ## 7. What could NOT be validated (honestly)
 
 - **`next build`** and a running server: needs a network install of `next@15.5.20` + `react@19.2.7` (and
-  the generated app's `@bridge/runtime-react: workspace:*` dep resolved inside the workspace). Deferred by
+  the generated app's `@flutterbridge/runtime-react: workspace:*` dep resolved inside the workspace). Deferred by
   the scope decision; also `just e2e` is a stub (M4-T3, Playwright). tsc covers every module the generator
   actually writes (the emitted app imports only `react` + the kit, never `next`), so tsc is the strongest
   offline proxy — and it already fails on B1/D2.
@@ -199,4 +199,4 @@ All probe apps and outputs are in the session scratch area. Each stage:
 `dart run dart/bridge_analyzer/bin/bridge_analyzer.dart --project <app> --out u.ndjson` →
 `node packages/cli/bin/bridge.mjs normalize u.ndjson --out n.ndjson` → generator via
 `reactGenerator.generate` over an NDJSON-derived `ProgramView` → `tsc --noEmit` against
-`@bridge/runtime-react`. Nothing in the repository was modified by this validation.
+`@flutterbridge/runtime-react`. Nothing in the repository was modified by this validation.

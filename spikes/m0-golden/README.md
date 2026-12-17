@@ -7,7 +7,7 @@ The golden harness. Captures deterministic screenshots of the **Flutter Web fixt
 mismatch it found is written up in [`reports/m0-t5-golden-validation.md`](reports/m0-t5-golden-validation.md)
 — that report, not this code, is the deliverable.
 
-This is not `@bridge/verification`. The real visual verifier is industrialised at M4-T3, against this
+This is not `@flutterbridge/verification`. The real visual verifier is industrialised at M4-T3, against this
 harness's findings.
 
 ## The determinism contract

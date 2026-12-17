@@ -3,7 +3,7 @@
 // The framework's job is to make eleven passes composable, ordered, deterministic and replayable. These
 // tests are about *those* properties — not about what any individual pass computes, which is M2-T7..T11.
 
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import {

@@ -5,7 +5,7 @@
 Started from `8c6800c` (`origin/main` == `HEAD`), the M11-D render-tree-callback-identity commit.
 `git status --short` showed only the pre-existing, deliberately-untouched
 `fixtures/apps/hello_bridge/analysis_options.yaml` drift. Baseline counts confirmed by direct run before
-any change: Dart `dart test` — 582 passed; TypeScript `pnpm --filter @bridge/gen-react exec vitest run`
+any change: Dart `dart test` — 582 passed; TypeScript `pnpm --filter @flutterbridge/gen-react exec vitest run`
 — 561 passed (60 files).
 
 ## 2. Current capability inventory
@@ -277,7 +277,7 @@ real analyzer → real normalize → real generator → real `tsc --strict`.
 
 ## 32. TypeScript test result
 
-`pnpm --filter @bridge/gen-react exec vitest run` — 571/571 pass (561 baseline + 10 new, 62 files), run
+`pnpm --filter @flutterbridge/gen-react exec vitest run` — 571/571 pass (561 baseline + 10 new, 62 files), run
 clean after all mutation reverts.
 
 ## 33. `just ci`

@@ -1,4 +1,4 @@
-// @bridge/uir — the Universal Intermediate Representation: the schema, the generated models, and the
+// @flutterbridge/uir — the Universal Intermediate Representation: the schema, the generated models, and the
 // canonical form that gives every node its identity.
 //
 // The models are GENERATED from `schema/*.json` by `tools/schema-codegen` (Spec §2.5). Neither

@@ -13,8 +13,8 @@ chosen so that a Flutter project with no configuration compiles.
 | `source` | `"."` | `analyze` | the directory holding `pubspec.yaml` |
 | `out` | `"build/bridge"` | `generate`, `build`, `clean` | where the emitted project is written |
 | `work` | `".bridge"` | all stages | where intermediate documents go — the input to every inspection command |
-| `generator` | `"@bridge/gen-react"` | `generate` | the plugin whose generator emits the project |
-| `plugins` | `["@bridge/widgets-material"]` | all stages | widget catalogs. A package's catalog is how the compiler learns its widgets (ADR-18) |
+| `generator` | `"@flutterbridge/gen-react"` | `generate` | the plugin whose generator emits the project |
+| `plugins` | `["@flutterbridge/widgets-material"]` | all stages | widget catalogs. A package's catalog is how the compiler learns its widgets (ADR-18) |
 | `diagnostics.level` | `"warning"` | `generate`, `build` | the lowest severity to **print** |
 | `build.typecheck` | `true` | `build` | whether to typecheck the emitted project |
 

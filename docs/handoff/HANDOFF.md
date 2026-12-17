@@ -117,6 +117,11 @@ Done, on `main` (local only, not pushed):
   `catalog/widgets/material.json`, added `SliverGrid` (`scroll.ts`) and `SliverAppBar` (`shell.ts`) to
   `@bridge/runtime-react`, mapped both in `WIDGET_MAP`, and removed them from `unsupported.ts`. Verified
   with `slivers.test.ts`, `slivers_build.test.ts`, and a real Flutter probe. 125 widgets compile now.
+- Branch `feat/task7-rename-flutterbridge` (local only, built atop `fix/task1-sliver-grid-appbar`, not pushed):
+  prepared Task 7 (`P0-3`, ADR-0080): renamed all `@bridge/*` packages to `@flutterbridge/*` across 364+
+  tracked files, `pnpm-lock.yaml`, `release/` tarball references (`e2e/src/build-fixtures.mjs`), and docs.
+  Verified with `just release-check && just e2e` (all 8 `@flutterbridge/*` tarballs packed and installed,
+  Playwright E2E `109 passed`).
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -146,7 +151,7 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).
 5. **Adapters: provider, http, shared_preferences, url_launcher, intl** (done on `fix/task5-package-adapters`, P2-3). Riverpod remainder next if needed.
 6. `package:material_ui` support (done on `fix/task6-material-ui`, P0-5).
-7. Publish as `@flutterbridge/*` (D1; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
+7. Publish as `@flutterbridge/*` (D1 / `P0-3` rename done on `feat/task7-rename-flutterbridge`; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
 
 Also open: ask Flutter developers whether they need this (maintainer posts; agent can draft).
 

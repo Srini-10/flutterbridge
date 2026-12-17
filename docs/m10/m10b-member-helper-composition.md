@@ -170,7 +170,7 @@ already proven at the getter level, ADR-0038 §5), inline-body duplication (Opti
 ## 15. Regressions
 
 - Dart: 548/548 (was 539/539 before this milestone; +9 new).
-- TypeScript (`@bridge/gen-react`): 464/464 (was 450/450 before this milestone, +1 from the standalone
+- TypeScript (`@flutterbridge/gen-react`): 464/464 (was 450/450 before this milestone, +1 from the standalone
   `other.count` fix; +12 net new for M10-B itself, +1 for the retry-loop regression).
 - M9-Q getter execution, M10-A method execution, M9-N field reads, M9-O/P construction, M9-M type shapes —
   unaffected; every pre-existing test in every one of those suites still passes unchanged.
@@ -179,8 +179,8 @@ already proven at the getter level, ADR-0038 §5), inline-body duplication (Opti
 
 ## 16. Validation
 
-`dart analyze --fatal-infos`, `dart test`, `pnpm --filter @bridge/gen-react exec tsc --noEmit`,
-`pnpm --filter @bridge/gen-react test`, `just lint`, `just lint-negative`, `just codegen-check` (zero
+`dart analyze --fatal-infos`, `dart test`, `pnpm --filter @flutterbridge/gen-react exec tsc --noEmit`,
+`pnpm --filter @flutterbridge/gen-react test`, `just lint`, `just lint-negative`, `just codegen-check` (zero
 schema drift), `just test`, `just determinism`, real `tsc --strict` on every new/changed fixture's
 generated output.
 

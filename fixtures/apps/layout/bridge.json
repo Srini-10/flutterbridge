@@ -3,9 +3,9 @@
   "source": ".",
   "out": "build/bridge",
   "work": ".bridge",
-  "generator": "@bridge/gen-react",
+  "generator": "@flutterbridge/gen-react",
   "plugins": [
-    "@bridge/widgets-material"
+    "@flutterbridge/widgets-material"
   ],
   "diagnostics": {
     "level": "warning"

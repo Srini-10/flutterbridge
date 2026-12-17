@@ -1,4 +1,4 @@
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';
@@ -296,7 +296,7 @@ describe('M7-A — logic.Navigate is lowered (ADR-0025 D2)', () => {
     // Hoisted — a hook inside the callback would be a rules-of-hooks violation React throws on at
     // runtime, which `tsc` would not catch and a unit test asserting only `router.pop()` would miss.
     expect(component?.contents).toMatch(/const router = useRouter\(\);[\s\S]*router\.pop\(\)/);
-    expect(component?.contents).toContain("from '@bridge/runtime-react'");
+    expect(component?.contents).toContain("from '@flutterbridge/runtime-react'");
   });
 
   it('a component that does not navigate declares no router', () => {

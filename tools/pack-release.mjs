@@ -8,8 +8,8 @@
 // the repository root — is absent from a tarball, and each of those was a real defect found in M5-C
 // rather than a hypothetical:
 //
-//   * `@bridge/cli` shipped no analyzer, so an installed `bridge` could not analyze anything.
-//   * The React generator emitted `"@bridge/runtime-react": "workspace:*"` into every application it
+//   * `@flutterbridge/cli` shipped no analyzer, so an installed `bridge` could not analyze anything.
+//   * The React generator emitted `"@flutterbridge/runtime-react": "workspace:*"` into every application it
 //     generated, and `workspace:` is a pnpm protocol. `npm install` in a generated app fails with
 //     `EUNSUPPORTEDPROTOCOL` — so every emitted project was uninstallable outside this monorepo.
 //
@@ -27,7 +27,7 @@ const out = join(root, 'release');
 /**
  * Every package that is published. Order is irrelevant; `pnpm pack` resolves each independently.
  *
- * `@bridge/verification` is **absent, on purpose**. Its source is `export {}` behind an M2 stub tag, and
+ * `@flutterbridge/verification` is **absent, on purpose**. Its source is `export {}` behind an M2 stub tag, and
  * nothing imports it. It stays in the workspace because Spec §1.2's dependency rules are enforced against
  * its directory — that is what it has been for since M0 — but publishing an empty package under a name
  * that promises "verifier host, first-party verifiers, reference-build manager, report renderer" is a
@@ -118,16 +118,16 @@ for (const dir of PACKAGES) {
   }
 
   // ── the CLI has to carry the analyzer, or an install cannot analyze ──
-  if (manifest.name === '@bridge/cli') {
+  if (manifest.name === '@flutterbridge/cli') {
     const entry = 'vendor/dart/bridge_analyzer/bin/bridge_analyzer.dart';
     if (!listing.includes(entry)) {
-      problems.push(`@bridge/cli: does not contain ${entry} — run tools/bundle-analyzer.mjs (prepack)`);
+      problems.push(`@flutterbridge/cli: does not contain ${entry} — run tools/bundle-analyzer.mjs (prepack)`);
     }
     if (!listing.includes('vendor/dart/bridge_analyzer/pubspec.lock')) {
-      problems.push('@bridge/cli: ships the analyzer without pubspec.lock — the install would be unpinned');
+      problems.push('@flutterbridge/cli: ships the analyzer without pubspec.lock — the install would be unpinned');
     }
     if (!listing.some((f) => f.startsWith('vendor/dart/bridge_uir/lib/'))) {
-      problems.push('@bridge/cli: ships bridge_analyzer without bridge_uir, which it depends on by path');
+      problems.push('@flutterbridge/cli: ships bridge_analyzer without bridge_uir, which it depends on by path');
     }
   }
 

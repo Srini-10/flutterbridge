@@ -200,7 +200,7 @@ Only direct, local field ownership is supported. Not addressed, and not silently
     orthogonal and unaffected — no interaction found or expected)
 35. **Strict Mode result**: green — both `useLocalStore`'s own runtime test and the real generated app's
     browser proof
-36. **Real fixture tsc result**: clean, real `tsc`, real unmocked `@bridge/runtime-react`
+36. **Real fixture tsc result**: clean, real `tsc`, real unmocked `@flutterbridge/runtime-react`
 37. **Browser production result**: 6/6 passing
 38. **Browser development result**: 4/4 passing, including the Strict Mode replay
 39. **hello_bridge diagnostics after**: 5 (`BRG3007`×1, `BRG3013`×2, `BRG3016`×1, `BRG3005` roll-up)

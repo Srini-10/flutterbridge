@@ -53,8 +53,8 @@ Ran the same workflow an external developer would: `flutter pub get` → `bridge
   until it was run. Both apps resolved cleanly (Riverpod 2.6.1, SQLCipher/sqlite3, protobuf, and others
   — see §9).
 - `bridge doctor`: green after `pub get`, both apps ("ready to build").
-- `bridge init`: wrote a default `bridge.json` for both apps (`@bridge/gen-react`,
-  `@bridge/widgets-material`, `typecheck: true`) — no edits needed.
+- `bridge init`: wrote a default `bridge.json` for both apps (`@flutterbridge/gen-react`,
+  `@flutterbridge/widgets-material`, `typecheck: true`) — no edits needed.
 - `bridge build` (`analyze` → `normalize` → `generate`, timed):
 
 | Stage | droid | mac |

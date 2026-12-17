@@ -1,5 +1,5 @@
-import type { OverrideEntry } from '@bridge/plugin-sdk';
-import type { NodeId } from '@bridge/uir';
+import type { OverrideEntry } from '@flutterbridge/plugin-sdk';
+import type { NodeId } from '@flutterbridge/uir';
 
 type Node = Record<string, unknown>;
 

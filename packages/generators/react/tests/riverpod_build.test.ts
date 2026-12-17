@@ -33,7 +33,7 @@ describe('M14 build-proof: the supported Riverpod subset, real analyzer to real 
     const { context } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     const providers = fileAt(files, 'app/providers.tsx') ?? '';
-    expect(providers).toMatch(/import \{[^}]*\bProviderScope\b[^}]*\} from '@bridge\/runtime-react';/);
+    expect(providers).toMatch(/import \{[^}]*\bProviderScope\b[^}]*\} from '@flutterbridge\/runtime-react';/);
     expect(providers).toMatch(/<ProviderScope>[\s\S]*<\/ProviderScope>/);
   });
 

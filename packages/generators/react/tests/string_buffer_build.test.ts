@@ -82,7 +82,7 @@ describe('StringBuffer, real analyzer to real tsc', () => {
     const { main } = generated();
     expect(main).toContain('function fill(target: DartStringBuffer, count: number)');
     expect(main).toContain('function pick(log: DartStringBuffer, target: DartStringBuffer)');
-    expect(main).toMatch(/import \{[^}]*\bDartStringBuffer\b[^}]*\} from '@bridge\/runtime-react';/);
+    expect(main).toMatch(/import \{[^}]*\bDartStringBuffer\b[^}]*\} from '@flutterbridge\/runtime-react';/);
   });
 
   it('nothing is left naming the Dart class: no `new StringBuffer`, no bare `StringBuffer` identifier', () => {

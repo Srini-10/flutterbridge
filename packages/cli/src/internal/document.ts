@@ -1,7 +1,7 @@
 // Loading a document, exactly the way the compiler loads it.
 //
 // **The CLI contains no compilation logic (INV-17).** Every command here reads a document through
-// `@bridge/compiler`'s own loader, normalizes it through the real `PassManager` with the real
+// `@flutterbridge/compiler`'s own loader, normalizes it through the real `PassManager` with the real
 // `normalizationPipeline()`, and reports what it saw. Nothing in this package may compute what a
 // compiler output *would* be — if a tool disagreed with the compiler, the tool would be a lie, and a
 // debugger that lies is worse than no debugger.
@@ -22,13 +22,13 @@ import {
   type Manifest,
   type NavGraph,
   type NormalizationManifest,
-} from '@bridge/compiler';
-import { UIR_SCHEMA_HASH, UIR_VERSION } from '@bridge/uir';
+} from '@flutterbridge/compiler';
+import { UIR_SCHEMA_HASH, UIR_VERSION } from '@flutterbridge/uir';
 
 import { flag, value, type Args } from './args.js';
 
 /** The catalog the compiler loads by default. Never statically imported — the host resolves it. */
-const DEFAULT_PLUGIN = '@bridge/widgets-material';
+const DEFAULT_PLUGIN = '@flutterbridge/widgets-material';
 
 /** A loaded document, and everything a command may want to know about it. */
 export interface Document {
@@ -65,7 +65,7 @@ export async function openDocument(args: Args): Promise<Document> {
 
   // Resolved from the working directory first, then from this package — the same bases the production
   // commands use (`pluginBases`). M5-B fixed the production path and left this one calling the bare
-  // form, which resolves relative to `@bridge/compiler` and therefore finds only plugins the compiler
+  // form, which resolves relative to `@flutterbridge/compiler` and therefore finds only plugins the compiler
   // itself depends on. In a checkout that difference is invisible; in an install it means
   // `bridge inspect --plugin <my-catalog>` cannot see a catalog that `bridge build` loads fine.
   const specifiers = (value(args, 'plugin') ?? DEFAULT_PLUGIN).split(',').filter(Boolean);

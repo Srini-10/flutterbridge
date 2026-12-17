@@ -5,7 +5,7 @@
  * Changing a rule here is an architecture change and requires an ADR.
  */
 
-/** Packages that may only ever depend on @bridge/uir and @bridge/plugin-sdk (Spec §1.2 rule 2). */
+/** Packages that may only ever depend on @flutterbridge/uir and @flutterbridge/plugin-sdk (Spec §1.2 rule 2). */
 const PLUGIN_REALM = '^packages/(generators|adapters|verification|ai)/';
 /** Compiler-side packages that must never be reachable from the plugin realm or the runtime kits. */
 const COMPILER_SIDE = '^packages/(core|compiler|cli)/';
@@ -15,14 +15,14 @@ module.exports = {
     {
       name: 'uir-imports-nothing',
       comment:
-        'Spec §1.2 rule 1: @bridge/uir is the shared vocabulary and imports nothing from the workspace.',
+        'Spec §1.2 rule 1: @flutterbridge/uir is the shared vocabulary and imports nothing from the workspace.',
       severity: 'error',
       from: { path: '^packages/uir/src' },
       to: { path: '^packages/(?!uir/)' },
     },
     {
       name: 'plugin-sdk-only-uir',
-      comment: 'Spec §1.2: @bridge/plugin-sdk depends on @bridge/uir only.',
+      comment: 'Spec §1.2: @flutterbridge/plugin-sdk depends on @flutterbridge/uir only.',
       severity: 'error',
       from: { path: '^packages/plugin-sdk/src' },
       to: { path: '^packages/(?!(uir|plugin-sdk)/)' },
@@ -30,7 +30,7 @@ module.exports = {
     {
       name: 'plugin-realm-no-compiler-internals',
       comment:
-        'Spec §1.2 rule 2: generators, adapters, verifiers and AI import only @bridge/uir + @bridge/plugin-sdk. ' +
+        'Spec §1.2 rule 2: generators, adapters, verifiers and AI import only @flutterbridge/uir + @flutterbridge/plugin-sdk. ' +
         'This is the guarantee that a Vue/Angular/Svelte generator can be added without touching the compiler.',
       severity: 'error',
       from: { path: PLUGIN_REALM },
@@ -47,7 +47,7 @@ module.exports = {
     },
     {
       name: 'core-below-compiler',
-      comment: 'Spec §1.2 dependency graph: @bridge/core sits below @bridge/compiler and the CLI.',
+      comment: 'Spec §1.2 dependency graph: @flutterbridge/core sits below @flutterbridge/compiler and the CLI.',
       severity: 'error',
       from: { path: '^packages/core/src' },
       to: { path: '^packages/(compiler|cli|verification|ai)/' },
@@ -56,7 +56,7 @@ module.exports = {
       name: 'runtime-kits-are-compiler-free',
       comment:
         'Spec §1.2 rule 4: runtime kits ship to end-user apps, the compiler ships to build machines. ' +
-        'A runtime kit may reference @bridge/uir types (tokens) and nothing else in the workspace.',
+        'A runtime kit may reference @flutterbridge/uir types (tokens) and nothing else in the workspace.',
       severity: 'error',
       from: { path: '^packages/runtimes/' },
       to: { path: '^packages/(?!(uir|runtimes)/)' },

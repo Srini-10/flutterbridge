@@ -23,7 +23,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { delimiter, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 
-import { CONFIG_FILES, defaultConfigDocument, parseConfig, type BridgeConfig } from '@bridge/core';
+import { CONFIG_FILES, defaultConfigDocument, parseConfig, type BridgeConfig } from '@flutterbridge/core';
 import {
   collectOverrideGaps,
   discoverOverrides,
@@ -38,9 +38,9 @@ import {
   Program,
   WidgetRegistry,
   type Manifest,
-} from '@bridge/compiler';
-import type { Diagnostic, EmittedFile, GeneratorContext, ProgramView } from '@bridge/plugin-sdk';
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode, type NodeId } from '@bridge/uir';
+} from '@flutterbridge/compiler';
+import type { Diagnostic, EmittedFile, GeneratorContext, ProgramView } from '@flutterbridge/plugin-sdk';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode, type NodeId } from '@flutterbridge/uir';
 
 import { bold, cyan, dim, green, json, red, yellow } from '../render.js';
 import { CliError, manifestPathFor, normalize } from '../document.js';
@@ -145,10 +145,10 @@ export function pluginBases(project: Project): readonly string[] {
   return [project.root, packageRoot()];
 }
 
-// ## Why `@bridge/cli` *depends on* the default generator and catalog
+// ## Why `@flutterbridge/cli` *depends on* the default generator and catalog
 //
-// A clean `npm install -g @bridge/cli` used to fail `doctor` on two checks — `@bridge/gen-react` and
-// `@bridge/widgets-material` were devDependencies, so a global install had neither, and the default
+// A clean `npm install -g @flutterbridge/cli` used to fail `doctor` on two checks — `@flutterbridge/gen-react` and
+// `@flutterbridge/widgets-material` were devDependencies, so a global install had neither, and the default
 // configuration names both. `bridge build` could not work out of the box.
 //
 // They are runtime dependencies now, and that is not a retreat from Spec §1.2 rule 3. The rule forbids
@@ -156,9 +156,9 @@ export function pluginBases(project: Project): readonly string[] {
 // through `PluginHost` at runtime, resolved by specifier, exactly as a third-party generator is. What
 // changed is only whether the default one is present on disk.
 //
-// The distinction that makes this correct is which package holds the dependency. **`@bridge/compiler`
+// The distinction that makes this correct is which package holds the dependency. **`@flutterbridge/compiler`
 // is a library and must not know that `gen-react` exists** — that is rule 3's actual subject, and M5-B
-// found the compiler was violating it in the resolution layer. **`@bridge/cli` is an application**, and
+// found the compiler was violating it in the resolution layer. **`@flutterbridge/cli` is an application**, and
 // an application shipping working defaults is not coupling, it is the product. `pluginBases` puts the
 // *project* ahead of this package, so a user who installs their own generator gets theirs; the bundled
 // pair is a fallback, not a fixture.
@@ -276,7 +276,7 @@ export async function doctor(from: string, args: Args): Promise<{ output: string
         : `${shown(project, analyzer.entry)} ${dim(`(${analyzer.origin}, ${analyzer.form})`)}`,
     fix:
       analyzer === undefined
-        ? 'reinstall @bridge/cli, or set BRIDGE_ANALYZER to bridge_analyzer’s entry point'
+        ? 'reinstall @flutterbridge/cli, or set BRIDGE_ANALYZER to bridge_analyzer’s entry point'
         : '',
   });
 
@@ -764,7 +764,7 @@ export function writeManifest(
  * someone debugging, who can see the mismatch anyway.
  *
  * This matters far more once the CLI is installable. In a checkout the analyzer and the compiler move
- * together. Once `@bridge/cli` is a published package, a user can have an old document in `.bridge/`
+ * together. Once `@flutterbridge/cli` is a published package, a user can have an old document in `.bridge/`
  * and a new CLI, or a `BRIDGE_ANALYZER` pointing at a build from a different version — and version
  * skew between the two language domains becomes an ordinary Tuesday rather than an impossibility.
  */

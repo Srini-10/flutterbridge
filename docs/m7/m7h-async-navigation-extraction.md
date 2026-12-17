@@ -153,7 +153,7 @@ Both proven directly in `dart/bridge_analyzer/test/transition_test.dart`'s `m7hA
 
 `store_consumption.test.ts`, `promotion_build.test.ts` (M7-F) and `inline_push_build.test.ts`,
 `generate.test.ts`'s route-argument tests (M7-G) all pass unchanged in the same
-`pnpm --filter @bridge/gen-react test` run as this milestone's new tests (187 tests, 12 files, all
+`pnpm --filter @flutterbridge/gen-react test` run as this milestone's new tests (187 tests, 12 files, all
 green). `inline_push_props`'s generated output (both `home-screen.tsx` and `page.tsx`) is byte-identical
 to its pre-M7-H bytes — the `containsNavigate`/`navigatesSomewhere` change only adds a check, it does not
 change behavior for a component whose navigation is already inline.
@@ -216,7 +216,7 @@ normalize` → real generator (`async_push_guard_build.test.ts`):
 
 **Does not assert a clean `tsc` build**, and says so in the test file's own comment: the one diagnostic
 that remains is `mounted` itself reaching the generator with no lowering — React has no built-in
-analogue of `State.mounted`, and `@bridge/runtime-react` has no hook that tracks it yet. That is
+analogue of `State.mounted`, and `@flutterbridge/runtime-react` has no hook that tracks it yet. That is
 generator/runtime work, not extraction, and is this milestone's own recommended next step (below), not
 smuggled in here. `pipeline.ts`'s own architecture (`generateProject`) forces `files: []` whenever any
 error is reported, so there is no partial output to typecheck regardless.
@@ -244,7 +244,7 @@ whichever future milestone implements `mounted`'s runtime lowering.
 
 ## CI (Phase 20)
 
-`just ci` — build, typecheck, every package's test suite (187 tests in `@bridge/gen-react`, 248 in
+`just ci` — build, typecheck, every package's test suite (187 tests in `@flutterbridge/gen-react`, 248 in
 `bridge_analyzer`, all packages green), `codegen-check`, `lint`/`lint:deps`, `lint-negative`,
 `uir-lint`, `uir-test`, `analyzer-lint`, `analyzer-test`, `dart-analyze` — exits 0.
 
@@ -263,7 +263,7 @@ whichever future milestone implements `mounted`'s runtime lowering.
 
 ## Recommendation for the next milestone
 
-`mounted`'s generator/runtime lowering: a `useMounted()`-shaped primitive in `@bridge/runtime-react` (a
+`mounted`'s generator/runtime lowering: a `useMounted()`-shaped primitive in `@flutterbridge/runtime-react` (a
 ref that flips false on unmount, read synchronously) and a generator-side binding for
 `logic.Ref{name: 'mounted'}` / `logic.PropertyAccess{property: 'mounted', receiver: context}` to read it.
 This is the single remaining thing standing between `async_push_guard` (and `hello_bridge`'s own

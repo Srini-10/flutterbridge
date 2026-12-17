@@ -163,7 +163,7 @@ Both wrapper functions above are generated from the **same** `DetailScreen`, rea
 
 No change to N11, `declareStoreConsumption`, or `store.ts` — this milestone consumes M7-F's mechanism
 rather than bypassing it. `store_consumption.test.ts` and `promotion_build.test.ts` (M7-F's own suites)
-pass unchanged in the same `pnpm --filter @bridge/gen-react test` run as this milestone's new tests (181
+pass unchanged in the same `pnpm --filter @flutterbridge/gen-react test` run as this milestone's new tests (181
 tests, 11 files, all green). `promotion.spec.ts`/`promotion.dev-only.spec.ts` (M7-F's browser suite) pass
 unchanged in the same `playwright test` run as this milestone's new browser tests (36 tests, all green).
 
@@ -243,7 +243,7 @@ unchanged, exactly as `docs/m7/m7d-reality-audit.md` measured them.
 
 ## CI
 
-`just ci` — build, typecheck, every package's test suite (181 tests in `@bridge/gen-react`, all
+`just ci` — build, typecheck, every package's test suite (181 tests in `@flutterbridge/gen-react`, all
 packages green), `codegen-check`, `lint`/`lint:deps`, `lint-negative`, `uir-lint`, `uir-test`,
 `analyzer-lint`, `analyzer-test`, `dart-analyze` — exits 0.
 

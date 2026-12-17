@@ -22,7 +22,7 @@
 // remember to obey: the shape it emits has nothing to leak. ADR-19 §Consequences calls this out as the point
 // of `defineStore` existing at all.
 
-import type { NodeId } from '@bridge/uir';
+import type { NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { emitExpression, localBindingsIn, type EmitScope } from './expression.js';
@@ -30,7 +30,7 @@ import { emitStatements } from './statement.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
 import { paramListOf, refuseNamedParams, signalTypeArgumentOf } from './types.js';
 
-const RUNTIME = '@bridge/runtime-react';
+const RUNTIME = '@flutterbridge/runtime-react';
 
 type Node = Record<string, unknown>;
 

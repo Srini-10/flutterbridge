@@ -1,6 +1,6 @@
 // N9 key-inference, N10 theme-tokenize, N11 promote-cross-route-state.
 
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import {

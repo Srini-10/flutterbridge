@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/widgets-material",
+  "name": "@flutterbridge/widgets-material",
   "version": "0.1.0",
   "description": "Material widget mappers (~28 for MVP, Blueprint \u00a75.2).",
   "type": "module",
@@ -21,8 +21,8 @@
     "api-check": "api-extractor run --local"
   },
   "dependencies": {
-    "@bridge/uir": "workspace:*",
-    "@bridge/plugin-sdk": "workspace:*"
+    "@flutterbridge/uir": "workspace:*",
+    "@flutterbridge/plugin-sdk": "workspace:*"
   },
   "devDependencies": {
     "@microsoft/api-extractor": "catalog:",

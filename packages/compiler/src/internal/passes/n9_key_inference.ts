@@ -22,7 +22,7 @@
 // **Everything else keeps no key**, and says so (`BRG2114`, info). A `ui.List` whose template has no
 // key has no stable identity anywhere in the program, and the compiler will not manufacture one.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { Program } from '../program.js';
 import type { Analysis, Pass, PassContext } from '../normalize/pass.js';

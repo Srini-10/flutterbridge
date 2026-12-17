@@ -5,7 +5,7 @@
 // misleading `BRG3006` (M8-L). This file is what turns a *reachable, self-contained* one into a real,
 // module-level TypeScript function — everything else stays exactly the honest refusal it already was.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import {
@@ -629,7 +629,7 @@ export function emitFunctionModules(
     if (pending === undefined) {
       const builder = new ModuleBuilder(path);
       builder.setBanner(
-        `// GENERATED CODE — DO NOT EDIT.\n//\n// Emitted by @bridge/gen-react from Dart source, module by module.\n//\n` +
+        `// GENERATED CODE — DO NOT EDIT.\n//\n// Emitted by @flutterbridge/gen-react from Dart source, module by module.\n//\n` +
           `// Edits are lost on the next build. To change what this file says, change the Flutter source it ` +
           `came from, or attach an override to the anchor of the node that produced it.`,
       );

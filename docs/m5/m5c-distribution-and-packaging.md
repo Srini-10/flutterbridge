@@ -3,7 +3,7 @@
 **Status: complete. FlutterBridge installs from a registry and runs with no checkout.**
 
 Validated by a real publish-and-install cycle against a local npm registry — nine packages published,
-`npm install -g @bridge/cli`, then a Flutter project that had never seen this repository taken all the way
+`npm install -g @flutterbridge/cli`, then a Flutter project that had never seen this repository taken all the way
 to a typechecked React application:
 
 ```text
@@ -46,7 +46,7 @@ the assumptions hold.
 
 ## 2. Architecture decisions
 
-### 2.1 The analyzer ships as Dart source inside `@bridge/cli`
+### 2.1 The analyzer ships as Dart source inside `@flutterbridge/cli`
 
 Three forms were built and measured on `examples/counter`, not reasoned about:
 
@@ -81,13 +81,13 @@ directories for architectural reasons (Spec §1.2), not independently useful lib
 between them would express a compatibility nobody had tested. `.changeset/config.json` already declared the
 policy; this milestone made the manifests match it.
 
-`@bridge/runtime-react` is the exception, exactly as Spec §1.4 says: it is the only package a *generated
+`@flutterbridge/runtime-react` is the exception, exactly as Spec §1.4 says: it is the only package a *generated
 application* depends on, and it carries a caret range so a kit release is a drop-in `npm install`.
 
 **`0.1.0`, not `1.0.0`.** A real Flutter application still cannot emit (M5-A). `0.x` says the API can move,
 which is true, and semver has a meaning for it.
 
-### 2.3 `@bridge/cli` depends on the default generator and catalog
+### 2.3 `@flutterbridge/cli` depends on the default generator and catalog
 
 This is the one decision that looks like it contradicts the architecture, so it is stated in full.
 
@@ -97,9 +97,9 @@ generator can be added without touching the compiler. It still does not: everyth
 so an installed generator always beats the bundled one.
 
 What changed is only whether the default is present on disk. The distinction that makes this correct is
-*which package holds the dependency*: **`@bridge/compiler` is a library and must not know `gen-react`
+*which package holds the dependency*: **`@flutterbridge/compiler` is a library and must not know `gen-react`
 exists** — that is rule 3's actual subject, and M5-B found the compiler violating it in the resolution
-layer. **`@bridge/cli` is an application**, and an application shipping working defaults is the product, not
+layer. **`@flutterbridge/cli` is an application**, and an application shipping working defaults is the product, not
 coupling.
 
 No ADR: nothing in the spec is contradicted, and no interface changed.
@@ -139,7 +139,7 @@ repository** and never matched anything; it went unnoticed because another candi
 run from the repository root, which is where it was always run from.
 
 ### D4 — every generated application was uninstallable
-The generator emitted `"@bridge/runtime-react": "workspace:*"` into every app's `package.json`.
+The generator emitted `"@flutterbridge/runtime-react": "workspace:*"` into every app's `package.json`.
 `workspace:` is a pnpm-only protocol:
 
 ```text
@@ -165,15 +165,15 @@ Error on line 7 of …/helperPackage/pubspec.yaml: Not a valid package name.
   "/…/lib/node_modules/": "bridge/cli/vendor/dart/bridge_analyzer/bin/bridge_analyzer.dart"
 ```
 
-Every npm scoped package installs under `node_modules/@bridge/`. So `dart run <packaged analyzer path>`
+Every npm scoped package installs under `node_modules/@flutterbridge/`. So `dart run <packaged analyzer path>`
 could **never** work, on any machine — and could never have been caught from a checkout, whose paths contain
 no `@`. The analyzer now runs from its own directory with a relative entry point.
 
 ### D7 — the default generator and catalog were devDependencies
-A clean `npm install -g @bridge/cli` failed `doctor` on two checks. Found on the first clean-room install;
+A clean `npm install -g @flutterbridge/cli` failed `doctor` on two checks. Found on the first clean-room install;
 `doctor` reported it correctly, which is the one part of this that worked as designed.
 
-### D8 — the inspection commands still resolved plugins from `@bridge/compiler`
+### D8 — the inspection commands still resolved plugins from `@flutterbridge/compiler`
 M5-B fixed this for the production path and left `openDocument` calling the bare form. Invisible in a
 checkout; in an install it means `bridge inspect --plugin <my-catalog>` cannot see a catalog `bridge build`
 loads fine.
@@ -200,11 +200,11 @@ of source, which costs an installed user nothing because no checkout candidate e
 
 | Package | Tarball |
 | --- | --- |
-| `@bridge/cli` | 265 KiB (117 files, incl. the analyzer) |
-| `@bridge/runtime-react` | 252 KiB |
-| `@bridge/compiler` | 159 KiB |
-| `@bridge/gen-react` | 135 KiB |
-| `@bridge/uir` | 63 KiB |
+| `@flutterbridge/cli` | 265 KiB (117 files, incl. the analyzer) |
+| `@flutterbridge/runtime-react` | 252 KiB |
+| `@flutterbridge/compiler` | 159 KiB |
+| `@flutterbridge/gen-react` | 135 KiB |
+| `@flutterbridge/uir` | 63 KiB |
 | core / plugin-sdk / widgets-material / verification | 1–7 KiB each |
 
 ## 5. Validation
@@ -216,12 +216,12 @@ them and fixed before the next.
 
 | Step | Result |
 | --- | --- |
-| `npm install -g @bridge/cli` | 9 packages, **2 s** |
+| `npm install -g @flutterbridge/cli` | 9 packages, **2 s** |
 | `bridge version` | `0.1.0` |
 | `bridge init` | writes `bridge.json`, detects the `pubspec.yaml` |
 | `bridge doctor` | 8 checks, **ready to build** |
 | `bridge build` (first ever run) | resolves analyzer deps, then **succeeds** |
-| `npm install` in the emitted app | 26 packages, 11 s, resolves `@bridge/runtime-react@0.1.0` |
+| `npm install` in the emitted app | 26 packages, 11 s, resolves `@flutterbridge/runtime-react@0.1.0` |
 | `bridge build` again | **typecheck ok, 1130 ms** — emitted code compiles against the published kit |
 | `bridge validate` | deterministic ✓, fixed point ✓ |
 | `bridge clean` | removes both directories |
@@ -282,7 +282,7 @@ platforms — is CI work, not packaging work.
 1. **A release workflow, and the platform matrix that goes with it.** `just release-check` is the gate; what
    is missing is a CI job that runs it on macOS, Linux and Windows and then publishes. That converts
    limitation 1 from a caveat into a row of green checks, and it is the last thing between this and a real
-   `npm install -g @bridge/cli`. Windows first: it is the only platform where the path handling has never
+   `npm install -g @flutterbridge/cli`. Windows first: it is the only platform where the path handling has never
    been executed, and D6 is a reminder of what unexecuted path code is worth.
 2. **Then the M5-A language work** — framework primitives (INV-22, ~990 references in one app),
    non-reactive fields (~290), `is` checks (131), `debugPrint` (297). After that a real application emits,

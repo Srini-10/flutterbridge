@@ -16,7 +16,7 @@ import {
   Program,
   WidgetRegistry,
   load,
-} from '@bridge/compiler';
+} from '@flutterbridge/compiler';
 import {
   UIR_SCHEMA_HASH,
   UIR_VERSION,
@@ -24,7 +24,7 @@ import {
   nodeIdOfContent,
   stripIdentity,
   type AnyUirNode,
-} from '@bridge/uir';
+} from '@flutterbridge/uir';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { main } from '../src/index.js';
@@ -107,7 +107,7 @@ describe('the tool never disagrees with the compiler', () => {
     const { code } = await bridge('normalize', doc(), '--out', target);
     expect(code).toBe(0);
 
-    const host = await PluginHost.load(['@bridge/widgets-material']);
+    const host = await PluginHost.load(['@flutterbridge/widgets-material']);
     const expected = new PassManager(normalizationPipeline()).run(
       load(readFileSync(doc(), 'utf8')),
       {
@@ -214,7 +214,7 @@ describe('exit codes mean something', () => {
     expect((await bridge('inspect', join(dir, 'nope.ndjson'))).code).toBe(2);
     expect((await bridge('frobnicate', doc())).code).toBe(2);
     expect((await bridge('explain', doc(), 'nosuchnode')).code).toBe(2);
-    expect((await bridge('inspect', doc(), '--plugin', '@bridge/does-not-exist')).code).toBe(3);
+    expect((await bridge('inspect', doc(), '--plugin', '@flutterbridge/does-not-exist')).code).toBe(3);
   });
 
   it('a document that is not valid NDJSON, or names an unknown node kind, is refused with 3 and a message — not a stack trace', async () => {

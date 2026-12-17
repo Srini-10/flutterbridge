@@ -2,7 +2,7 @@
 //
 // The pass that gives an event handler a name. N11 cannot move a thing that has no name.
 
-import { nodeIdOfContent, UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { nodeIdOfContent, UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { N5LiftClosures, PassManager, Program } from '../src/index.js';

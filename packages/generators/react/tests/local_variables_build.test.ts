@@ -8,7 +8,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, harness, localVaria
 // mutable (`var`) local, and lexical shadowing at two nesting depths.
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11, including the N5 closure-capture fix ADR-28
-// itself requires), real generator, real `tsc` against the real, unmocked `@bridge/runtime-react` — no
+// itself requires), real generator, real `tsc` against the real, unmocked `@flutterbridge/runtime-react` — no
 // hand-authored UIR anywhere, matching every other build-proof in this suite.
 
 afterAll(cleanupBuildProofTemporaries);

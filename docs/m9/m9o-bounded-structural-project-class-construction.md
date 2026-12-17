@@ -203,7 +203,7 @@ Falls through to the pre-existing refusal path, unchanged, for every other shape
 
 ## 24. Runtime changes
 
-None. The emitted value is a plain JS object; `@bridge/runtime-react` needed no new export.
+None. The emitted value is a plain JS object; `@flutterbridge/runtime-react` needed no new export.
 
 ## 25. Adversarial mutations
 
@@ -259,7 +259,7 @@ deliberately not committed, matching every other fixture's own convention).
 `packages/generators/react/tests/structural_class_construction_build.test.ts` (4 tests): generator reports
 no error; `Model('A', 7)` lowers to `{ name: 'A', count: 7 }` (constructor order, not field-declaration
 order) with no `new Model`/`class Model`/`any`; no runtime import of `Model` is emitted for the unannotated
-local (ADR-0036 §17); real `tsc --strict` against the real, unmocked `@bridge/runtime-react`
+local (ADR-0036 §17); real `tsc --strict` against the real, unmocked `@flutterbridge/runtime-react`
 (`typecheckEmitted`).
 
 ## 29. Unit-level construction coverage
@@ -301,7 +301,7 @@ precedence over M9-O eligibility; determinism (same source, two runs, identical 
 
 - `dart analyze` (`declaration_extractor.dart`, `test/extraction_test.dart`): clean.
 - `dart test` (`dart/bridge_analyzer`, full suite): 479/479 passing (452 pre-M9-O + 27 new).
-- `pnpm --filter @bridge/gen-react test` (full suite): 406/406 passing (394 pre-M9-O + 12 new).
+- `pnpm --filter @flutterbridge/gen-react test` (full suite): 406/406 passing (394 pre-M9-O + 12 new).
 - `just typecheck`: 19/19 tasks clean.
 - `just lint`: dependency rules, stub-tag census, portability — all clean.
 - `just codegen-check`: schema/generated-code parity confirmed clean after both the `constructibleFieldOrder`
@@ -311,7 +311,7 @@ precedence over M9-O eligibility; determinism (same source, two runs, identical 
   uir-test, analyzer-lint, analyzer-test, dart-analyze): exit code 0, end to end.
 - `just determinism`: run and confirmed clean.
 - Real fixture build-proof: `bridge normalize` (N1–N11, unmodified) → generator → real `tsc --strict`
-  against `@bridge/runtime-react`, passing.
+  against `@flutterbridge/runtime-react`, passing.
 
 ## 33. Silent-wrong-code audit
 

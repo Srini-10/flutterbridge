@@ -288,7 +288,7 @@ exact pre-mutation size (30 insertions / 6 deletions) after every cycle.
 `pnpm exec vitest run` (full `packages/generators/react` suite): 546/546 passed across 58 files (538
 pre-existing + 8 new), both before and after every mutation revert. `git diff --check`: clean. `bridge
 validate` on the new fixture: `deterministic = true`, `fixed point = true`. Real `tsc --strict`: passes,
-confirmed via the fixture's own vitest test using the real, unmocked `@bridge/runtime-react` workspace
+confirmed via the fixture's own vitest test using the real, unmocked `@flutterbridge/runtime-react` workspace
 package. Zero `any`/`unknown` introduced (direct grep). Zero Continuum references outside this document's
 own explicit "none exist" statement.
 

@@ -2,7 +2,7 @@
 //
 // ## One parser, and why it lives here
 //
-// `@bridge/core`'s own description has named this since M0: *"Plugin host, VFS + hash-guard, diagnostics
+// `@flutterbridge/core`'s own description has named this since M0: *"Plugin host, VFS + hash-guard, diagnostics
 // engine, **config loader**, structured logging"*, carried as an M2 stub tag. Core sits below both the
 // compiler and the CLI in Spec §1.2's dependency graph, so it is the one place both can read the same file
 // without either importing the other. There is no second parser anywhere.
@@ -106,8 +106,8 @@ export const DEFAULT_CONFIG: BridgeConfig = Object.freeze({
   source: '.',
   out: 'build/bridge',
   work: '.bridge',
-  generator: '@bridge/gen-react',
-  plugins: Object.freeze(['@bridge/widgets-material']) as readonly string[],
+  generator: '@flutterbridge/gen-react',
+  plugins: Object.freeze(['@flutterbridge/widgets-material']) as readonly string[],
   diagnostics: Object.freeze({ level: 'warning' as const }),
   build: Object.freeze({ typecheck: true }),
 });
@@ -196,7 +196,7 @@ export function parseConfig(document: unknown): ConfigResult {
     if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string')) {
       problems.push({
         key: 'plugins',
-        message: `must be an array of module specifiers, e.g. ["@bridge/widgets-material"]; got ${describe(value)}.`,
+        message: `must be an array of module specifiers, e.g. ["@flutterbridge/widgets-material"]; got ${describe(value)}.`,
       });
       return DEFAULT_CONFIG.plugins;
     }

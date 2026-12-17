@@ -1,4 +1,4 @@
-// @bridge/plugin-sdk — every extension interface (SPI) the compiler discovers at runtime.
+// @flutterbridge/plugin-sdk — every extension interface (SPI) the compiler discovers at runtime.
 //
 // ## The rule this package exists to make possible
 //
@@ -6,7 +6,7 @@
 // `packages/compiler/src` may reach `packages/adapters/**`. The compiler imports *this* — the shape of
 // what an adapter is — and a plugin host loads the adapters themselves by name, at runtime.
 //
-// That is not ceremony. A normalization pass that could `import { Container } from '@bridge/widgets-material'`
+// That is not ceremony. A normalization pass that could `import { Container } from '@flutterbridge/widgets-material'`
 // is a normalization pass that knows what Flutter is, and the moment one does, the pipeline stops being
 // universal: a SwiftUI frontend and a React frontend can no longer share it. This package is the wall.
 //
@@ -23,7 +23,7 @@
 // framework's assumptions could reach into a target-neutral IR — and there is no limit to how many
 // frameworks that is.
 
-import type { AnyUirNode, NodeId } from '@bridge/uir';
+import type { AnyUirNode, NodeId } from '@flutterbridge/uir';
 
 /** One widget an adapter knows about. */
 export interface WidgetSpec {
@@ -106,7 +106,7 @@ export interface BridgePlugin {
   /**
    * The target it generates, if it generates one.
    *
-   * Optional and additive: `@bridge/widgets-material` describes widgets and generates nothing; `gen-react`
+   * Optional and additive: `@flutterbridge/widgets-material` describes widgets and generates nothing; `gen-react`
    * generates and describes nothing. One plugin kind, one loading path, one sort order — the host does not
    * learn a second way to find things (ADR-22).
    */
@@ -162,9 +162,9 @@ export interface Diagnostic {
 /**
  * A read-only view of a normalized program — the query half of the compiler's `Program`.
  *
- * It exists because the plugin realm cannot import `@bridge/compiler` (`.dependency-cruiser.cjs`, and
+ * It exists because the plugin realm cannot import `@flutterbridge/compiler` (`.dependency-cruiser.cjs`, and
  * `tsPreCompilationDeps` means even `import type` is a violation), while `plugin-sdk` may depend only on
- * `@bridge/uir`. The compiler's `Program` satisfies this structurally, with no change to the compiler.
+ * `@flutterbridge/uir`. The compiler's `Program` satisfies this structurally, with no change to the compiler.
  *
  * **`with()` and `toNdjson()` are deliberately absent.** A generator that could rewrite the program would be
  * a normalization pass in the wrong package, and ADR-1 exists because normalization is shared and

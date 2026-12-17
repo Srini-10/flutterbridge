@@ -1,4 +1,4 @@
-// @bridge/cli — The `bridge` command surface. Contains no compilation logic (INV-17).
+// @flutterbridge/cli — The `bridge` command surface. Contains no compilation logic (INV-17).
 //
 // ## Two surfaces, one rule
 //
@@ -18,7 +18,7 @@
 // ## What is here today: the debugging surface
 //
 // Nine commands for **looking at what the compiler did**. Every one loads a document through
-// `@bridge/compiler`'s own loader and, where it needs a normalized program, runs the real
+// `@flutterbridge/compiler`'s own loader and, where it needs a normalized program, runs the real
 // `normalizationPipeline()` through the real `PassManager`. None re-derives a compiler fact:
 // `route-graph` *is* `navGraph()`, `graph` *is* `referencesOf()`, and `explain` recomputes a node id
 // with the generated `nodeIdOfContent` and checks it against the stored one.
@@ -34,7 +34,7 @@
 // a build did what it did.
 
 
-import { LoadError, PluginError } from '@bridge/compiler';
+import { LoadError, PluginError } from '@flutterbridge/compiler';
 
 import { parseArgs, UsageError, type Args } from './internal/args.js';
 import { CliError, openDocument } from './internal/document.js';
@@ -82,7 +82,7 @@ ${bold('options')}
   --verbose          list every node a diagnostic fired on (diagnostics only)
   --out <path>       where to write (normalize only; default stdout)
   --manifest <path>  the manifest (default: <document>.manifest.json)
-  --plugin <spec>    widget catalogs to load, comma-separated (default: @bridge/widgets-material)
+  --plugin <spec>    widget catalogs to load, comma-separated (default: @flutterbridge/widgets-material)
 
 ${bold('exit codes')}
   0 success   1 the program is not fit to build   2 the command was wrong   3 an input was refused

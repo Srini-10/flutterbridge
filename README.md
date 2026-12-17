@@ -64,7 +64,7 @@ keeps those two claims apart.
 ## Get started
 
 ```bash
-npm install -g @bridge/cli
+npm install -g @flutterbridge/cli
 cd my-flutter-app && bridge doctor
 ```
 
@@ -85,14 +85,14 @@ You need a Flutter SDK; it bundles the Dart the analyzer runs on. Nothing else.
 
 | Package | What it is |
 | --- | --- |
-| `@bridge/uir` | the IR vocabulary. Depends on nothing |
-| `@bridge/plugin-sdk` | the contract a generator or catalog implements |
-| `@bridge/core` | configuration, plugin host, diagnostics |
-| `@bridge/compiler` | the passes N1–N11 |
-| `@bridge/cli` | the `bridge` command |
-| `@bridge/gen-react` | the React/Next.js generator |
-| `@bridge/runtime-react` | the runtime kit emitted code imports |
-| `@bridge/widgets-material` | the Material widget catalog |
+| `@flutterbridge/uir` | the IR vocabulary. Depends on nothing |
+| `@flutterbridge/plugin-sdk` | the contract a generator or catalog implements |
+| `@flutterbridge/core` | configuration, plugin host, diagnostics |
+| `@flutterbridge/compiler` | the passes N1–N11 |
+| `@flutterbridge/cli` | the `bridge` command |
+| `@flutterbridge/gen-react` | the React/Next.js generator |
+| `@flutterbridge/runtime-react` | the runtime kit emitted code imports |
+| `@flutterbridge/widgets-material` | the Material widget catalog |
 | `bridge_analyzer` (Dart) | the Flutter frontend |
 
 A second target is a generator plus a runtime kit. It touches no compiler code — that is what the plugin

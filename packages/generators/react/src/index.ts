@@ -1,15 +1,15 @@
-// @bridge/gen-react — Target #1 — Next.js generator.
+// @flutterbridge/gen-react — Target #1 — Next.js generator.
 //
 // ## What this package is
 //
 // Normalized UIR in, React source out. It is a **plugin** (ADR-8, ADR-22): the compiler never imports it, the
-// host loads it by specifier, and `.dependency-cruiser.cjs` enforces that it can reach only `@bridge/uir` and
-// `@bridge/plugin-sdk`. It cannot see the compiler, and it cannot see `@bridge/core`'s VFS — so it does not
+// host loads it by specifier, and `.dependency-cruiser.cjs` enforces that it can reach only `@flutterbridge/uir` and
+// `@flutterbridge/plugin-sdk`. It cannot see the compiler, and it cannot see `@flutterbridge/core`'s VFS — so it does not
 // write files. It returns them, and the host decides where bytes land (ADR-22).
 //
 // ## What it emits against
 //
-// `@bridge/runtime-react`, and only its public entrypoint (INV-12/INV-13, declared as `runtimeRange` below).
+// `@flutterbridge/runtime-react`, and only its public entrypoint (INV-12/INV-13, declared as `runtimeRange` below).
 // ADR-6 fixes the shape: `Row(mainAxisAlignment: spaceBetween)` becomes `<Row mainAxisAlignment="spaceBetween">`
 // imported from the kit, never a bespoke flexbox `<div>` inlined here. The layout edge cases are fixed once,
 // in the kit, not re-litigated in ten thousand generated files.
@@ -36,7 +36,7 @@
 // BRIDGE-STUB(M4): the asset emitter and source maps. No fixture in the corpus references an asset, and a
 // source map from Dart to TSX needs the anchor plumbing the override system introduces.
 
-import type { BridgePlugin, GeneratorContext, GeneratorOutput, TargetGenerator } from '@bridge/plugin-sdk';
+import type { BridgePlugin, GeneratorContext, GeneratorOutput, TargetGenerator } from '@flutterbridge/plugin-sdk';
 
 import { generateProject } from './internal/pipeline.js';
 import { RUNTIME_KIT_RANGE } from './internal/emit/project.js';
@@ -73,12 +73,12 @@ export const reactGenerator: TargetGenerator = {
 /**
  * The plugin the compiler's host loads at runtime.
  *
- * Shaped exactly like `@bridge/widgets-material`'s: a default export with `name` and `version`, which is what
+ * Shaped exactly like `@flutterbridge/widgets-material`'s: a default export with `name` and `version`, which is what
  * `PluginHost.load`'s duck-type gate accepts. It describes no widgets and generates one target; the adapter
  * does the reverse. One plugin kind, one loading path (ADR-22).
  */
 export const reactPlugin: BridgePlugin = {
-  name: '@bridge/gen-react',
+  name: '@flutterbridge/gen-react',
   version: '0.0.0',
   generator: reactGenerator,
 };

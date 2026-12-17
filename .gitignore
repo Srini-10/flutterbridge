@@ -87,7 +87,7 @@ desktop.ini
 examples/*/build/
 examples/*/.bridge/
 
-# M5-C: the Dart analyzer copied into @bridge/cli by `prepack` so that publishing the CLI publishes
+# M5-C: the Dart analyzer copied into @flutterbridge/cli by `prepack` so that publishing the CLI publishes
 # the compiler frontend with it (tools/bundle-analyzer.mjs). A build artifact, not generated source:
 # the source of truth is dart/, this is a copy of it, and `just package` rebuilds it from scratch.
 packages/cli/vendor/

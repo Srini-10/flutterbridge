@@ -3,7 +3,7 @@
 The hand-written React output for `hello_bridge`'s **login screen**, against a **hand-rolled
 10-component kit**.
 
-**This is not `@bridge/gen-react`, and the kit is not `@bridge/runtime-react`.** Both of those are
+**This is not `@flutterbridge/gen-react`, and the kit is not `@flutterbridge/runtime-react`.** Both of those are
 built at M2, against the real SPI and the real visual suite. This directory exists to answer one
 question early: *what should generated code look like, and can a runtime kit carry Flutter's layout
 semantics on CSS?*

@@ -7,7 +7,7 @@
 
 import { writeFileSync } from 'node:fs';
 
-import { normalizationPipeline, PassManager, Program, referencesOf } from '@bridge/compiler';
+import { normalizationPipeline, PassManager, Program, referencesOf } from '@flutterbridge/compiler';
 import {
   canonicalEncode,
   nodeIdOfContent,
@@ -16,7 +16,7 @@ import {
   UIR_VERSION,
   type AnyUirNode,
   type NodeId,
-} from '@bridge/uir';
+} from '@flutterbridge/uir';
 
 import { flag, value, type Args } from '../args.js';
 import { CliError, normalize, type Document } from '../document.js';

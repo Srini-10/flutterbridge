@@ -16,8 +16,8 @@ That writes `bridge.json` with every default spelled out, so the file is also th
   "source": ".",
   "out": "build/bridge",
   "work": ".bridge",
-  "generator": "@bridge/gen-react",
-  "plugins": ["@bridge/widgets-material"],
+  "generator": "@flutterbridge/gen-react",
+  "plugins": ["@flutterbridge/widgets-material"],
   "diagnostics": { "level": "warning" },
   "build": { "typecheck": true }
 }
@@ -35,8 +35,8 @@ bridge doctor
   ok   resolved packages  .dart_tool/package_config.json
   ok   Dart SDK           /usr/local/bin/dart
   ok   analyzer           dart/bridge_analyzer/bin/bridge_analyzer.dart
-  ok   generator          @bridge/gen-react
-  ok   catalog            @bridge/widgets-material
+  ok   generator          @flutterbridge/gen-react
+  ok   catalog            @flutterbridge/widgets-material
 
 ready to build.
 ```

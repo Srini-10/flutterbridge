@@ -32,7 +32,7 @@ export interface Analyzer {
 }
 
 /**
- * The directory of the installed `@bridge/cli` package.
+ * The directory of the installed `@flutterbridge/cli` package.
  *
  * `../` from the bundled entry point at `dist/index.js` is the package root — the same base
  * `VERSION` reads `package.json` from, so the two cannot drift if the bundle layout changes.
@@ -172,8 +172,8 @@ export function isWritable(analyzer: Analyzer): boolean {
  *   "/…/lib/node_modules/": "bridge/cli/vendor/dart/bridge_analyzer/bin/bridge_analyzer.dart"
  * ```
  *
- * Every npm scoped package contains an `@` in its path — `@bridge/cli` always installs under
- * `node_modules/@bridge/`. So `dart run <absolute path to the packaged analyzer>` can *never* work,
+ * Every npm scoped package contains an `@` in its path — `@flutterbridge/cli` always installs under
+ * `node_modules/@flutterbridge/`. So `dart run <absolute path to the packaged analyzer>` can *never* work,
  * on any machine, for as long as the package is scoped. It worked throughout M5-B only because a
  * checkout path has no `@` in it.
  *

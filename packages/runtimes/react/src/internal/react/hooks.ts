@@ -3,13 +3,13 @@
 // ## Why this file is small, and has to be
 //
 // ADR-4: "React is, ironically, the **least** signal-native target. The mismatch is absorbed by the state
-// facade in `@bridge/runtime-react` (`createStore`/`useSignal`/`useDerived` over `useSyncExternalStore`),
+// facade in `@flutterbridge/runtime-react` (`createStore`/`useSignal`/`useDerived` over `useSyncExternalStore`),
 // not by the IR. This is a deliberate, accepted tradeoff."
 //
 // This file is that absorption, entire. Everything above it — the graph, stores, theme, routing — is
 // framework-agnostic and tested without React. Everything React-specific is here, in three hooks and the
 // providers next door. Keeping the mismatch at one boundary is what makes it reviewable, and what will let
-// `@bridge/runtime-vue` reuse ADR-20's semantics without reusing any of this.
+// `@flutterbridge/runtime-vue` reuse ADR-20's semantics without reusing any of this.
 //
 // ## Why `useSyncExternalStore` and not `useState` + an effect
 //

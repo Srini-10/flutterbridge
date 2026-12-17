@@ -310,7 +310,7 @@ nothing below revises the `logic.Intrinsic` proposal above. What M7-I adds:
 `docs/adr/0026-mounted-lifecycle-intrinsics.md` decides the amendment every section above led to,
 unchanged in shape (`logic.Intrinsic`, `componentMounted`/`contextMounted`), and
 `docs/m7/m7j-mounted-lifecycle-implementation.md` builds it: analyzer recognition by resolved element,
-the schema node, `useMounted()` in `@bridge/runtime-react`, and generator lowering — proven through a
+the schema node, `useMounted()` in `@flutterbridge/runtime-react`, and generator lowering — proven through a
 real `tsc` build (`async_push_guard_build.test.ts`) and a real browser
 (`e2e/tests/async-push-guard.spec.ts`/`.dev-only.spec.ts`, including a Strict Mode replay proof).
 `hello_bridge`'s own `mounted` guard now resolves; its `BRG3006` count for this construct is 0.

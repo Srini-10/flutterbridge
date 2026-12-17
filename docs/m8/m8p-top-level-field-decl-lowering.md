@@ -30,7 +30,7 @@ git status --short        → (clean)
 git rev-parse HEAD          → 9d735a44abb04ca85a4b434708bb37109416fcfe
 git rev-parse origin/main   → 9d735a44abb04ca85a4b434708bb37109416fcfe
 ```
-`pnpm --filter @bridge/gen-react test`: 247/247 (20 files), fresh baseline.
+`pnpm --filter @flutterbridge/gen-react test`: 247/247 (20 files), fresh baseline.
 
 ## 2. Real Continuum FieldDecl sites, traced to source
 
@@ -330,7 +330,7 @@ nothing suppressed, nothing newly invented. `files emitted` remains `0/0` — `B
 
 ## 18. Regression evidence
 
-`pnpm --filter @bridge/gen-react test`: 254/254 (247 + 7 new). Explicitly re-verified via `bridge
+`pnpm --filter @flutterbridge/gen-react test`: 254/254 (247 + 7 new). Explicitly re-verified via `bridge
 validate`: `fixtures/apps/local_variables` (M8-N) — clean, deterministic + fixed point;
 `fixtures/apps/transitive_actions` (M8-O) — clean, deterministic + fixed point;
 `fixtures/apps/hello_bridge` — still correctly refuses at `BRG2305`, byte-for-byte the same message as

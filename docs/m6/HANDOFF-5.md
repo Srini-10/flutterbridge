@@ -123,7 +123,7 @@ This **confirms** the two-member vocabulary already proposed rather than revisin
 3. **M6-C navigation proper** — imperative navigation, dialogs, bottom sheets, overlays. `showDialog` (23)
    and `showModalBottomSheet` (21) are real corpus volume. Start from the measurement above, not from C1.
 4. **A real analyzer fixture for the `bind.Param` regression** — outstanding since session 2, still.
-5. **npm publish** — still the largest gap between "released" and "usable by a stranger". `@bridge/runtime-react`
+5. **npm publish** — still the largest gap between "released" and "usable by a stranger". `@flutterbridge/runtime-react`
    404s, so a generated project cannot `npm install` without a workspace link. This session hit it directly.
 
 ## 7. What this session should be remembered for

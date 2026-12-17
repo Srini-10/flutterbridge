@@ -23,7 +23,7 @@
 // that never updates."* Emitting the signal object where its value belongs renders `[object Object]`; emitting
 // `.peek()` renders the right value once and never again.
 
-import type { NodeId } from '@bridge/uir';
+import type { NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { emitExpression, isScaffoldMessengerCall, isWidgetRefType, localBindingsIn, setBindingLowering, stringLiteral, type EmitScope } from './expression.js';

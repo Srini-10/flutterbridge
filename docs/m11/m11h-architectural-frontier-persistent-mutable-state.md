@@ -6,7 +6,7 @@ implemented. This milestone changed no code, no schema, no test, and no fixture.
 
 Evidence labels used throughout: **[observed]** a live probe (real analyzer → real UIR → real generator),
 **[analyzer-proven]** read from the analyzer's own code and confirmed by a probe, **[runtime-executed]** the
-real `@bridge/runtime-react` executed in Node, **[source]** read from source only, **[refused]** a
+real `@flutterbridge/runtime-react` executed in Node, **[source]** read from source only, **[refused]** a
 deliberate refusal, **[not run]** not executed.
 
 ## 1. Baseline
@@ -18,7 +18,7 @@ emitting 0++`). The brief names `264f407` as the baseline, but that commit is M1
 
 `git status --porcelain` showed only the deliberately preserved
 `fixtures/apps/hello_bridge/analysis_options.yaml` drift. Baseline counts, each run alone with its full log
-and exit code captured: `dart test` — 601 passed (exit 0); `pnpm --filter @bridge/gen-react exec vitest
+and exit code captured: `dart test` — 601 passed (exit 0); `pnpm --filter @flutterbridge/gen-react exec vitest
 run` — 589 passed, 65 files (exit 0). A first attempt ran both suites concurrently and both reported
 failures; that was load-induced and is **not counted**. Both were re-run in isolation and passed.
 
@@ -305,7 +305,7 @@ repository; they are not committed and are not fixtures.
 
 ## 16. Runtime-validation boundary
 
-No browser path was executed. Directly executed: the real `@bridge/runtime-react` `signal`/`subscribe`
+No browser path was executed. Directly executed: the real `@flutterbridge/runtime-react` `signal`/`subscribe`
 in Node (§8/A). Everything about React render timing beyond that — including the press-2 scenario — is
 derived, not run **[not run]** *at the time of this section; the follow-up executed it in jsdom — see §19*. No claim of runtime correctness is made for any binding kind here.
 
@@ -341,7 +341,7 @@ No code, schema, test or fixture changed.
 **What changed our evidence.** §8 *derived* the Hypothesis A/B divergence. This follow-up *executed* it, and
 the derivation was wrong in a detail (§8 now carries a correction). Ground truth came from real Flutter
 (`flutter test`), the candidates from hand-written models on the real `react`, `react-dom` and
-`@bridge/runtime-react` in jsdom:
+`@flutterbridge/runtime-react` in jsdom:
 
 | Scenario | Real Flutter | A: per-render `let` | B: persistent cell |
 |---|---|---|---|

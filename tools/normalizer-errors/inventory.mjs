@@ -3,12 +3,12 @@
 // Runs the same N1–N11 pipeline `bridge build` does and lists every error-severity diagnostic with its code, source span and message,
 // grouped by code — the input to classifying each one as a compiler bug or a legitimate refusal.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { normalizationPipeline, PassManager, PluginHost, WidgetRegistry, load } from '../../packages/cli/node_modules/@bridge/compiler/dist/index.js';
-import { UIR_SCHEMA_HASH, UIR_VERSION } from '../../packages/cli/node_modules/@bridge/uir/dist/index.js';
+import { normalizationPipeline, PassManager, PluginHost, WidgetRegistry, load } from '../../packages/cli/node_modules/@flutterbridge/compiler/dist/index.js';
+import { UIR_SCHEMA_HASH, UIR_VERSION } from '../../packages/cli/node_modules/@flutterbridge/uir/dist/index.js';
 
 const [input, ...rest] = process.argv.slice(2);
 const outIdx = rest.indexOf('--out');
-const host = await PluginHost.load(['@bridge/widgets-material'], { from: [new URL('../../packages/cli/', import.meta.url).pathname] });
+const host = await PluginHost.load(['@flutterbridge/widgets-material'], { from: [new URL('../../packages/cli/', import.meta.url).pathname] });
 const widgets = WidgetRegistry.from(host.plugins);
 const result = new PassManager(normalizationPipeline()).run(load(readFileSync(input, 'utf8')), { uirVersion: UIR_VERSION, schemaHash: UIR_SCHEMA_HASH, widgets });
 const errors = result.diagnostics.filter((d) => d.severity === 'error');

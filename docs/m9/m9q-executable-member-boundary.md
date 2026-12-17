@@ -201,7 +201,7 @@ both reading `model.doubled` — proving the identical helper serves both receiv
 `bounded_getter_execution_build.test.ts`: generator reports no error; both components call
 `Model_doubled(...)` with no `.doubled` property access, no `new Model`, no `class Model`, no `any`; the
 generated module carries `export function Model_doubled(self: Model): number { return (self.count * 2); }`;
-real `tsc --strict` against the real, unmocked `@bridge/runtime-react`.
+real `tsc --strict` against the real, unmocked `@flutterbridge/runtime-react`.
 
 ## 22. Adversarial mutations
 
@@ -250,7 +250,7 @@ paths beyond consuming `_instanceMemberTarget`'s own pre-existing, unmodified re
 
 - `dart analyze --fatal-infos` (all touched files): clean.
 - `dart test` (`dart/bridge_analyzer`, full suite): 519/519 passing.
-- `pnpm --filter @bridge/gen-react test` (full suite): 427/427 passing.
+- `pnpm --filter @flutterbridge/gen-react test` (full suite): 427/427 passing.
 - `just build`, `just typecheck`, `just lint`, `just codegen-check`: all green.
 - `just ci`: exit code 0, end to end.
 - `just determinism`: byte-identical across three runs of every corpus fixture it exercises.

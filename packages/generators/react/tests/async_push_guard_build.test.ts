@@ -27,7 +27,7 @@ import {
 // `logic.Ref`, indistinguishable in shape from a genuine unresolved reference, because nothing carried
 // its resolved-element identity past extraction. ADR-0026 closes that: `mounted`/`context.mounted` are
 // recognized by resolved element in the analyzer (never by spelling) and lowered to `logic.Intrinsic`,
-// a framework-neutral fact the generator turns into `@bridge/runtime-react`'s `useMounted()`.
+// a framework-neutral fact the generator turns into `@flutterbridge/runtime-react`'s `useMounted()`.
 //
 // Through M7-J this fixture deliberately had no `Future.delayed`/`Duration` of its own: both reached the
 // generator as opaque application classes (`BRG3002`), a separate, pre-existing gap that would have

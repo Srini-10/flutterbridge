@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';
 import { counter, harness } from './support.js';
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 /** The emitted file at `path`. */
 function emitted(nodes: AnyUirNode[], path: string): string {

@@ -3,7 +3,7 @@
 // The interesting tests here are the ones about what it *refuses* to fold. Folding `1 + 2` is easy.
 // Knowing not to fold `1 % -2` is the pass.
 
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { N6ConstFold, PassManager, Program } from '../src/index.js';

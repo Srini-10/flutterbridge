@@ -33,7 +33,7 @@
 // and mixins lazily — at call time, so two classes that reference each other never see an unevaluated class at module load.
 
 import { typeParamScope } from './types.js';
-import type { NodeId } from '@bridge/uir';
+import type { NodeId } from '@flutterbridge/uir';
 
 type Node = Record<string, unknown>;
 

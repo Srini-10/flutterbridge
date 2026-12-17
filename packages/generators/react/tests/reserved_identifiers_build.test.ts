@@ -66,7 +66,7 @@ describe('a Dart name the generated code also uses is renamed, not emitted as it
 // the guard: it fails when the kit gains a lowercase-initial value export the generator does not reserve — i.e.
 // when a future emitter could import a name that a user identifier can still collide with.
 describe('the reserved list matches the runtime kit’s actual exports', () => {
-  it('reserves every lowercase-initial value export of @bridge/runtime-react', async () => {
+  it('reserves every lowercase-initial value export of @flutterbridge/runtime-react', async () => {
     const kitEntry = resolve(__dirname, '../../../runtimes/react/src/index.ts');
     const kit = (await import(/* @vite-ignore */ pathToFileURL(kitEntry).href)) as Record<string, unknown>;
     const missing = Object.keys(kit).filter((name) => /^[a-z]/.test(name) && !isGeneratedName(name));

@@ -3,8 +3,8 @@
   "source": ".",
   "out": "build/bridge",
   "work": ".bridge",
-  "generator": "@bridge/gen-react",
-  "plugins": ["@bridge/widgets-material"],
+  "generator": "@flutterbridge/gen-react",
+  "plugins": ["@flutterbridge/widgets-material"],
   "diagnostics": { "level": "warning" },
   "build": { "typecheck": true }
 }

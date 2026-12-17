@@ -11,7 +11,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, harness, moduleEmis
 // §4/§10).
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11, unmodified — confirmed byte-identical before
-// and after), real generator, real `tsc` against the real, unmocked `@bridge/runtime-react` — no
+// and after), real generator, real `tsc` against the real, unmocked `@flutterbridge/runtime-react` — no
 // hand-authored UIR anywhere, matching every other build-proof in this suite.
 
 afterAll(cleanupBuildProofTemporaries);
@@ -46,7 +46,7 @@ describe('ADR-29 build-proof: top-level function module emission, real analyzer 
     expect(source).toContain('${classify(a)} and ${classify(b)}');
     // Nothing is imported *for the callee*: a same-file call is a plain call. (The module does import the runtime
     // kit's checked `int` helpers now — ADR-0050 — which is a different import for a different reason.)
-    expect(source).not.toMatch(/import [^;]* from '(?!@bridge\/runtime-react)/);
+    expect(source).not.toMatch(/import [^;]* from '(?!@flutterbridge\/runtime-react)/);
   });
 
   it('a cross-file, same-package call imports the callee by its own module', () => {

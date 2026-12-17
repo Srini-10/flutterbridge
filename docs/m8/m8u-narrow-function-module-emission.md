@@ -21,8 +21,8 @@ git status --short   → only fixtures/apps/hello_bridge/analysis_options.yaml (
 git rev-parse HEAD          → a0931f5e3445e0dcb383b2827ffc1140fce73ab8
 git rev-parse origin/main   → a0931f5e3445e0dcb383b2827ffc1140fce73ab8
 ```
-Fresh test baseline (not cited from M8-T): `pnpm --filter @bridge/gen-react test` → 263/263 (23 files).
-`pnpm --filter @bridge/compiler test` → 153/153 — re-confirmed unchanged at the end of this milestone too,
+Fresh test baseline (not cited from M8-T): `pnpm --filter @flutterbridge/gen-react test` → 263/263 (23 files).
+`pnpm --filter @flutterbridge/compiler test` → 153/153 — re-confirmed unchanged at the end of this milestone too,
 since no compiler-package file was touched.
 
 ## 2. Real Continuum evidence — reproduced fresh, not cited from M8-T
@@ -260,7 +260,7 @@ full 276-test suite. `M8-O` (transitive action discovery): `transitive_action_re
 `transitive_actions_build.test.ts` unmodified, passing. `M8-P` (`FieldDecl` diagnostic classification):
 `toplevel_field_reference.test.ts` — one fixture updated (§16), the rest unmodified, all passing. `M8-R`
 (N11 route-boundary refusal): the compiler package was not touched at all this milestone; `pnpm --filter
-@bridge/compiler test` 153/153, unchanged. `M8-S` (catch-clause identity): `catch_clause_build.test.ts`/
+@flutterbridge/compiler test` 153/153, unchanged. `M8-S` (catch-clause identity): `catch_clause_build.test.ts`/
 `catch_clause_reference.test.ts` unmodified, passing. `M7-N`/`M8-B`/`M8-D`/`M8-F`/`M8-H`/`M8-J`/`M8-L`: all
 covered by the same full suite run, all passing — no unrelated browser suite was re-run, since none of this
 milestone's own changes touch anything a browser-level test would newly exercise.

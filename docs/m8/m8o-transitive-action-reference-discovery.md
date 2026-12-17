@@ -28,7 +28,7 @@ git status --short        → (clean)
 git rev-parse HEAD          → a62dc8f2de3f2cf5324772ff46e023d2fd4c3323
 git rev-parse origin/main   → a62dc8f2de3f2cf5324772ff46e023d2fd4c3323
 ```
-`pnpm --filter @bridge/gen-react test`: 228/228 (18 files), fresh baseline.
+`pnpm --filter @flutterbridge/gen-react test`: 228/228 (18 files), fresh baseline.
 
 ## 2. Minimal reproduction
 
@@ -208,7 +208,7 @@ Two committed test files: `transitive_action_reference.test.ts` (9 synthetic-UIR
 isolated identity assertions: direct, one-hop, fan-out, self-cycle, mutual cycle, direct+transitive
 dedup, unreferenced absence, cross-owner collision safety, order-reversal determinism) and
 `transitive_actions_build.test.ts` (10 tests against the real, committed fixture, including a real `tsc`
-build-proof). `pnpm --filter @bridge/gen-react test`: 247/247 (228 + 19 new), 0 regressions.
+build-proof). `pnpm --filter @flutterbridge/gen-react test`: 247/247 (228 + 19 new), 0 regressions.
 
 ## 15. Architecture decision
 
@@ -293,7 +293,7 @@ before.
 
 ## 18. Regression evidence
 
-`pnpm --filter @bridge/gen-react test`: 247/247 (228 + 19 new), including unmodified: M7-F's promoted
+`pnpm --filter @flutterbridge/gen-react test`: 247/247 (228 + 19 new), including unmodified: M7-F's promoted
 store consumption tests, M7-N's local store/member identity tests, M8-B's structured-build tests, M8-D's
 enum-identity tests, M8-F's cross-package assembly tests, M8-H's write-nothing-action tests (the exact
 mechanism rung K's write-nothing transitive action depends on), M8-J's top-level-identity tests, M8-L's

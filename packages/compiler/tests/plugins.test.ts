@@ -3,8 +3,8 @@
 // The point of all of this is a single negative property: **no normalization pass knows what Flutter
 // is.** The tests below are what that property looks like when you can actually check it.
 
-import type { BridgePlugin } from '@bridge/plugin-sdk';
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import type { BridgePlugin } from '@flutterbridge/plugin-sdk';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -54,7 +54,7 @@ function element(
 
 /** The Material catalog, loaded the way the compiler actually loads it: at runtime, by name. */
 async function materialHost(): Promise<PluginHost> {
-  return PluginHost.load(['@bridge/widgets-material']);
+  return PluginHost.load(['@flutterbridge/widgets-material']);
 }
 
 function flatten(program: Program, widgets: WidgetRegistry) {
@@ -69,7 +69,7 @@ describe('the plugin host loads adapters at runtime, never by import', () => {
   it('loads the Material catalog by module specifier', async () => {
     const host = await materialHost();
 
-    expect(host.plugins.map((p) => p.name)).toEqual(['@bridge/widgets-material']);
+    expect(host.plugins.map((p) => p.name)).toEqual(['@flutterbridge/widgets-material']);
     expect(host.plugins[0]!.widgets!.widgets.length).toBeGreaterThan(10);
   });
 
@@ -77,7 +77,7 @@ describe('the plugin host loads adapters at runtime, never by import', () => {
     // Skipping it would produce a compiler that silently knows less than it was configured to know —
     // and the symptom of that is not an error, it is a widget catalog with a hole in it and a generated
     // application missing a layout nobody can explain.
-    await expect(PluginHost.load(['@bridge/does-not-exist'])).rejects.toThrow(PluginError);
+    await expect(PluginHost.load(['@flutterbridge/does-not-exist'])).rejects.toThrow(PluginError);
   });
 
   it('plugins are ordered by name, whatever order they were listed in', () => {

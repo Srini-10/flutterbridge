@@ -19,7 +19,7 @@
 // frontend* happens to make it redundant would make the pipeline's shape depend on which frontend fed
 // it — which is precisely what normalization exists to prevent.
 
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 export type { Diagnostic } from '../diagnostic.js';
 

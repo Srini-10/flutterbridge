@@ -103,8 +103,8 @@ Do not start with `context`. It looks like the same shape as the other two and i
 ```bash
 just ci                                      # build, test, typecheck, lint, portability
 cd dart/bridge_analyzer && dart test         # 214
-pnpm --filter @bridge/e2e run e2e            # 18 browser tests, real pipeline
-pnpm --filter @bridge/e2e exec node src/determinism.mjs
+pnpm --filter @flutterbridge/e2e run e2e            # 18 browser tests, real pipeline
+pnpm --filter @flutterbridge/e2e exec node src/determinism.mjs
 cd fixtures/apps/hello_bridge && rm -rf .bridge build && \
   node ../../../packages/cli/bin/bridge.mjs build 2>&1 | grep -oE "BRG[0-9]+" | sort | uniq -c | sort -rn
 ```

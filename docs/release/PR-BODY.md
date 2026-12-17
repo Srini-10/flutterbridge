@@ -1,7 +1,7 @@
 # Release v0.1.0
 
 The first public release. FlutterBridge compiles a Flutter application into a React/Next.js project:
-`npm install -g @bridge/cli`, then `bridge build`.
+`npm install -g @flutterbridge/cli`, then `bridge build`.
 
 15 commits, grouped by subsystem in dependency order. `main` is untouched.
 
@@ -16,23 +16,23 @@ that were not file-qualified, and a diagnostic printing analyzer-internal class 
 It now analyses against the SDK the project was *resolved* with, derived from `package_config.json`, rather
 than whatever `dart` is first on `PATH`.
 
-## Compiler — `@bridge/compiler`, `@bridge/core`
+## Compiler — `@flutterbridge/compiler`, `@flutterbridge/core`
 
 Eleven target-neutral passes, deterministic and idempotent — `normalize(normalize(x)) == normalize(x)`,
-checked on the user's own project by `bridge validate`. `@bridge/core` gains the config loader its
+checked on the user's own project by `bridge validate`. `@flutterbridge/core` gains the config loader its
 description has named since M0: one parser, no second copy in the workspace.
 
-The significant fix: `PluginHost.load` resolved specifiers relative to `@bridge/compiler`, so **a
+The significant fix: `PluginHost.load` resolved specifiers relative to `@flutterbridge/compiler`, so **a
 third-party generator could never have been loaded** — the exact inverse of what Spec §1.2 rule 3 exists
 for. The rule was enforced on import statements and defeated by resolution.
 
-## Runtime — `@bridge/runtime-react`
+## Runtime — `@flutterbridge/runtime-react`
 
 The kit emitted code imports (ADR-6/ADR-19). Two rules held throughout and are checkable rather than
 aspirational: **no literal colours** (the compiler owns the palette, INV-20) and **no module-scope mutable
 state** (a module is shared across requests in a Next.js server process, ADR-15).
 
-## Generator — `@bridge/gen-react`
+## Generator — `@flutterbridge/gen-react`
 
 90 widget mappings through the pure, synchronous SPI ADR-22 specifies. Two defects made every generated
 application broken, and both were green on every gate that existed at the time:
@@ -42,7 +42,7 @@ application broken, and both were green on every gate that existed at the time:
 - **A signal read through an expression never subscribed**, so the counter example rendered "0 times"
   through any number of clicks, with an empty console.
 
-## CLI — `@bridge/cli`
+## CLI — `@flutterbridge/cli`
 
 Retires the `BRIDGE-STUB(M2)` carried since M0: until now there was **no public entry point from Flutter
 source to an emitted project**. `init`, `doctor`, `analyze`, `generate`, `build`, `validate`, `clean`,
@@ -55,7 +55,7 @@ The analyzer ships inside this package, which is what makes an installed `bridge
 Eight publishable packages at `0.1.0`, pinned to each other exactly so npm cannot construct a mixed
 install. `just package` asserts on each tarball what only shows from outside the workspace — no
 `workspace:`/`catalog:` protocol survived, entry points present, the CLI carries the analyzer and its
-lockfile. `@bridge/verification` is private: its source is `export {}`.
+lockfile. `@flutterbridge/verification` is private: its source is `export {}`.
 
 ## Browser validation — `e2e/`
 

@@ -1,5 +1,5 @@
 {
-  "name": "@bridge/schema-codegen",
+  "name": "@flutterbridge/schema-codegen",
   "version": "0.0.0",
   "private": true,
   "description": "Generates the UIR models for both language domains from one schema. Neither TypeScript nor Dart hand-writes a UIR type (Spec §2.5).",

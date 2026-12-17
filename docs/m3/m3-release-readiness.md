@@ -36,7 +36,7 @@ build.test.ts:          layout_proof.ndjson → bridge normalize (N1–N11) → 
 | analyzer | ✅ 207 analyzer tests + 28 `bridge_uir`; `dart analyze --fatal-infos` clean; `flutter analyze hello_bridge` clean |
 | compiler (N1–N11) | ✅ all TS tests; `bridge normalize` a no-op on the layout fixture (nothing to rewrite) |
 | generator | ✅ 59 generator tests including the real build-proof |
-| tsc | ✅ the emitted project typechecks against the real `@bridge/runtime-react` |
+| tsc | ✅ the emitted project typechecks against the real `@flutterbridge/runtime-react` |
 | deterministic output | ✅ 3× full-chain runs → one hash per stage (normalized UIR, generated files) |
 | incremental | ✅ edit one widget → only that file re-analyzed; `incremental ≡ clean` byte-for-byte; single-child slot correct under incremental |
 | identical hashes | ✅ (above) |

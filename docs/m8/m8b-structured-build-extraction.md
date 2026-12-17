@@ -233,8 +233,8 @@ Full suite: **284/284** Dart analyzer tests pass (269 pre-existing + 15 new), `d
 ternary-valued, driven by a signal), then an early return on a **different**, signal-driven condition
 (`if (_loading) { return Scaffold(...); }`), then the final `return Scaffold(...)` using `greeting`
 inside a nested `Column`. This combines every shape §11 tested individually, through the **real**
-pipeline: real `bridge analyze` → real `bridge normalize` (N1–N11) → real `@bridge/gen-react` → real
-`tsc` against the real, unmocked `@bridge/runtime-react` (`packages/generators/react/tests/
+pipeline: real `bridge analyze` → real `bridge normalize` (N1–N11) → real `@flutterbridge/gen-react` → real
+`tsc` against the real, unmocked `@flutterbridge/runtime-react` (`packages/generators/react/tests/
 structured_build_build.test.ts`, 5 tests, all passing) — no hand-authored UIR anywhere.
 `fixtures/uir/structured_build.{ndjson,normalized.ndjson,manifest.json}` are the committed goldens
 (`bridge validate` on the fixture: deterministic **and** fixed-point, both green — §17).
@@ -264,7 +264,7 @@ in the same file, `component.ts:856-867`) fell through, for the identical reason
 
 **Fixed**: `node['test']`, matching the schema. Regression-tested directly in
 `structured_build_build.test.ts` (`expect(source).not.toContain('undefined ?')` and asserts the real
-`_loading$ ?` conditional). All 209 pre-existing generator tests (`vitest run`, `@bridge/gen-react`) still
+`_loading$ ?` conditional). All 209 pre-existing generator tests (`vitest run`, `@flutterbridge/gen-react`) still
 pass — nothing depended on the old, wrong behavior, confirming the code path was genuinely unexercised
 before.
 

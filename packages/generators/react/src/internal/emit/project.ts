@@ -24,7 +24,7 @@
 // bundle size. One is a privacy breach; the other is a performance regression. Choosing correctly here is
 // `rsc-split`'s job, and until it can, this errs where being wrong is survivable.
 
-import type { EmittedFile } from '@bridge/plugin-sdk';
+import type { EmittedFile } from '@flutterbridge/plugin-sdk';
 
 /** Pinned per ADR-16: "stay on Next 15 (pinned `15.5.x`) through M1 and M2. Re-decide at the M3-T6 freeze." */
 const NEXT_VERSION = '15.5.20';
@@ -203,7 +203,7 @@ export function banner(source: string): string {
   return [
     '// GENERATED CODE — DO NOT EDIT.',
     '//',
-    `// Emitted by @bridge/gen-react from ${source}.`,
+    `// Emitted by @flutterbridge/gen-react from ${source}.`,
     '//',
     '// Edits are lost on the next build. To change what this file says, change the Flutter source it came',
     '// from, or attach an override to the anchor of the node that produced it.',
@@ -241,7 +241,7 @@ function packageJson(input: ScaffoldInput): string {
     type: 'module',
     scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
     dependencies: {
-      '@bridge/runtime-react': RUNTIME_KIT_RANGE,
+      '@flutterbridge/runtime-react': RUNTIME_KIT_RANGE,
       next: NEXT_VERSION,
       react: REACT_VERSION,
       'react-dom': REACT_VERSION,
@@ -332,7 +332,7 @@ function providers(input: ScaffoldInput): string {
   if (input.needsSnackbarHost) runtimeImports.push('SnackbarHostProvider');
   if (input.needsRiverpod) runtimeImports.push('ProviderScope');
   runtimeImports.sort();
-  lines.push(`import { ${runtimeImports.join(', ')} } from '@bridge/runtime-react';`);
+  lines.push(`import { ${runtimeImports.join(', ')} } from '@flutterbridge/runtime-react';`);
   lines.push("import type { ReactNode } from 'react';");
   const local = [
     { specifier: input.assetsModule, name: input.assetsName },

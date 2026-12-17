@@ -1,6 +1,6 @@
 // N7 — flatten-wrappers (M2-T9).
 
-import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@bridge/uir';
+import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode } from '@flutterbridge/uir';
 import { describe, expect, it } from 'vitest';
 
 import { N6ConstFold, N7FlattenWrappers, PassManager, PipelineError, Program } from '../src/index.js';

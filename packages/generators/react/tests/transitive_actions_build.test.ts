@@ -10,7 +10,7 @@ import { cleanupBuildProofTemporaries, compiledFrom, fileAt, harness, transitive
 //
 // Real analyzer output in, real `bridge normalize` (N1–N11 — N5 has nothing to lift here, since every
 // action in this fixture is already a named `sig.Action`, never an inline closure), real generator, real
-// `tsc` against the real, unmocked `@bridge/runtime-react` — no hand-authored UIR anywhere.
+// `tsc` against the real, unmocked `@flutterbridge/runtime-react` — no hand-authored UIR anywhere.
 
 afterAll(cleanupBuildProofTemporaries);
 

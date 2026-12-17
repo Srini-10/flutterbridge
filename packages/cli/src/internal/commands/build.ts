@@ -17,11 +17,11 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import { PluginHost, Program, WidgetRegistry } from '@bridge/compiler';
+import { PluginHost, Program, WidgetRegistry } from '@flutterbridge/compiler';
 
 import { bold, dim, green, json, red, yellow } from '../render.js';
 import { CliError, manifestPathFor, normalize } from '../document.js';
-import type { AnyUirNode } from '@bridge/uir';
+import type { AnyUirNode } from '@flutterbridge/uir';
 
 import type { Args } from '../args.js';
 import {

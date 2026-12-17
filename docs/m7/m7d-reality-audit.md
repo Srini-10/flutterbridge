@@ -80,7 +80,7 @@ match. That diff is what this audit verifies, corrects, and (with M7-E) is commi
   **Fixed as part of this diff** (comment updated to point at this document instead of restating the
   old M6-C gap description as current).
 
-Both fixes were verified, not just edited: `pnpm --filter @bridge/gen-react test action_params
+Both fixes were verified, not just edited: `pnpm --filter @flutterbridge/gen-react test action_params
 generate` → 2 files, 74 tests, all passing, against the corrected fixtures.
 
 ## 5. Navigation legality — current, measured matrix

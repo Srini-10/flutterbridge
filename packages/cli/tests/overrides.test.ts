@@ -10,7 +10,7 @@ import {
   formatOverrideReport,
   scaffoldOverrideStubs,
 } from '../src/internal/overrides.js';
-import type { Diagnostic, ProgramView } from '@bridge/plugin-sdk';
+import type { Diagnostic, ProgramView } from '@flutterbridge/plugin-sdk';
 
 const tempDirs: string[] = [];
 

@@ -8,20 +8,20 @@ are **detected** rather than merely documented.
 
 | If you… | Then… |
 | --- | --- |
-| upgrade `@bridge/cli` | run `bridge clean && bridge build` |
+| upgrade `@flutterbridge/cli` | run `bridge clean && bridge build` |
 | have a stale `.bridge/` | the compiler refuses it and tells you to re-analyze |
 | upgrade the runtime kit within a minor | your generated app keeps working; no regeneration needed |
 | upgrade the kit across a minor, pre-1.0 | regenerate |
-| mix `@bridge/*` versions | don't — they release in lockstep and pin each other exactly |
+| mix `@flutterbridge/*` versions | don't — they release in lockstep and pin each other exactly |
 
 ## The compiler train releases in lockstep
 
-`@bridge/cli`, `@bridge/compiler`, `@bridge/core`, `@bridge/uir`, `@bridge/plugin-sdk`, `@bridge/gen-react`
-and `@bridge/widgets-material` share a version and are published together (Spec §1.4). They depend on each
+`@flutterbridge/cli`, `@flutterbridge/compiler`, `@flutterbridge/core`, `@flutterbridge/uir`, `@flutterbridge/plugin-sdk`, `@flutterbridge/gen-react`
+and `@flutterbridge/widgets-material` share a version and are published together (Spec §1.4). They depend on each
 other with **exact** pins, not ranges:
 
 ```json
-"dependencies": { "@bridge/compiler": "0.1.0", "@bridge/core": "0.1.0" }
+"dependencies": { "@flutterbridge/compiler": "0.1.0", "@flutterbridge/core": "0.1.0" }
 ```
 
 So a mixed install is not something you have to avoid by being careful — npm cannot construct one.
@@ -32,11 +32,11 @@ between them would only ever express a compatibility nobody had tested.
 
 ## The runtime kit versions independently
 
-`@bridge/runtime-react` is the exception, because it is the only package your **generated application**
+`@flutterbridge/runtime-react` is the exception, because it is the only package your **generated application**
 depends on at runtime. It follows an LTS policy: the emitted `package.json` gets a caret range.
 
 ```json
-"dependencies": { "@bridge/runtime-react": "^0.1.0" }
+"dependencies": { "@flutterbridge/runtime-react": "^0.1.0" }
 ```
 
 A kit release inside that range is a drop-in `npm install` in your output directory — no regeneration. The
@@ -78,7 +78,7 @@ last catching a truncated document, which is more dangerous than a missing one.
 
 ## The Dart analyzer
 
-Bundled inside `@bridge/cli` and versioned with the train, so the CLI and its frontend cannot drift. Its own
+Bundled inside `@flutterbridge/cli` and versioned with the train, so the CLI and its frontend cannot drift. Its own
 dependency on `package:analyzer` is pinned **exactly** (ADR-14) rather than with a caret, because extraction
 output is hashed into every cache key: a transitive minor bump must never be able to change what the
 compiler sees.
@@ -86,7 +86,7 @@ compiler sees.
 `bridge doctor` reports which analyzer is in use and where it came from:
 
 ```text
-ok   analyzer   …/@bridge/cli/vendor/dart/bridge_analyzer/bin/bridge_analyzer.dart (packaged, source)
+ok   analyzer   …/@flutterbridge/cli/vendor/dart/bridge_analyzer/bin/bridge_analyzer.dart (packaged, source)
 ```
 
 `BRIDGE_ANALYZER` overrides it — with source or a compiled binary. If you point it at a build from a

@@ -4,19 +4,19 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { Diagnostic, GeneratorContext, ProgramView, WidgetCatalog } from '@bridge/plugin-sdk';
-import { parseUirNode, type AnyUirNode, type NodeId } from '@bridge/uir';
+import type { Diagnostic, GeneratorContext, ProgramView, WidgetCatalog } from '@flutterbridge/plugin-sdk';
+import { parseUirNode, type AnyUirNode, type NodeId } from '@flutterbridge/uir';
 
 // Test support.
 //
 // ## Why this builds its own ProgramView instead of importing the compiler's Program
 //
 // It could not import it if it wanted to — `.dependency-cruiser.cjs` forbids the plugin realm from reaching
-// `@bridge/compiler`, and while `tests/` is excluded from the cruise, a devDependency on the compiler would
+// `@flutterbridge/compiler`, and while `tests/` is excluded from the cruise, a devDependency on the compiler would
 // invert the layering the rule exists to protect and would make this package unbuildable without it.
 //
 // So the tests do what the SPI says a host does: hand the generator a `ProgramView` over `AnyUirNode[]`. That
-// this is possible *at all* using only `@bridge/uir` is itself the point ADR-22 was arguing — and it is the
+// this is possible *at all* using only `@flutterbridge/uir` is itself the point ADR-22 was arguing — and it is the
 // cheapest available check that the SPI does not secretly depend on the compiler.
 
 /** A `ProgramView` over nodes in hand. The compiler's `Program` satisfies the same interface (ADR-22). */
@@ -167,7 +167,7 @@ export function writeCheckTsconfig(root: string): string {
           baseUrl: '.',
           paths: {
             '@/*': ['./src/*'],
-            '@bridge/runtime-react': [runtimeSrc.replace(/\.ts$/, '')],
+            '@flutterbridge/runtime-react': [runtimeSrc.replace(/\.ts$/, '')],
             react: [join(packageRoot, 'node_modules', '@types', 'react', 'index.d.ts').replace(/\.d\.ts$/, '')],
             'react/jsx-runtime': [
               join(packageRoot, 'node_modules', '@types', 'react', 'jsx-runtime.d.ts').replace(/\.d\.ts$/, ''),

@@ -27,7 +27,7 @@ import type { ModuleBuilder } from './module.js';
 
 type Node = Record<string, unknown>;
 
-const RUNTIME = '@bridge/runtime-react';
+const RUNTIME = '@flutterbridge/runtime-react';
 
 /**
  * Emits the theme descriptor.

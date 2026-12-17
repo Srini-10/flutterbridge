@@ -292,7 +292,7 @@ Not touched here, per this milestone's own one-capability rule.
 
 `fixtures/apps/enum_values` — the exact real `ContinuumFeature` enhanced-enum shape, plus 6 other rungs
 (simplest, length, indexing, repeated reads, same-name collision, stored/returned) — real analyzer → real
-N1–N11 normalize → real generator → real `tsc` against the real, unmocked `@bridge/runtime-react`. **Zero
+N1–N11 normalize → real generator → real `tsc` against the real, unmocked `@flutterbridge/runtime-react`. **Zero
 errors, all 6 tests green.** Per-element property access (`.name`, `.id`) on an individual enum-typed
 value was deliberately excluded from this fixture after a first attempt hit `tsc` errors (`TS2339:
 Property 'id' does not exist on type 'string'`) — a real, pre-existing, unrelated gap (no runtime kit or

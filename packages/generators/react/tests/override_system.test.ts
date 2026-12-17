@@ -2,13 +2,13 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { reactGenerator } from '../src/index.js';
 import { cleanupBuildProofTemporaries, fileAt, harness, typecheckEmitted } from './support.js';
-import { type AnyUirNode } from '@bridge/uir';
+import { type AnyUirNode } from '@flutterbridge/uir';
 
 afterAll(cleanupBuildProofTemporaries);
 
 const span = (file = 'lib/main.dart', line = 1) => ({ file, line, column: 1 });
 
-describe('override system in @bridge/gen-react (P1-2 & P1-3)', () => {
+describe('override system in @flutterbridge/gen-react (P1-2 & P1-3)', () => {
   it('emits overridden component, skips its body to stop cascades, and passes real tsc', () => {
     const nodes: AnyUirNode[] = [
         {

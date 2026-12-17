@@ -240,7 +240,7 @@ needed zero changes, confirmed directly (§13, §14).
 - `packages/compiler/tests/n5.test.ts` — 2 new tests (§13).
 - `packages/generators/react/tests/growing_scope_build.test.ts` — 10 new tests: real analyzer → real
   `bridge normalize` (N1–N11, unmodified) → real generator → real `tsc` against the real, unmocked
-  `@bridge/runtime-react`.
+  `@flutterbridge/runtime-react`.
 - `fixtures/apps/growing_scope/` + `fixtures/uir/growing_scope.ndjson` — a new, permanent, generic
   fixture, the analyzer-produced golden verified deterministic (`bridge validate`) before being
   committed.
@@ -272,8 +272,8 @@ All three mutations were reverted before running the final validation suite (§2
 
 ## 20. CI / determinism / fixed-point
 
-- `just ci`: exit 0. Dart `bridge_analyzer` 366/366 ("All tests passed"). TS `@bridge/compiler` 159/159,
-  `@bridge/gen-react` 34 files / 349 tests, all green.
+- `just ci`: exit 0. Dart `bridge_analyzer` 366/366 ("All tests passed"). TS `@flutterbridge/compiler` 159/159,
+  `@flutterbridge/gen-react` 34 files / 349 tests, all green.
 - `just determinism`: exit 0, "byte-identical across every run" across all 5 tracked apps. (The first
   attempt this milestone hit an environmental SIGKILL, reported honestly rather than counted as a pass;
   the retry completed cleanly.)

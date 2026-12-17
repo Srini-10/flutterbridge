@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { type AnyUirNode } from '@bridge/uir';
+import { type AnyUirNode } from '@flutterbridge/uir';
 import { reactGenerator } from '../src/index.js';
 import { cleanupBuildProofTemporaries, fileAt, harness, typecheckEmitted } from './support.js';
 
