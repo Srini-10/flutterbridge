@@ -213,6 +213,12 @@ export {
   type ResolvedImage,
 } from './internal/assets/image_provider.js';
 
+export {
+  Clipboard,
+  ClipboardData,
+  type ClipboardDataOptions,
+} from './internal/core/clipboard.js';
+
 export { AssetProvider, useAssetManifest, type AssetProviderProps } from './internal/react/assets.js';
 
 // Material's own constants, generated from the catalog (ADR-18). Exported so a host can read the same numbers
@@ -264,11 +270,15 @@ export {
   Checkbox,
   CheckboxListTile,
   Radio,
+  RadioGroup,
+  RadioListTile,
   Slider,
   Switch,
   type CheckboxListTileProps,
   type CheckboxProps,
   type ListTileControlAffinity,
+  type RadioGroupProps,
+  type RadioListTileProps,
   type RadioProps,
   type SliderProps,
   type SwitchProps,
@@ -359,6 +369,7 @@ export {
   ConstrainedBox,
   Container,
   DecoratedBox,
+  FractionalTranslation,
   FractionallySizedBox,
   IntrinsicHeight,
   IntrinsicWidth,
@@ -376,6 +387,7 @@ export {
   type ConstrainedBoxProps,
   type ContainerProps,
   type DecoratedBoxProps,
+  type FractionalTranslationProps,
   type FractionallySizedBoxProps,
   type IntrinsicHeightProps,
   type IntrinsicWidthProps,

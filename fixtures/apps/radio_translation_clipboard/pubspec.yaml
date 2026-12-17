@@ -1,0 +1,20 @@
+name: radio_translation_clipboard
+description: >-
+  Oracle and build-proof fixture for RadioGroup, RadioListTile, FractionalTranslation,
+  Clipboard.setData + ClipboardData, and DropdownMenu.inputDecorationTheme.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

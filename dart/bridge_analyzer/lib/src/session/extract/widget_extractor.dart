@@ -585,6 +585,12 @@ final class WidgetExtractor {
     // Keying by `props.length` — as this did before ADR-0023 — made `_positional0` mean "the first
     // positional argument" only when no named argument preceded it.
     int positional = 0;
+    final Map<String, DartType> paramTypes = <String, DartType>{
+      if (node is InstanceCreationExpression)
+        for (final FormalParameterElement p
+            in node.constructorName.element?.formalParameters ?? const <FormalParameterElement>[])
+          if (p.name != null) p.name!: p.type,
+    };
 
     for (final Argument argument in arguments.arguments) {
       if (argument is! NamedArgument) {
@@ -634,10 +640,11 @@ final class WidgetExtractor {
           expressions.widgetValues = was;
         case _ when registry.isSlot(name, label) && isWidget(value.staticType):
           slots[label] = RawChild(extract(value, scope, slot: label));
-        case _ when isWidget(value.staticType):
+        case _ when isWidget(value.staticType) && (paramTypes[label] == null || isWidget(paramTypes[label])):
           // A widget in a parameter we have no slot name for — `separator`, `background`. It is still
           // a subtree, and it still belongs in `slots`: putting it in `props` as an expression would
-          // hide a whole branch of the UI from every later pass.
+          // hide a whole branch of the UI from every later pass. Parameters typed non-Widget (e.g.
+          // `Object? inputDecorationTheme` receiving an `InheritedTheme`) stay in `props`.
           slots[label] = RawChild(extract(value, scope, slot: label));
         case _ when _isWidgetBuilder(value):
           // A closure that returns a widget — `LayoutBuilder(builder: (context, constraints) => …)` — is code that yields UI,

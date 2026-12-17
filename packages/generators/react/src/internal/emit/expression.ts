@@ -1638,6 +1638,8 @@ const SDK_STATICS: Readonly<Record<string, (scope: EmitScope) => string>> = {
     `${scope.module.use(RUNTIME, 'FilteringTextInputFormatter')}.digitsOnly`,
   // `debugPrint` writes a line to the developer console (`wrapWidth` is a terminal wrapping hint and means nothing to one).
   'package:flutter/src/foundation/print.dart#debugPrint': (scope) => scope.module.use(RUNTIME, 'dartDebugPrint'),
+  'package:flutter/src/services/clipboard.dart#Clipboard.setData': (scope) => `${scope.module.use(RUNTIME, 'Clipboard')}.setData`,
+  'package:flutter/material.dart#Clipboard.setData': (scope) => `${scope.module.use(RUNTIME, 'Clipboard')}.setData`,
   // `identical(a, b)` is reference identity for objects and value identity for numbers, `NaN` identical to itself and `0.0` not
   // to `-0.0` — exactly `Object.is`.
   'dart:core#identical': () => 'Object.is',
@@ -1955,6 +1957,15 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         }
       }
 
+      if (
+        name === 'Clipboard.setData' &&
+        (node['library'] === undefined ||
+          node['library'] === 'package:flutter/src/services/clipboard.dart' ||
+          node['library'] === 'package:flutter/material.dart')
+      ) {
+        return `${scope.module.use(RUNTIME, 'Clipboard')}.setData`;
+      }
+
       // Something the Dart SDK declares (`identical`, `Object.hash`, `double.infinity`): looked up by the library the analyzer
       // resolved it to, never by the bare name — a package or project function may be called `identical` too.
       if (typeof name === 'string' && typeof node['library'] === 'string') {
@@ -2188,6 +2199,19 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           const receiverText = emitExpression(receiverForGeneral as Node, scope);
           if (receiverText === REFUSED) return REFUSED;
           return `${receiverText}.${identifierOf(String(node['property'] ?? ''))}`;
+        }
+      }
+      // Plain enums lower to their member-name string, so `enumVal.name` is the value itself.
+      {
+        const receiverForEnum = node['receiver'] as Node | undefined;
+        const enumTypeName = String((receiverForEnum?.['type'] as Node | undefined)?.['name'] ?? '').replace(/\?$/, '');
+        if (
+          node['target'] === undefined &&
+          node['property'] === 'name' &&
+          enumTypeName !== '' &&
+          scope.plainEnums?.has(enumTypeName) === true
+        ) {
+          return emitExpression(receiverForEnum as Node, scope);
         }
       }
       // A bounded getter helper's own body (ADR-0038, M9-Q): `this.count` — extracted as a

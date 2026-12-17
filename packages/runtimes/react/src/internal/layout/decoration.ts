@@ -179,6 +179,8 @@ export const Border = Object.freeze({
 
 /** An offset, in logical pixels — Flutter's `Offset`. */
 export class Offset {
+  /** Zero offset (`Offset.zero`). */
+  public static readonly zero = new Offset(0, 0);
   /** The horizontal component. */
   public readonly dx: number;
   /** The vertical component. */

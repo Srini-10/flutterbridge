@@ -45,7 +45,7 @@
 // `Container` cannot disagree about what `double.infinity` becomes. That is the whole reason those modules
 // exist; a widget file that reaches for a keyword directly is a widget file with a bug waiting in it.
 
-import { createElement, type ReactElement, type ReactNode } from 'react';
+import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { Alignment, alignmentStyle, type AlignmentGeometry } from '../layout/alignment.js';
 import { useThemeSurface } from '../react/theme.js';
@@ -64,6 +64,7 @@ import {
 } from '../layout/constraints.js';
 import {
   BorderRadius,
+  Offset,
   clipStyle,
   decorationStyle,
   type BorderRadiusGeometry,
@@ -586,4 +587,28 @@ export function OverflowBox(props: OverflowBoxProps): ReactElement {
       props.child,
     ),
   );
+}
+
+/** Props for {@link FractionalTranslation}. Flutter's `FractionalTranslation`. */
+export interface FractionalTranslationProps {
+  /** Offset expressed as fractions of the child's width and height. */
+  readonly translation: Offset;
+  /** Whether hit tests follow the translated position (CSS `transform` always moves hit targets with the painted box). */
+  readonly transformHitTests?: boolean;
+  /** The child widget being translated. */
+  readonly child?: ReactNode;
+}
+
+/**
+ * Flutter's `FractionalTranslation` — translates its child by `translation.dx * width` and `translation.dy * height`
+ * using CSS percentage `translate(...)`.
+ *
+ * @param props - see {@link FractionalTranslationProps}.
+ * @returns the translated wrapper around `child`.
+ */
+export function FractionalTranslation(props: FractionalTranslationProps): ReactElement {
+  const style: CSSProperties = {
+    transform: `translate(${props.translation.dx * 100}%, ${props.translation.dy * 100}%)`,
+  };
+  return createElement('div', { style }, props.child);
 }

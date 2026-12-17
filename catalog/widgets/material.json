@@ -494,6 +494,12 @@
       ]
     },
     {
+      "name": "FractionalTranslation",
+      "slots": [
+        "child"
+      ]
+    },
+    {
       "name": "ClipRect",
       "slots": [
         "child"
@@ -751,6 +757,20 @@
     },
     {
       "name": "Radio"
+    },
+    {
+      "name": "RadioGroup",
+      "slots": [
+        "child"
+      ]
+    },
+    {
+      "name": "RadioListTile",
+      "slots": [
+        "title",
+        "subtitle",
+        "secondary"
+      ]
     },
     {
       "name": "Slider"

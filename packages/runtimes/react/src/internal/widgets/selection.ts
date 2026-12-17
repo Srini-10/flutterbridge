@@ -24,7 +24,7 @@
 // Every colour is a token and every dimension comes from `generated/material_metadata.ts` — the catalog's
 // transcription of Flutter's own defaults classes.
 
-import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { createContext, createElement, useContext, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { componentDefault } from '../generated/material_metadata.js';
 import { useThemeSurface } from '../react/theme.js';
@@ -188,30 +188,71 @@ export function Switch(props: SwitchProps): ReactElement {
   });
 }
 
+interface RadioGroupContextValue {
+  readonly groupValue: unknown;
+  readonly onChanged?: ((value: unknown) => void) | null | undefined;
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null);
+
+/** Props for {@link RadioGroup}. Flutter's `RadioGroup<T>`. */
+export interface RadioGroupProps<T = unknown> {
+  /** Currently selected value shared with descendant `Radio` and `RadioListTile` widgets. */
+  readonly groupValue?: T | null;
+  /** Called with the selected value when a descendant radio is chosen. */
+  readonly onChanged?: ((value: T | null) => void) | null | undefined;
+  /** The subtree containing radios in this group. */
+  readonly child?: ReactNode;
+  /** Positional children fallback. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * Flutter's `RadioGroup<T>` — provides `groupValue` and `onChanged` to descendant {@link Radio}
+ * and {@link RadioListTile} widgets.
+ *
+ * @param props - see {@link RadioGroupProps}.
+ * @returns the group provider wrapping `child`.
+ */
+export function RadioGroup<T = unknown>(props: RadioGroupProps<T>): ReactElement {
+  return createElement(
+    RadioGroupContext.Provider,
+    {
+      value: {
+        groupValue: props.groupValue,
+        onChanged: props.onChanged as ((value: unknown) => void) | null | undefined,
+      },
+    },
+    props.child ?? props.children,
+  );
+}
+
 /** Props for {@link Radio}. Flutter's `Radio<T>`. */
 export interface RadioProps<T> {
   /** This button's value. */
   readonly value: T;
-  /** The group's current value. This button is selected when the two are equal. */
-  readonly groupValue?: T;
-  /** Called with this button's value when it is chosen. **`undefined` disables it**, as `null` does. */
-  readonly onChanged?: (value: T) => void;
+  /** The group's current value. Falls back to the enclosing {@link RadioGroup} when omitted. */
+  readonly groupValue?: T | null;
+  /** Called with this button's value when it is chosen. **`undefined` disables it** when no group callback is in scope. */
+  readonly onChanged?: ((value: T | null) => void) | null | undefined;
+  /** Whether the radio can be interacted with. Defaults to `true`. */
+  readonly enabled?: boolean;
 }
 
 /**
  * Flutter's `Radio` — one option in a group.
  *
- * Selection is `value === groupValue`, exactly as Flutter computes it, so a group is a set of radios sharing
- * a `groupValue` and nothing coordinates them but that comparison. No `name` attribute is emitted: the
- * browser's own grouping would be a *second* source of truth for which button is selected, and the two would
- * disagree the moment `groupValue` changed for any reason other than a click.
+ * Selection is `value === groupValue`, falling back to an enclosing {@link RadioGroup} when omitted.
  *
  * @param props - see {@link RadioProps}.
  * @returns the radio button.
  */
 export function Radio<T>(props: RadioProps<T>): ReactElement {
   const theme = useThemeSurface();
-  const disabled = props.onChanged === undefined;
+  const group = useContext(RadioGroupContext);
+  const groupValue = props.groupValue !== undefined ? props.groupValue : group?.groupValue;
+  const onChanged = props.onChanged !== undefined ? props.onChanged : (group?.onChanged as ((value: T) => void) | null | undefined);
+  const disabled = props.enabled === false || onChanged === undefined || onChanged === null;
   const style: CSSProperties = {
     width: num('Checkbox', 'size'),
     height: num('Checkbox', 'size'),
@@ -221,11 +262,81 @@ export function Radio<T>(props: RadioProps<T>): ReactElement {
   };
   return createElement('input', {
     type: 'radio',
-    checked: props.value === props.groupValue,
+    checked: props.value === groupValue,
     disabled,
     style,
-    onChange: (): void => props.onChanged?.(props.value),
+    onChange: (): void => onChanged?.(props.value),
   });
+}
+
+/** Props for {@link RadioListTile}. Flutter's `RadioListTile<T>`. */
+export interface RadioListTileProps<T> {
+  /** This option's value. */
+  readonly value: T;
+  /** The group's current value. Falls back to the enclosing {@link RadioGroup} when omitted. */
+  readonly groupValue?: T | null;
+  /** Called with this option's value when chosen. */
+  readonly onChanged?: ((value: T | null) => void) | null | undefined;
+  /** Primary label widget. Flutter's `title` slot. */
+  readonly title?: ReactNode;
+  /** Secondary label widget. Flutter's `subtitle` slot. */
+  readonly subtitle?: ReactNode;
+  /** Widget on the opposite side from the radio button. Flutter's `secondary` slot. */
+  readonly secondary?: ReactNode;
+  /** Which side holds the radio button. Defaults to `'leading'`, matching Flutter's `RadioListTile`. */
+  readonly controlAffinity?: ListTileControlAffinity;
+  /** Whether the tile is interactive. Defaults to `true`. */
+  readonly enabled?: boolean;
+  /** Whether the tile reserves three-line height. */
+  readonly isThreeLine?: boolean;
+}
+
+/**
+ * Flutter's `RadioListTile` — a {@link ListTile} with a {@link Radio} control, tapping either row or radio selects it.
+ *
+ * @param props - see {@link RadioListTileProps}.
+ * @returns the tile.
+ */
+export function RadioListTile<T>(props: RadioListTileProps<T>): ReactElement {
+  const group = useContext(RadioGroupContext);
+  const groupValue = props.groupValue !== undefined ? props.groupValue : group?.groupValue;
+  const onChanged = props.onChanged !== undefined ? props.onChanged : (group?.onChanged as ((value: T) => void) | null | undefined);
+  const hasCallback = onChanged !== undefined && onChanged !== null;
+  const interactive = props.enabled !== false && hasCallback;
+
+  const handleSelect = (): void => {
+    if (!interactive) return;
+    onChanged?.(props.value);
+  };
+
+  const control = createElement(
+    'span',
+    { onClick: (event: { stopPropagation(): void }): void => event.stopPropagation() },
+    createElement(Radio, {
+      value: props.value,
+      ...(groupValue === undefined ? {} : { groupValue: groupValue as T }),
+      ...(interactive ? { onChanged: () => handleSelect() } : { enabled: false }),
+    }),
+  );
+
+  const affinity = props.controlAffinity ?? 'leading';
+  const leading = affinity === 'trailing' ? props.secondary : control;
+  const trailing = affinity === 'trailing' ? control : props.secondary;
+
+  return createElement(
+    'div',
+    {
+      onClick: interactive ? handleSelect : undefined,
+      style: { cursor: interactive ? 'pointer' : 'default' },
+    },
+    createElement(ListTile, {
+      leading,
+      title: props.title,
+      subtitle: props.subtitle,
+      trailing,
+      ...(props.isThreeLine === undefined ? {} : { isThreeLine: props.isThreeLine }),
+    }),
+  );
 }
 
 /** Props for {@link Slider}. Flutter's `Slider`. */

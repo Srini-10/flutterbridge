@@ -393,6 +393,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { widthFactor: 'widthFactor', heightFactor: 'heightFactor' },
     slots: { child: 'child' },
   },
+  FractionalTranslation: {
+    component: 'FractionalTranslation',
+    props: { translation: 'translation', transformHitTests: 'transformHitTests' },
+    slots: { child: 'child' },
+  },
   SafeArea: {
     component: 'SafeArea',
     props: { top: 'top', bottom: 'bottom', left: 'left', right: 'right' },
@@ -681,6 +686,25 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   Radio: {
     component: 'Radio',
     props: { value: 'value', groupValue: 'groupValue', onChanged: 'onChanged' },
+    roles: ['primary', 'onPrimary', 'onSurfaceVariant'],
+  },
+  RadioGroup: {
+    component: 'RadioGroup',
+    props: { groupValue: 'groupValue', onChanged: 'onChanged' },
+    slots: { child: 'child' },
+  },
+  RadioListTile: {
+    component: 'RadioListTile',
+    props: {
+      value: 'value',
+      groupValue: 'groupValue',
+      onChanged: 'onChanged',
+      enabled: 'enabled',
+      isThreeLine: 'isThreeLine',
+      controlAffinity: 'controlAffinity',
+    },
+    slots: { title: 'title', subtitle: 'subtitle', secondary: 'secondary' },
+    enums: { controlAffinity: CONTROL_AFFINITY },
     roles: ['primary', 'onPrimary', 'onSurfaceVariant'],
   },
   Slider: {

@@ -1,0 +1,10 @@
+{
+  "RadioTranslationDemo": [
+    [
+      "> selected=option1 copied=false"
+    ],
+    [
+      "> selected=option1 copied=true"
+    ]
+  ]
+}

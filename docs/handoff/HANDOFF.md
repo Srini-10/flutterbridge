@@ -51,7 +51,13 @@ Done, on `main` (local only, not pushed):
   `onSelected` wiring, refusing custom `filterCallback`/`searchCallback`/`decorationBuilder`), `dart:ui#TextAlign`
   in `SDK_VALUE_TYPES`, component `generalClasses` type resolution (fixing enhanced-enum signal/action types), and
   explicit list annotations on empty `logic.VarDecl` `[]` initializers (`TS7034`). Checked against real Flutter
-  (`fixtures/apps/menus_back_textstyle`). 106 widgets compile now.
+  (`fixtures/apps/menus_back_textstyle`).
+- Branch `fix/task1-radio-translation-clipboard` (local only, built atop `fix/task1-menus-back-textstyle`, not pushed):
+  added `RadioGroup` + `RadioListTile` (updating `Radio` to read `RadioGroupContext` and support `enabled`/`T?`),
+  `FractionalTranslation` (and `Offset.zero` + `dart:ui#Offset` in `SDK_VALUE_TYPES`), `Clipboard.setData` +
+  `ClipboardData`, nullable plain-enum `.name` lowering, and fixed `widget_extractor.dart` so non-widget-typed
+  parameters (such as `DropdownMenu.inputDecorationTheme`) stay in `props` instead of becoming slots. Checked
+  against real Flutter (`fixtures/apps/radio_translation_clipboard`). 109 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -65,17 +71,17 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 - The raw sample stops at one normalizer error (`BRG2305`, `useLightMode`). To see past it, pass `true`
   in place of `_useLightMode` in `lib/main.dart` → 321 generator errors.
 - Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → 131 errors
-  (`fix/task1-controls-and-wrappers`) → 128 errors (`fix/task1-dialogs-focus-controllers`) → **125 errors,
-  15 root causes** (`fix/task1-menus-back-textstyle`: 5 errors cleared across `BackButton` 2→0, `DropdownMenu` 2→0,
-  `DefaultTextStyle` 1→0; 2 previously-hidden errors exposed: `Clipboard.setData` 0→1, `DropdownMenu.inputDecorationTheme` 0→1).
+  (`fix/task1-controls-and-wrappers`) → 128 errors (`fix/task1-dialogs-focus-controllers`) → 125 errors
+  (`fix/task1-menus-back-textstyle`) → **117 errors, 15 root causes** (`fix/task1-radio-translation-clipboard`:
+  `FractionalTranslation` 2→0, `RadioGroup` 1→0, `Clipboard.setData` 1→0, `DropdownMenu.inputDecorationTheme` 1→0,
+  plus 3 downstream/cascade errors cleared).
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 125.** Continue burning down the remaining non-theme causes in `material_3_demo`:
-   `SearchController`/`SearchAnchor`, `DropdownMenu.inputDecorationTheme`, `PopupMenuButton`, `MenuAnchor`, slivers
-   (`CustomScrollView`/`SliverPadding`), `CarouselView`, `SnackBar`, `RadioGroup`, `FractionalTranslation`,
-   `AnimatedBuilder`, `Clipboard.setData`. (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode`
-   belong to Task 4.)
+1. **The rest of the 117.** Continue burning down the remaining non-theme causes in `material_3_demo`:
+   `SearchController`/`SearchAnchor`, `PopupMenuButton`, `MenuAnchor`, slivers (`CustomScrollView`/`SliverPadding`),
+   `CarouselView`, `SnackBar`, `AnimatedBuilder`. (`Theme.of`/`displayColor`/`Brightness` and
+   `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
 3. **Preview mode** (decision D3, needs an ADR).
 4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).
