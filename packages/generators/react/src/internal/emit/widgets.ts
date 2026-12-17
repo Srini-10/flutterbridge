@@ -540,6 +540,16 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   SliverList: {
     component: 'SliverList',
   },
+  SliverGrid: {
+    component: 'SliverGrid',
+    props: {
+      gridDelegate: 'gridDelegate',
+      crossAxisCount: 'crossAxisCount',
+      mainAxisSpacing: 'mainAxisSpacing',
+      crossAxisSpacing: 'crossAxisSpacing',
+      childAspectRatio: 'childAspectRatio',
+    },
+  },
   Flex: {
     component: 'Flex',
     props: {
@@ -774,6 +784,18 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     slots: { title: 'title', leading: 'leading', bottom: 'bottom', flexibleSpace: 'flexibleSpace' },
     // M3 paints an app bar's leading icon `onSurface` and its action icons `onSurfaceVariant`. Both are
     // declared: a theme missing either would render one of the two wrong, on every screen.
+    roles: ['surface', 'onSurface', 'onSurfaceVariant'],
+  },
+  SliverAppBar: {
+    component: 'SliverAppBar',
+    props: {
+      centerTitle: 'centerTitle',
+      toolbarHeight: 'toolbarHeight',
+      pinned: 'pinned',
+      floating: 'floating',
+      expandedHeight: 'expandedHeight',
+    },
+    slots: { title: 'title', leading: 'leading', bottom: 'bottom', flexibleSpace: 'flexibleSpace' },
     roles: ['surface', 'onSurface', 'onSurfaceVariant'],
   },
   BackButton: {

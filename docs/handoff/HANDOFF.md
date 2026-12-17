@@ -112,6 +112,11 @@ Done, on `main` (local only, not pushed):
   `SliverToBoxAdapter`, and `SliverList` to `@bridge/runtime-react` and `WIDGET_MAP`, and removed them from
   `unsupported.ts`. Verified with `slivers.test.ts`, `slivers_build.test.ts`, and a real Flutter sliver probe.
   123 widgets compile now.
+- Branch `fix/task1-sliver-grid-appbar` (local only, built atop `fix/task1-slivers`, not pushed):
+  implemented `SliverGrid` and `SliverAppBar`: added `SliverGrid` (`childrenProp: "children"`) to
+  `catalog/widgets/material.json`, added `SliverGrid` (`scroll.ts`) and `SliverAppBar` (`shell.ts`) to
+  `@bridge/runtime-react`, mapped both in `WIDGET_MAP`, and removed them from `unsupported.ts`. Verified
+  with `slivers.test.ts`, `slivers_build.test.ts`, and a real Flutter probe. 125 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -134,8 +139,8 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 
 ## 7. Next tasks, in this order
 1. **The rest of the 57** (ADR/schema-gated items): `CustomScrollView`/`SliverPadding`/`SliverToBoxAdapter`/`SliverList`
-   (done on `fix/task1-slivers`), `SnackBar` (already supported via ADR-0030), `AnimatedBuilder` (and remaining
-   advanced slivers `SliverGrid`/`SliverAppBar`).
+   (done on `fix/task1-slivers`), `SliverGrid`/`SliverAppBar` (done on `fix/task1-sliver-grid-appbar`),
+   `SnackBar` (already supported via ADR-0030), `AnimatedBuilder` (and `NestedScrollView`).
 2. **Override system** (done on `fix/task2-override-system`, P1 / decision D2).
 3. **Preview mode** (done on `fix/task3-preview-mode`, decision D3, ADR-0079).
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).

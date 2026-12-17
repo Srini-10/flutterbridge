@@ -173,8 +173,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
   },
 
   // ── The sliver protocol (remaining advanced slivers) ──
-  SliverGrid: { capability: 'the sliver protocol', owner: 'adr' },
-  SliverAppBar: { capability: 'the sliver protocol, plus a collapsing app bar', owner: 'adr' },
   NestedScrollView: { capability: 'the sliver protocol, plus coordinated scroll positions', owner: 'adr' },
 
   // ── Animation: the *explicit* family, which is a different capability from the implicit one ──

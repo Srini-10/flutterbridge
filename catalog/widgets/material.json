@@ -386,6 +386,10 @@
       "childrenProp": "children"
     },
     {
+      "name": "SliverGrid",
+      "childrenProp": "children"
+    },
+    {
       "name": "SliverPadding",
       "slots": [
         "sliver"

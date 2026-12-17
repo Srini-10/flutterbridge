@@ -179,6 +179,26 @@ export function AppBar(props: AppBarProps): ReactElement {
   return createElement('header', { style: { display: 'block' } }, stacked, props.bottom);
 }
 
+/** Props for {@link SliverAppBar}. */
+export interface SliverAppBarProps extends AppBarProps {
+  /** Whether the app bar remains visible at the start of the scroll view. */
+  readonly pinned?: boolean;
+  /** Whether the app bar becomes visible as soon as the user scrolls towards it. */
+  readonly floating?: boolean;
+  /** The height of the app bar when it is fully expanded. */
+  readonly expandedHeight?: number;
+}
+
+/** Flutter's `SliverAppBar`, rendering an `AppBar` inside a `CustomScrollView` (sticky when `pinned`). */
+export function SliverAppBar(props: SliverAppBarProps): ReactElement {
+  const style: CSSProperties = {
+    flexShrink: 0,
+    ...(props.pinned === true ? { position: 'sticky' as const, top: 0, zIndex: 10 } : {}),
+    ...(props.expandedHeight === undefined ? {} : { minHeight: props.expandedHeight }),
+  };
+  return createElement('div', { style }, createElement(AppBar, props));
+}
+
 // ── Scaffold ──────────────────────────────────────────────────────────────────────────────────────
 
 /** Props for {@link Scaffold}. */

@@ -122,6 +122,7 @@ abstract final class MaterialCatalog {
   'Table': WidgetEntry(name: 'Table', childrenProp: 'children'),
   'CustomScrollView': WidgetEntry(name: 'CustomScrollView', childrenProp: 'slivers'),
   'SliverList': WidgetEntry(name: 'SliverList', childrenProp: 'children'),
+  'SliverGrid': WidgetEntry(name: 'SliverGrid', childrenProp: 'children'),
   'SliverPadding': WidgetEntry(name: 'SliverPadding', slots: <String>{'sliver'}),
   'SliverToBoxAdapter': WidgetEntry(name: 'SliverToBoxAdapter', slots: <String>{'child'}),
   'MultiSliver': WidgetEntry(name: 'MultiSliver', childrenProp: 'children'),

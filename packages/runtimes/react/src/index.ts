@@ -449,6 +449,8 @@ export {
   type SliverToBoxAdapterProps,
   SliverList,
   type SliverListProps,
+  SliverGrid,
+  type SliverGridProps,
 } from './internal/widgets/scroll.js';
 
 // ── Material components (M4-D) ────────────────────────────────────────────────────────────────────
@@ -721,6 +723,7 @@ export {
 // component would mount the application a second time.
 export {
   AppBar,
+  SliverAppBar,
   BackButton,
   BottomAppBar,
   Drawer,
@@ -731,6 +734,7 @@ export {
   PreferredSize,
   Scaffold,
   type AppBarProps,
+  type SliverAppBarProps,
   type BackButtonProps,
   type BottomAppBarProps,
   type DrawerHeaderProps,

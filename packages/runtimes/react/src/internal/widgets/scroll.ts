@@ -515,3 +515,45 @@ export function SliverList(props: SliverListProps): ReactElement {
   };
   return createElement('div', { style }, props.children);
 }
+
+/** Props for {@link SliverGrid}. */
+export interface SliverGridProps {
+  /** The delegate — Flutter's `SliverGrid(gridDelegate:)`. Takes precedence over loose props. */
+  readonly gridDelegate?: SliverGridDelegateWithFixedCrossAxisCount;
+  /** How many children fit across — Flutter's `SliverGrid.count(crossAxisCount:)`. */
+  readonly crossAxisCount?: number;
+  /** Space between rows — `SliverGrid.count(mainAxisSpacing:)`. */
+  readonly mainAxisSpacing?: number;
+  /** Space between columns — `SliverGrid.count(crossAxisSpacing:)`. */
+  readonly crossAxisSpacing?: number;
+  /** Each child's width ÷ height — `SliverGrid.count(childAspectRatio:)`. */
+  readonly childAspectRatio?: number;
+  /** The grid items. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `SliverGrid`, laying out its children in a CSS Grid inside a `CustomScrollView`. */
+export function SliverGrid(props: SliverGridProps): ReactElement {
+  const delegate = props.gridDelegate;
+  const columns = delegate?.crossAxisCount ?? props.crossAxisCount ?? 1;
+  const rowGap = delegate?.mainAxisSpacing ?? props.mainAxisSpacing ?? 0;
+  const columnGap = delegate?.crossAxisSpacing ?? props.crossAxisSpacing ?? 0;
+  const ratio = delegate?.childAspectRatio ?? props.childAspectRatio ?? 1;
+
+  const style: CSSProperties = {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${columns}, 1fr)`,
+    gridAutoRows: 'minmax(0, auto)',
+    rowGap,
+    columnGap,
+    flexShrink: 0,
+  };
+
+  const cellStyle: CSSProperties = { aspectRatio: String(ratio) };
+  const children = Array.isArray(props.children) ? props.children : [props.children];
+  const cells = children
+    .filter((child) => child !== null && child !== undefined && child !== false)
+    .map((child, index) => createElement('div', { key: index, style: cellStyle }, child as ReactNode));
+
+  return createElement('div', { style }, cells);
+}

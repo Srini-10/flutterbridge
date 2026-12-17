@@ -8,9 +8,25 @@ afterAll(cleanupBuildProofTemporaries);
 
 const span = (file = 'lib/main.dart', line = 1) => ({ file, line, column: 1 });
 
+function token(name: string, value: string): AnyUirNode {
+  return {
+    kind: 'app.Token',
+    id: `tok-${name}`,
+    span: span(),
+    name,
+    value,
+    role: name,
+    group: 'color',
+    dark: false,
+  } as unknown as AnyUirNode;
+}
+
 describe('Task 1 remainder: Slivers in @bridge/gen-react', () => {
-  it('compiles CustomScrollView, SliverPadding, SliverToBoxAdapter, and SliverList and passes real tsc', () => {
+  it('compiles CustomScrollView, SliverAppBar, SliverPadding, SliverToBoxAdapter, SliverList, and SliverGrid and passes real tsc', () => {
     const nodes: AnyUirNode[] = [
+      token('surface', '#FEF7FF'),
+      token('onSurface', '#1D1B20'),
+      token('onSurfaceVariant', '#49454F'),
       {
         kind: 'ui.Component',
         id: 'comp-slivers',
@@ -28,6 +44,27 @@ describe('Task 1 remainder: Slivers in @bridge/gen-react', () => {
             userDefined: false,
           },
           children: [
+            {
+              kind: 'ui.Element',
+              id: 'el-sab',
+              span: span('lib/main.dart', 2),
+              component: {
+                name: 'SliverAppBar',
+                library: 'package:flutter/src/material/app_bar.dart',
+                userDefined: false,
+              },
+              props: {
+                pinned: { kind: 'bind.Const', id: 'c-pin', span: span(), value: true },
+              },
+              slots: {
+                title: {
+                  kind: 'ui.Text',
+                  id: 'txt-sab',
+                  span: span('lib/main.dart', 2),
+                  value: { kind: 'bind.Const', id: 'c-sab', span: span(), value: 'Title' },
+                },
+              },
+            },
             {
               kind: 'ui.Element',
               id: 'el-pad',
@@ -89,6 +126,28 @@ describe('Task 1 remainder: Slivers in @bridge/gen-react', () => {
                 },
               ],
             },
+            {
+              kind: 'ui.Element',
+              id: 'el-grid',
+              span: span('lib/main.dart', 8),
+              component: {
+                name: 'SliverGrid',
+                constructorName: 'count',
+                library: 'package:flutter/src/widgets/sliver.dart',
+                userDefined: false,
+              },
+              props: {
+                crossAxisCount: { kind: 'bind.Const', id: 'c-cols', span: span(), value: 2 },
+              },
+              children: [
+                {
+                  kind: 'ui.Text',
+                  id: 'txt-tile',
+                  span: span('lib/main.dart', 9),
+                  value: { kind: 'bind.Const', id: 'c-tile', span: span(), value: 'Tile' },
+                },
+              ],
+            },
           ],
         },
       } as unknown as AnyUirNode,
@@ -100,9 +159,11 @@ describe('Task 1 remainder: Slivers in @bridge/gen-react', () => {
 
     const component = fileAt(files, 'src/components/slivers-screen.tsx') ?? '';
     expect(component).toContain('CustomScrollView');
+    expect(component).toContain('SliverAppBar');
     expect(component).toContain('SliverPadding');
     expect(component).toContain('SliverToBoxAdapter');
     expect(component).toContain('SliverList');
+    expect(component).toContain('SliverGrid');
 
     typecheckEmitted(files);
   }, 20_000);
