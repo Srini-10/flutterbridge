@@ -25,6 +25,12 @@ import { delimiter, dirname, isAbsolute, join, relative, resolve } from 'node:pa
 
 import { CONFIG_FILES, defaultConfigDocument, parseConfig, type BridgeConfig } from '@bridge/core';
 import {
+  collectOverrideGaps,
+  discoverOverrides,
+  formatOverrideReport,
+  scaffoldOverrideStubs,
+} from '../overrides.js';
+import {
   load,
   LoadError,
   parseNdjson,
@@ -498,14 +504,18 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
     );
   }
 
+  const overrides = discoverOverrides(project.root);
+
+  const programView = programOf(nodes);
   const context: GeneratorContext = {
-    program: programOf(nodes),
+    program: programView,
     widgets: host.plugins.find((plugin) => plugin.widgets !== undefined)?.widgets ?? {
       name: 'none',
       priority: 0,
       widgets: [],
     },
     diagnostics: [],
+    ...(overrides.length > 0 ? { overrides } : {}),
     report: (diagnostic) => reported.push(diagnostic),
   };
 
@@ -516,7 +526,68 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
     for (const file of files) materialise(out, file);
   }
 
-  return summarise(project, reported, files, out, args);
+  return summarise(project, reported, files, out, args, programView);
+}
+
+/** `bridge overrides scaffold` — generates typed stub override files for remaining build errors. */
+export async function overridesCommand(from: string, args: Args): Promise<{ output: string; exitCode: number }> {
+  const sub = args.positionals[0] ?? 'scaffold';
+  if (sub !== 'scaffold') {
+    throw new CliError(`unknown overrides subcommand: \`${sub}\`. Supported: \`bridge overrides scaffold\`.`, 2);
+  }
+  const project = openProject(from, args);
+  const work = at(project, project.config.work);
+  const document = join(work, 'normalized.ndjson');
+  const raw = join(work, 'uir.ndjson');
+  const input = existsSync(document) ? document : raw;
+  if (!existsSync(input)) {
+    throw new CliError(
+      `no UIR to inspect.\n  ${dim('→')} run \`bridge analyze\` first, or \`bridge build\` to do both.`,
+      2,
+    );
+  }
+
+  const loaded = loadDocument(input, relative(project.root, input));
+  const host = await PluginHost.load([project.config.generator, ...project.config.plugins], {
+    from: pluginBases(project),
+  });
+  const widgets = WidgetRegistry.from(host.plugins);
+  const reported: Diagnostic[] = [];
+  let program = loaded;
+  if (input === raw) {
+    const normalized = normalize(loaded, widgets);
+    reported.push(...normalized.diagnostics);
+    program = normalized.program;
+  }
+  const generator = host.plugins.map((plugin) => plugin.generator).find((g) => g !== undefined);
+  const programView = programOf(program.nodes);
+  if (generator !== undefined && !reported.some((d) => d.severity === 'error')) {
+    const overrides = discoverOverrides(project.root);
+    generator.generate({
+      program: programView,
+      widgets: host.plugins.find((plugin) => plugin.widgets !== undefined)?.widgets ?? {
+        name: 'none',
+        priority: 0,
+        widgets: [],
+      },
+      diagnostics: [],
+      ...(overrides.length > 0 ? { overrides } : {}),
+      report: (diagnostic) => reported.push(diagnostic),
+    });
+  }
+
+  const gaps = collectOverrideGaps(reported, programView);
+  if (gaps.length === 0) {
+    return { output: 'No override-able errors found.', exitCode: 0 };
+  }
+  const written = scaffoldOverrideStubs(project.root, gaps);
+  if (written.length === 0) {
+    return { output: 'All override stub files already exist in bridge/overrides/.', exitCode: 0 };
+  }
+  return {
+    output: `Scaffolded ${written.length} override stub(s):\n${written.map((p) => `  ${p}`).join('\n')}`,
+    exitCode: 0,
+  };
 }
 
 /** Writes one emitted file, creating its directory. */
@@ -532,6 +603,7 @@ function summarise(
   files: readonly EmittedFile[],
   out: string,
   args: Args,
+  program?: ReturnType<typeof programOf>,
 ): { output: string; exitCode: number } {
   const errors = reported.filter((d) => d.severity === 'error');
   const visible = reported.filter((d) => atLeast(d.severity, project.config.diagnostics.level));
@@ -556,6 +628,9 @@ function summarise(
       red(`${errors.length} error(s) — nothing was written.`),
       dim('  A partial project would compile around the holes and fail where they are.'),
     );
+    if (args.flags.get('report') === true && program !== undefined) {
+      lines.push(formatOverrideReport(collectOverrideGaps(errors, program)));
+    }
     return { output: lines.join('\n'), exitCode: 1 };
   }
 

@@ -38,6 +38,7 @@ import {
 } from './emit/expression.js';
 import { emitFunctionModules } from './emit/functions.js';
 import { ModuleBuilder, fileNameOf, identifierOf } from './emit/module.js';
+import { createOverrideTable, importSpecifierFor, type OverrideTable } from './emit/overrides.js';
 import { RUNTIME_MODULE } from './emit/runtime.js';
 import { banner, scaffold, type PageInput, type PageScreen } from './emit/project.js';
 import {
@@ -167,7 +168,8 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
   // whether every recognized `ScaffoldMessenger`-family call must refuse (§10). Computed once, up front,
   // rather than inside `rootScope` and again at the `scaffold()` call site below.
   const scaffoldMessenger = surveyScaffoldMessenger(context.program.nodes);
-  const scope = rootScope(context, report, scaffoldMessenger.hasNestedMessenger);
+  const overrides = createOverrideTable(context.overrides);
+  const scope = rootScope(context, report, scaffoldMessenger.hasNestedMessenger, overrides);
 
   // Every non-app-root component's own output path and export name, decided once, before any component
   // is emitted (M8-F) — so a component processed earlier in the program's fixed order can still
@@ -182,8 +184,12 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
     if (isAppRoot(component)) continue;
     const anchor = component['anchor'];
     if (typeof anchor !== 'string') continue;
+    const override = overrides.forComponent(component);
     const base = fileNameOf(String(component['name'] ?? 'component'));
-    const info = { module: `@/components/${base}`, name: String(component['name'] ?? '') };
+    const info =
+      override !== undefined
+        ? { module: importSpecifierFor(override), name: override.exportName }
+        : { module: `@/components/${base}`, name: String(component['name'] ?? '') };
     (scope.componentModules as Map<string, { readonly module: string; readonly name: string }>).set(anchor, info);
     const id = component['id'];
     if (typeof id === 'string') {
@@ -343,6 +349,9 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
       reportAppRoot(component, report);
       continue;
     }
+    if (overrides.forComponent(component) !== undefined) {
+      continue;
+    }
     const base = fileNameOf(String(component['name'] ?? 'component'));
     const path = `src/components/${base}.tsx`;
     const componentId = String(component['id'] ?? '');
@@ -400,6 +409,10 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
       ),
     }),
   );
+
+  for (const entry of overrides.entries) {
+    files.push({ path: entry.path, contents: entry.contents });
+  }
 
   // The same rule that refused an inherited error, applied to the ones this run produced. An `error` means
   // something would have to be invented — and by the time one is reported, the emitter has already put
@@ -684,6 +697,7 @@ function rootScope(
   context: GeneratorContext,
   report: (code: string, severity: 'error' | 'warning' | 'info', message: string, nodeId?: string) => void,
   hasNestedScaffoldMessenger: boolean,
+  overrides: OverrideTable,
 ): EmitScope {
   // Store members resolve program-wide: a component reading `favorites.count` names a signal the store owns,
   // and the component emitter must resolve it to a read even though it did not declare it. Populated by the
@@ -745,6 +759,7 @@ function rootScope(
   const scope: EmitScope = {
     module: new ModuleBuilder('<none>'),
     report,
+    overrides,
     themeRoles,
     storeMembers: storeMemberInfo,
     storeExports: storeExportInfo,

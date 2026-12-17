@@ -192,6 +192,21 @@ export interface EmittedFile {
   readonly contents: string;
 }
 
+/** A user-authored override file discovered in `bridge/overrides/` (ADR-0009, Decision D2). */
+export interface OverrideEntry {
+  /** The Dart declaration anchor, e.g. `package:app/widgets/map_view.dart#MapView`. */
+  readonly anchor: string;
+
+  /** Relative path under the generated project root, e.g. `src/overrides/map_view.tsx`. */
+  readonly path: string;
+
+  /** The exported symbol name to import from the override file. */
+  readonly exportName: string;
+
+  /** The complete TypeScript/TSX contents of the override file. */
+  readonly contents: string;
+}
+
 /** What a generator is given. */
 export interface GeneratorContext {
   /** The normalized program. */
@@ -210,6 +225,9 @@ export interface GeneratorContext {
    * generate from rather than discovering it one node at a time.
    */
   readonly diagnostics: readonly Diagnostic[];
+
+  /** User-authored overrides from `bridge/overrides/`, if any. */
+  readonly overrides?: readonly OverrideEntry[];
 
   /** Records a finding. A generator reports; it does not throw for anything the input did. */
   report(diagnostic: Diagnostic): void;

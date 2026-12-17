@@ -72,7 +72,13 @@ Done, on `main` (local only, not pushed):
 - Branch `fix/task1-carousel-view` (local only, built atop `fix/task1-search-anchor-controller`, not pushed):
   added `CarouselView` (`itemExtent`, `shrinkExtent`, `itemSnapping`, `scrollDirection`, `reverse`, `onTap`,
   `padding`) and `BoxConstraints.tightFor`. Checked against real Flutter (`fixtures/apps/carousel_view`).
-  117 widgets compile now.
+- Branch `fix/task2-override-system` (local only, built atop `fix/task1-carousel-view`, not pushed):
+  implemented Task 2 (P1-1 through P1-4, Decision D2): `bridge/overrides/*.{ts,tsx}` discovery with
+  `// @bridge-override <anchor>`, `GeneratorContext.overrides` in `@bridge/plugin-sdk`, component/element/
+  declaration/`ui.OverrideRef`/`ui.Opaque`/`logic.OpaqueExpr` override resolution in `@bridge/gen-react`
+  (stopping cascades by skipping overridden declarations), `bridge build --report`, and
+  `bridge overrides scaffold`. Verified with generator build-proof (`override_system.test.ts`), CLI tests
+  (`overrides.test.ts`), and `bridge generate --report` on `material_3_demo`. 117 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -93,10 +99,9 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 101.** Continue burning down the remaining non-theme causes in `material_3_demo`:
-   slivers (`CustomScrollView`/`SliverPadding`), `SnackBar`, `AnimatedBuilder`.
-   (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
-2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
+1. **The rest of the 101** (ADR/schema-gated items): slivers (`CustomScrollView`/`SliverPadding`),
+   `SnackBar`, `AnimatedBuilder`. (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
+2. **Override system** (done on `fix/task2-override-system`, P1 / decision D2).
 3. **Preview mode** (decision D3, needs an ADR).
 4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).
 5. Adapters: provider, http, shared_preferences, url_launcher, intl (P2-3). Then Riverpod remainder.

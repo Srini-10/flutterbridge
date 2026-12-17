@@ -24,6 +24,7 @@ import type { AnyUirNode, Expr, NodeId } from '@bridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
+import { importSpecifierFor, type OverrideTable } from './overrides.js';
 import { RUNTIME_MODULE as RUNTIME, isKitProvided } from './runtime.js';
 import {
   collectionKindOf,
@@ -155,6 +156,8 @@ export interface EmitScope {
    * refusal does not report the identical call a second time.
    */
   isRiverpodHoistRefused?(id: NodeId): boolean;
+  /** User-authored overrides discovered in `bridge/overrides/`. */
+  readonly overrides?: OverrideTable;
   /**
    * The local expression that reads a signal declared by `id`, if one is in scope.
    *
@@ -1906,6 +1909,10 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         // function name cannot generalise to an arbitrary project's own top-level functions the way
         // `MISSING_CAPABILITIES` can for a small, enumerable set of framework APIs.
         if (declaration !== undefined && declaration['kind'] === 'logic.FunctionDecl') {
+          const declOverride = scope.overrides?.forDeclaration(declaration as unknown as Node);
+          if (declOverride !== undefined) {
+            return scope.module.use(importSpecifierFor(declOverride), declOverride.exportName);
+          }
           // ADR-29 (M8-U): a reachable, self-contained function this generator already committed to a
           // module resolves here — a same-file call needs no import at all (the two functions share one
           // `ModuleBuilder`, so the local name alone is already in scope); a cross-file call goes through
@@ -1978,6 +1985,13 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
       if (typeof name === 'string') {
         const param = scope.paramInScope(name);
         if (param !== undefined) return param;
+      }
+
+      if (scope.overrides !== undefined) {
+        const override = scope.overrides.forRef(node, (id) => scope.node(id) as unknown as Node | undefined);
+        if (override !== undefined) {
+          return scope.module.use(importSpecifierFor(override), override.exportName);
+        }
       }
 
       // A `ConsumerWidget`/`ConsumerState`'s own `ref` — a build-method parameter (`build(context, ref)`) or an
@@ -3586,6 +3600,11 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
 
     case 'logic.OpaqueExpr': {
       const { source, reason } = opaqueDetailOf(node);
+      const opaqueHit = scope.overrides?.forOpaqueSource(source);
+      if (opaqueHit !== undefined) {
+        const local = scope.module.use(importSpecifierFor(opaqueHit.entry), opaqueHit.entry.exportName);
+        return opaqueHit.argsText === null ? local : `${local}(${opaqueHit.argsText})`;
+      }
       scope.report(
         GeneratorDiagnosticCode.OpaqueConstruct,
         'error',

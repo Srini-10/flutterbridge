@@ -27,6 +27,7 @@ import type { NodeId } from '@bridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { emitExpression, isScaffoldMessengerCall, isWidgetRefType, localBindingsIn, setBindingLowering, stringLiteral, type EmitScope } from './expression.js';
+import { importSpecifierFor } from './overrides.js';
 import { behaviourOf, methodOf, splitInitState } from './lifecycle.js';
 import { emitStatements } from './statement.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
@@ -1465,6 +1466,7 @@ function childScope(
     themeRoles: parent.themeRoles,
     node: parent.node.bind(parent),
     ...(parent.renderWidget === undefined ? {} : { renderWidget: parent.renderWidget }),
+    ...(parent.overrides === undefined ? {} : { overrides: parent.overrides }),
     ...(parent.hasNestedScaffoldMessenger === undefined
       ? {}
       : { hasNestedScaffoldMessenger: parent.hasNestedScaffoldMessenger }),
@@ -1701,6 +1703,11 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
 
     case 'ui.Opaque': {
       const { source, reason } = opaqueDetailOf(node);
+      const opaqueHit = scope.overrides?.forOpaqueSource(source);
+      if (opaqueHit !== undefined) {
+        const local = module.use(importSpecifierFor(opaqueHit.entry), opaqueHit.entry.exportName);
+        return opaqueHit.argsText === null ? `<${local} />` : `${local}(${opaqueHit.argsText})`;
+      }
       scope.report(
         GeneratorDiagnosticCode.OpaqueConstruct,
         'error',
@@ -1712,7 +1719,6 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
     }
 
     case 'ui.SlotRef':
-    case 'ui.OverrideRef':
       scope.report(
         GeneratorDiagnosticCode.UnsupportedExpression,
         'error',
@@ -1720,6 +1726,25 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
         idOf(node),
       );
       return 'null';
+
+    case 'ui.OverrideRef': {
+      const anchor = typeof node['anchor'] === 'string' ? node['anchor'] : undefined;
+      const override =
+        scope.overrides?.forAnchor(anchor) ??
+        scope.overrides?.forAnchor(idOf(node)) ??
+        scope.overrides?.forSymbol(anchor);
+      if (override !== undefined) {
+        const local = module.use(importSpecifierFor(override), override.exportName);
+        return `<${local} />`;
+      }
+      scope.report(
+        GeneratorDiagnosticCode.UnsupportedExpression,
+        'error',
+        `\`ui.OverrideRef\`${anchor === undefined ? '' : ` (${anchor})`} has no matching file in \`bridge/overrides/\``,
+        idOf(node),
+      );
+      return 'null';
+    }
 
     default:
       scope.report(
@@ -1760,6 +1785,10 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
     const target = scope.componentModules.get(anchor);
     if (target !== undefined) {
       return emitComponentReference(node, target, module, scope);
+    }
+    const override = scope.overrides?.forElement(node, (id) => scope.node(id) as unknown as Node | undefined);
+    if (override !== undefined) {
+      return emitComponentReference(node, { module: importSpecifierFor(override), name: override.exportName }, module, scope);
     }
   }
 

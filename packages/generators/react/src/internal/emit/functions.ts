@@ -143,7 +143,7 @@ export function reachableFunctions(
     if (kindOf(node) === 'ui.Component') {
       // An application root emits no file: everything it carries (`routerConfig: router`, `theme:`) was consumed by an earlier
       // stage, so what it references is not reached *from it*.
-      if (isAppRoot(node)) continue;
+      if (isAppRoot(node) || scope.overrides?.forComponent(node) !== undefined) continue;
       directFunctionRefs(node['render'], lookup, found, classes);
       directFunctionRefs(node['prelude'], lookup, found, classes);
       directFunctionRefs(node['params'], lookup, found, classes);
@@ -176,7 +176,7 @@ export function reachableFunctions(
     const next: NodeId[] = [];
     for (const id of queue) {
       const fn = lookup(id);
-      if (fn === undefined) continue;
+      if (fn === undefined || scope.overrides?.forDeclaration(fn) !== undefined) continue;
       const discovered = new Set<NodeId>();
       // A function's body, or a constant's initializer, may reach further declarations; its signature reaches classes.
       directFunctionRefs(kindOf(fn) === 'logic.FieldDecl' ? fn['initializer'] : fn['body'], lookup, discovered, classes);
@@ -215,7 +215,12 @@ export function reachableFunctions(
     classQueue = nextClasses;
   }
 
-  return [...found].sort();
+  return [...found]
+    .filter((id) => {
+      const decl = lookup(id);
+      return decl === undefined || scope.overrides?.forDeclaration(decl) === undefined;
+    })
+    .sort();
 }
 
 /** A reachable getter's own destination: which file it lives in, and the helper name reserved there. */

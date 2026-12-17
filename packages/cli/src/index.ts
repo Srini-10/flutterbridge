@@ -40,7 +40,7 @@ import { parseArgs, UsageError, type Args } from './internal/args.js';
 import { CliError, openDocument } from './internal/document.js';
 import { build, validate } from './internal/commands/build.js';
 import { diagnostics, explain, normalizeCommand, stats } from './internal/commands/pipeline.js';
-import { analyze, clean, doctor, generate, init } from './internal/commands/project.js';
+import { analyze, clean, doctor, generate, init, overridesCommand } from './internal/commands/project.js';
 import { graph, inspect, routeGraph, signalGraph, widgetTree } from './internal/commands/views.js';
 import { bold, dim } from './internal/render.js';
 import { VERSION } from './internal/analyzer.js';
@@ -127,6 +127,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         return report(await validate(cwd, args));
       case 'clean':
         return report(clean(cwd, args));
+      case 'overrides':
+        return report(await overridesCommand(cwd, args));
       default:
         break;
     }
