@@ -319,3 +319,11 @@ throwaway copy.
 
 Next viability step: do P2-1 (theme), re-measure, and continue only if the count falls without a
 comparably large set of new causes appearing. Demand test (ask Flutter developers) is still open.
+
+### After ADR-0078 (theme seeds)
+
+- Sample unchanged (its seed is chosen at run time): still **321** generator errors.
+- Sample with its two themes given a constant seed: **149** errors, 14 root causes. All 172 theme errors are gone
+  and no new cause appeared. 38 of the rest are "name with no declaration", usually knock-on effects.
+- P2-1 status: (b) constant seeds done. Open: (a) theme helper functions, (c) `ThemeExtension`,
+  (d) `BuildContext` theme getters, and run-time seed choice (needs an ADR-13 amendment).

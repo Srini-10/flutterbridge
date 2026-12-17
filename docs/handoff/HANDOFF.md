@@ -1,0 +1,85 @@
+# FlutterBridge — handoff to the next coding agent (2026-12-17)
+
+Read this, then `CLAUDE.md` (project rules; they apply to any agent), then
+`docs/plan/completion-and-launch-plan.md` (root causes, task list, decisions).
+
+## 1. The maintainer
+- Not a programmer. Explain in plain words, give one recommendation, ask only for decisions that are theirs.
+- Wants: a working Flutter → React/Next.js compiler and a popular open-source repo.
+- Has other projects running on this machine. Stop only processes you started.
+
+## 2. What the project is
+Dart analyzer frontend (`dart/bridge_analyzer`) → UIR (`packages/uir`, schema-generated) → 11 normalizer
+passes (`packages/compiler`) → React/Next.js generator (`packages/generators/react`) + runtime
+(`packages/runtimes/react`). Widget metadata: `catalog/widgets/*.json` (single source; run `just codegen`).
+Contract: **never invent**. What cannot be translated faithfully is refused by name, and a build with any
+error writes nothing. Also deterministic output and a normalizer fixed point.
+
+## 3. Hard rules (summary of CLAUDE.md)
+- Architecture is frozen at Spec v2.0 + amendments. Interface changes need an ADR proving a contradiction.
+- Deferred work is tagged `BRIDGE-STUB(M<n>): …`. Generated source is committed, never hand-edited.
+- Never force-push or squash. Do not push unless the maintainer asks. Branch, then fast-forward `main`.
+- Never depend on any particular application; fixes are general.
+- Every semantic claim is checked against real Dart/Flutter (an "oracle"), with a test.
+
+## 4. Commands
+    just ci      # full local gate (installs, fetches Dart packages, builds, tests, lints)
+    just e2e     # 109 browser tests; once: pnpm --filter @bridge/e2e exec playwright install chromium
+    node packages/cli/bin/bridge.mjs build      # run inside a Flutter project
+    node tools/taxonomy/taxonomy.mjs <app copy> --label X --out <path>   # errors by root cause
+Toolchain: Node ≥20, pnpm 11.11.0, Flutter 3.47.0 (pinned in both workflows).
+
+## 5. State
+Done, on `main` (local only, not pushed):
+- `just ci` passes from a clean clone. pnpm settings moved to `pnpm-workspace.yaml` (pnpm 11 ignores `.npmrc`).
+- CI workflows moved to Flutter 3.47.0 (not yet run on GitHub); fixture lockfiles committed.
+- ADR-0078: constant `colorSchemeSeed`/`fromSeed` derive the palette; separate dark seed honoured; roles
+  written beside `fromSeed` win; unsupported variants are refused. Checked against Flutter (36 colour values).
+
+Not true yet, whatever the README implies:
+- No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
+- Not published: `npm install -g @bridge/cli` is a 404.
+- Nobody has confirmed that they want this tool.
+
+## 6. Viability test (repeat after each task)
+Sample: `material_3_demo` from github.com/flutter/samples at commit `0c5ca75d`, on a throwaway copy
+outside this repo. Copy the sibling folder `analysis_defaults` too, delete the `resolution: workspace`
+line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy tool.
+- The raw sample stops at one normalizer error (`BRG2305`, `useLightMode`). To see past it, pass `true`
+  in place of `_useLightMode` in `lib/main.dart` → 321 generator errors.
+- Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → **149 errors, 14 root causes**.
+Continue only if counts fall without a similarly large set of new causes appearing.
+
+## 7. Next tasks, in this order
+1. **The rest of the 149.** Run the taxonomy, list the exact names, fix the largest general causes first:
+   missing widget parameters (`IconButton.isSelected/selectedIcon`, `Text.style` cases, `Tooltip.preferBelow`),
+   missing widgets (`CheckboxListTile`, `SegmentedButton`, `PopupMenuButton`, slivers, `InputChip`,
+   `DropdownMenu`), `SearchController`, `MaterialApp.themeMode`. Look first for errors that are knock-ons.
+2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
+3. **Preview mode** (decision D3, needs an ADR).
+4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).
+5. Adapters: provider, http, shared_preferences, url_launcher, intl (P2-3). Then Riverpod remainder.
+6. `package:material_ui` support (P0-5): newest Flutter samples use it; needs a newer SDK. Unverified.
+7. Publish as `@flutterbridge/*` (D1; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
+
+Also open: ask Flutter developers whether they need this (maintainer posts; agent can draft).
+
+## 8. Gotchas
+- `dart/bridge_analyzer` tests use a **stand-in Flutter** (`test/support/temp_project.dart`); add any
+  parameter your test needs there. Compare real behaviour with a real `flutter test` in a scratch project.
+- The compiler writes colours as `#RRGGBB` when opaque; Dart prints `#FFRRGGBB`.
+- `bridge build` stops at the first failing stage, so a normalizer error hides generator errors.
+- The CLI entry point is `packages/cli/bin/bridge.mjs` (`dist/index.js` prints nothing).
+- Rebuild TypeScript (`./node_modules/.bin/turbo run build`) before running the CLI after a change.
+- Known edge, not fixed: a `darkTheme:` without `brightness:` is treated as light.
+
+## 9. Prompt to start a session
+    Read docs/handoff/HANDOFF.md, CLAUDE.md and docs/plan/completion-and-launch-plan.md completely.
+    You are continuing FlutterBridge. I am not a programmer: explain in plain words.
+    Work on ONE task at a time from HANDOFF section 7, starting with the first unfinished one.
+    Before changing code, read the files involved and tell me the root cause in two or three sentences.
+    Never invent behaviour: check it against real Flutter and add a test.
+    Run `just ci`, and `just e2e` if the analyzer, compiler, generator or runtime changed.
+    Never say something works unless you ran it; show me the failing output if it does not.
+    Commit on a new branch. Do not push, force-push, publish or delete anything without asking me.
+    When done: update HANDOFF.md (state and next tasks), re-run the viability test, report before and after.

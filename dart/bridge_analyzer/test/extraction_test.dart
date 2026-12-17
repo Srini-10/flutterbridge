@@ -1170,6 +1170,82 @@ class SeededApp extends StatelessWidget {
       expect(hasBaselinePrimary, isFalse, reason: 'colorSchemeSeed: is an explicit choice; the M3 baseline must not override it');
     });
 
+    test('a constant colorSchemeSeed: declares the seed N10 derives the palette from', () async {
+      final Extracted app = await extract('''
+import 'package:flutter/material.dart';
+
+class SeededApp extends StatelessWidget {
+  const SeededApp({super.key, this.accent = Colors.indigo});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF2196F3)),
+      home: const Text('seeded'),
+    );
+  }
+}
+''');
+      expect(
+        app.ofKind('app.Token').any((Map<String, dynamic> t) => t['name'] == 'seed' && t['light'] == '#FF2196F3'),
+        isTrue,
+      );
+    });
+
+    test('a role written beside fromSeed is declared, so it wins over the derived one', () async {
+      final Extracted app = await extract('''
+import 'package:flutter/material.dart';
+
+class SeededApp extends StatelessWidget {
+  const SeededApp({super.key, this.accent = Colors.indigo});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo, primary: const Color(0xFFFF0000))),
+      home: const Text('seeded'),
+    );
+  }
+}
+''');
+      expect(
+        app.ofKind('app.Token').any((Map<String, dynamic> t) => t['role'] == 'primary' && t['light'] == '#FFFF0000'),
+        isTrue,
+      );
+    });
+
+    for (final MapEntry<String, String> refused in <String, String>{
+      'a role that is not a constant': 'primary: accent',
+      'a non-default scheme variant': 'dynamicSchemeVariant: DynamicSchemeVariant.vibrant',
+      'a non-default contrast level': 'contrastLevel: 1.0',
+    }.entries) {
+      test('fromSeed with ${refused.key} derives no palette, and says so', () async {
+        final Extracted app = await extract('''
+import 'package:flutter/material.dart';
+
+class SeededApp extends StatelessWidget {
+  const SeededApp({super.key, this.accent = Colors.indigo});
+
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo, ${refused.value})),
+      home: const Text('seeded'),
+    );
+  }
+}
+''');
+        expect(app.ofKind('app.Token').any((Map<String, dynamic> t) => t['name'] == 'seed'), isFalse);
+        expect(app.result.diagnostics.map((Diagnostic d) => d.message).join(' '), contains('No palette is derived'));
+      });
+    }
+
     test('useMaterial3: false suppresses the baseline', () async {
       final Extracted app = await extract('''
 import 'package:flutter/material.dart';

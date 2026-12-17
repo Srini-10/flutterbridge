@@ -134,6 +134,13 @@ Refused by name: interceptors other than `LogInterceptor`, `FormData`/`Multipart
 `c.withValues(alpha: a)`, `c.withOpacity(a)`, `c.withAlpha(n)` of a constant colour are constants (alpha computed as Flutter does). A class overriding `toString`/`==`/`hashCode`/`call`/`noSuchMethod` is a class
 (`'$box'` and equality honour the override). Identifiers named like `Object.prototype` members work; a class member named `constructor` is refused by name.
 
+## Theme seeds — ADR-0078
+
+`ThemeData(colorSchemeSeed: c)` and `ColorScheme.fromSeed(seedColor: c)` with a compile-time `c` derive the full Material 3 palette, at build time.
+A `darkTheme:` with its own seed gets its own dark palette, and roles written beside `fromSeed` win.
+Refused (the widgets that paint those roles report `BRG3010`): a seed chosen at run time, a written role that is not a constant,
+a `dynamicSchemeVariant` other than `tonalSpot`, a non-default `contrastLevel`.
+
 ## Compatibility contract
 
 Every construct is in exactly one of three classes. Nothing is in a fourth ("works, mostly").

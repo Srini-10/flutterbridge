@@ -17,6 +17,7 @@ library;
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/constant/value.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:bridge_analyzer/src/diagnostics/codes.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter_context.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter_result.dart';
@@ -329,22 +330,10 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     final String? constructor = node.constructorName.name?.name;
     final bool dark = _isDark(node);
 
-    // `ColorScheme.fromSeed(seedColor: …)` — ONE token. N10 derives the other 45 roles from it, using
-    // Material Color Utilities. Deriving them here would invent colours the user never wrote.
+    // `ColorScheme.fromSeed(seedColor: …)` — the seed, plus any role written beside it. N10 derives every
+    // role the author did not write, using Material Color Utilities; a written one wins, as in Flutter.
     if (type == 'ColorScheme' && constructor == MaterialCatalog.seedConstructor) {
-      final Expression? seed = _argument(node, MaterialCatalog.seedProp);
-      final int? colour = seed == null ? null : _colourOf(seed);
-      return colour == null
-          ? const <TokenDeclaration>[]
-          : <TokenDeclaration>[
-              TokenDeclaration(
-                group: 'color',
-                name: 'seed',
-                value: argbHex(colour),
-                at: seed!,
-                isDark: dark,
-              ),
-            ];
+      return _seededScheme(context, node, dark: dark);
     }
 
     final List<TokenDeclaration> tokens = <TokenDeclaration>[];
@@ -363,7 +352,9 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
       tokens.add(
         TokenDeclaration(
           group: 'color',
-          name: name,
+          // `ThemeData(colorSchemeSeed: x)` is `ColorScheme.fromSeed(seedColor: x)` spelled shorter, so it
+          // declares the same token — under its own name N10 would never derive a palette from it.
+          name: type == 'ThemeData' && name == MaterialCatalog.colorSchemeSeedProp ? 'seed' : name,
           value: argbHex(colour),
           at: argument,
           isDark: dark,
@@ -401,6 +392,72 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
       }
     }
     return tokens;
+  }
+
+  /// The tokens of `ColorScheme.fromSeed(...)`.
+  ///
+  /// All or nothing. A palette derived from the seed alone, when the author also asked for a different
+  /// variant or contrast, or wrote a role this adapter cannot evaluate, is a set of **wrong colours with
+  /// no error**. Declaring no seed leaves the roles undefined, so the generator refuses the widgets that
+  /// paint them (BRG3010), and the finding says why.
+  static List<TokenDeclaration> _seededScheme(
+    AdapterContext context,
+    InstanceCreationExpression node, {
+    required bool dark,
+  }) {
+    final List<TokenDeclaration> tokens = <TokenDeclaration>[];
+    for (final Argument argument in node.argumentList.arguments) {
+      if (argument is! NamedArgument) {
+        continue;
+      }
+      final String name = argument.name.lexeme;
+      final Expression expression = argument.argumentExpression;
+      if (name == MaterialCatalog.brightnessProp) {
+        continue;
+      }
+      final bool isSeed = name == MaterialCatalog.seedProp;
+      final int? colour = _colourOf(expression);
+      if (isSeed && colour == null) {
+        return const <TokenDeclaration>[];
+      }
+      // `background` and the other deprecated M2 names are not roles this compiler paints.
+      if (!isSeed && MaterialCatalog.material3BaselineLight.containsKey(name) && colour == null) {
+        return _refuseScheme(context, argument, '`$name:` is not a compile-time colour');
+      }
+      if (name == 'dynamicSchemeVariant' && !expression.toSource().endsWith('.tonalSpot')) {
+        return _refuseScheme(context, argument, 'only the default `tonalSpot` scheme variant is derived');
+      }
+      if (name == 'contrastLevel') {
+        final DartObject? level = expression.computeConstantValue()?.value;
+        if ((level?.toDoubleValue() ?? level?.toIntValue()) != 0) {
+          return _refuseScheme(context, argument, 'only the default contrast level is derived');
+        }
+      }
+      if (colour == null || (!isSeed && !MaterialCatalog.material3BaselineLight.containsKey(name))) {
+        continue;
+      }
+      tokens.add(
+        TokenDeclaration(
+          group: 'color',
+          name: isSeed ? 'seed' : name,
+          value: argbHex(colour),
+          at: isSeed ? expression : argument,
+          isDark: dark,
+          role: isSeed ? null : name,
+        ),
+      );
+    }
+    return tokens.any((TokenDeclaration t) => t.name == 'seed') ? tokens : const <TokenDeclaration>[];
+  }
+
+  static List<TokenDeclaration> _refuseScheme(AdapterContext context, AstNode at, String why) {
+    context.report(
+      Codes.unsupportedSyntax,
+      'No palette is derived from this `ColorScheme.fromSeed`: $why. Deriving it anyway would paint '
+      'colours the app does not have.',
+      at,
+    );
+    return const <TokenDeclaration>[];
   }
 
   /// Whether [node] — a `ThemeData(...)` — uses Material 3.

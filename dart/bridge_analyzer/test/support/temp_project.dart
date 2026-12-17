@@ -308,8 +308,15 @@ class Color {
 
 /// Only `fromSeed` is modelled: it is the constructor that makes N10 derive the Material role set, and the
 /// one an app that wants a themed `Divider` has to use.
+enum DynamicSchemeVariant { tonalSpot, vibrant }
+
 class ColorScheme {
-  const ColorScheme.fromSeed({required this.seedColor}) : primary = null;
+  const ColorScheme.fromSeed({
+    required this.seedColor,
+    this.primary,
+    DynamicSchemeVariant dynamicSchemeVariant = DynamicSchemeVariant.tonalSpot,
+    double contrastLevel = 0.0,
+  });
   const ColorScheme.light({this.primary}) : seedColor = null;
   final Color? seedColor;
   final Color? primary;

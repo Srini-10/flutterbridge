@@ -76,6 +76,16 @@ const MCU_ALIASES: Readonly<Record<string, string>> = {
   onInverseSurface: 'inverseOnSurface',
 };
 
+/** The `material-color-utilities` colour of that name. */
+function dynamicColour(property: string): { getArgb(s: unknown): number } | undefined {
+  return (MaterialDynamicColors as unknown as Record<string, { getArgb(s: unknown): number } | undefined>)[property];
+}
+
+/** What `role` derives to in `scheme`, or `undefined` if the library has no such role. */
+function derivedArgb(role: string, scheme: unknown): number | undefined {
+  return dynamicColour(MCU_ALIASES[role] ?? role)?.getArgb(scheme);
+}
+
 export class N10ThemeTokenize implements Pass {
   readonly id = 'N10';
   readonly name = 'theme-tokenize';
@@ -99,9 +109,12 @@ export class N10ThemeTokenize implements Pass {
       tokens.flatMap((t) => (typeof t.role === 'string' ? [t.role] : [])),
     );
 
-    const source = Hct.fromInt(light);
-    const schemeLight = new SchemeTonalSpot(source, false, 0);
-    const schemeDark = new SchemeTonalSpot(source, true, 0);
+    // A `darkTheme:` with its own seed states its own palette. Deriving the dark half from the light seed
+    // would paint the light theme's hue in dark mode.
+    const ownDarkSeed = typeof seed.dark === 'string';
+    const dark = ownDarkSeed ? argbFromHex(seed.dark as string) : light;
+    const schemeLight = new SchemeTonalSpot(Hct.fromInt(light), false, 0);
+    const schemeDark = new SchemeTonalSpot(Hct.fromInt(Number.isNaN(dark) ? light : dark), true, 0);
 
     const derived: AnyUirNode[] = [];
     let count = 0;
@@ -112,9 +125,7 @@ export class N10ThemeTokenize implements Pass {
       if (stated.has(role)) continue;
 
       const property = MCU_ALIASES[role] ?? role;
-      const dynamic = (
-        MaterialDynamicColors as unknown as Record<string, { getArgb(s: unknown): number } | undefined>
-      )[property];
+      const dynamic = dynamicColour(property);
 
       // Every role the schema declares must derive. A role we could not look up would be a hole in the
       // theme — and a theme with a hole in it still looks like a theme.
@@ -149,6 +160,22 @@ export class N10ThemeTokenize implements Pass {
 
     if (count === 0) return program;
 
+    // A role written only in the light theme is not written in a dark theme that has its own seed: there
+    // Flutter derives it, so the token gets the derived dark value rather than repeating the light one.
+    const completed = !ownDarkSeed
+      ? program.nodes
+      : program.nodes.map((node) => {
+          const token = node as unknown as Record<string, unknown>;
+          if (token.kind !== 'app.Token' || typeof token.role !== 'string' || token.dark !== undefined) {
+            return node;
+          }
+          const value = derivedArgb(token.role, schemeDark);
+          if (value === undefined) return node;
+          const { id: _id, span, ...rest } = token;
+          const content = { ...rest, dark: hexFromArgb(value).toUpperCase() };
+          return { ...content, id: nodeIdOfContent(content), span } as unknown as AnyUirNode;
+        });
+
     context.report({
       code: 'BRG2115',
       severity: 'info',
@@ -159,6 +186,6 @@ export class N10ThemeTokenize implements Pass {
         `Material's tonal-palette algorithm, and the copies would drift (ADR-13).`,
     });
 
-    return Program.of([...program.nodes, ...derived]);
+    return Program.of([...completed, ...derived]);
   }
 }

@@ -126,6 +126,27 @@ describe('N10 — theme tokenize', () => {
     expect(primaries[0]!.light).toBe('#FFAABBCC');
   });
 
+  it('derives the dark half from the dark theme’s own seed', () => {
+    // Expected values are Flutter's: ThemeData(colorSchemeSeed: …), measured on Flutter 3.47.0.
+    const seed = { ...(token('s', 'seed', '#FF2196F3') as unknown as object), dark: '#FFE91E63' } as unknown as AnyUirNode;
+    const tokens = manager().run(Program.of([seed]), options).program.ofKind('app.Token');
+    const primary = tokens.find((t) => t.name === 'primary')!;
+
+    expect([primary.light, primary.dark]).toEqual(['#36618E', '#FFB2BE']);
+  });
+
+  it('gives a role written only in the light theme the dark theme’s own derived value', () => {
+    const seed = { ...(token('s', 'seed', '#FF2196F3') as unknown as object), dark: '#FFE91E63' } as unknown as AnyUirNode;
+    const source = Program.of([seed, token('p', 'primary', '#FFFF0000', 'primary')]);
+
+    const once = manager().run(source, options).program;
+    const primaries = once.ofKind('app.Token').filter((t) => t.role === 'primary');
+
+    expect(primaries).toHaveLength(1);
+    expect([primaries[0]!.light, primaries[0]!.dark]).toEqual(['#FFFF0000', '#FFB2BE']);
+    expect(manager().run(once, options).program.toNdjson()).toBe(once.toNdjson());
+  });
+
   it('derives nothing without a seed', () => {
     const program = Program.of([token('p', 'primaryColor', '#FF112233')]);
 
