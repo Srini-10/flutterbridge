@@ -106,6 +106,12 @@ Done, on `main` (local only, not pushed):
   `MaterialRouteAdapter`, and `ExpressionExtractor` to use `MaterialCatalog.libraries`, and centralized
   `isFrameworkLibrary` in `@bridge/gen-react`. Verified against real `material_ui` `1.14.0` on Flutter `3.47.0`
   and with `catalog.test.ts`, `plugins.test.ts`, and `material_ui_build.test.ts`.
+- Branch `fix/task1-slivers` (local only, built atop `fix/task6-material-ui`, not pushed):
+  implemented Task 1 remainder (Slivers): added `SliverPadding` (`sliver` slot) and `SliverToBoxAdapter`
+  (`child` slot) to `catalog/widgets/material.json`, added `CustomScrollView`, `SliverPadding`,
+  `SliverToBoxAdapter`, and `SliverList` to `@bridge/runtime-react` and `WIDGET_MAP`, and removed them from
+  `unsupported.ts`. Verified with `slivers.test.ts`, `slivers_build.test.ts`, and a real Flutter sliver probe.
+  123 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -127,8 +133,9 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 57** (ADR/schema-gated items): slivers (`CustomScrollView`/`SliverPadding`),
-   `SnackBar`, `AnimatedBuilder`.
+1. **The rest of the 57** (ADR/schema-gated items): `CustomScrollView`/`SliverPadding`/`SliverToBoxAdapter`/`SliverList`
+   (done on `fix/task1-slivers`), `SnackBar` (already supported via ADR-0030), `AnimatedBuilder` (and remaining
+   advanced slivers `SliverGrid`/`SliverAppBar`).
 2. **Override system** (done on `fix/task2-override-system`, P1 / decision D2).
 3. **Preview mode** (done on `fix/task3-preview-mode`, decision D3, ADR-0079).
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).

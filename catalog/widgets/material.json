@@ -386,6 +386,18 @@
       "childrenProp": "children"
     },
     {
+      "name": "SliverPadding",
+      "slots": [
+        "sliver"
+      ]
+    },
+    {
+      "name": "SliverToBoxAdapter",
+      "slots": [
+        "child"
+      ]
+    },
+    {
       "name": "MultiSliver",
       "childrenProp": "children"
     },

@@ -172,17 +172,9 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
       'indexes `items` expands into a `ui.List` like the other two',
   },
 
-  // ── The sliver protocol ──
-  CustomScrollView: {
-    capability: 'the sliver protocol — a scroll view whose children are viewport-aware',
-    owner: 'adr',
-    workaround: 'a `ListView` or `SingleChildScrollView` covers a non-sliver scroll',
-  },
-  SliverList: { capability: 'the sliver protocol', owner: 'adr' },
+  // ── The sliver protocol (remaining advanced slivers) ──
   SliverGrid: { capability: 'the sliver protocol', owner: 'adr' },
   SliverAppBar: { capability: 'the sliver protocol, plus a collapsing app bar', owner: 'adr' },
-  SliverPadding: { capability: 'the sliver protocol', owner: 'adr' },
-  SliverToBoxAdapter: { capability: 'the sliver protocol', owner: 'adr' },
   NestedScrollView: { capability: 'the sliver protocol, plus coordinated scroll positions', owner: 'adr' },
 
   // ── Animation: the *explicit* family, which is a different capability from the implicit one ──

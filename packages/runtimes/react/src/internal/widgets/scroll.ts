@@ -440,3 +440,78 @@ export function CarouselView(props: CarouselViewProps): ReactElement {
     ),
   );
 }
+
+/** Props for {@link CustomScrollView}. */
+export interface CustomScrollViewProps {
+  /** Which way the viewport scrolls. Defaults to `vertical`, as in Flutter. */
+  readonly scrollDirection?: Axis;
+  /** Whether the scroll view scrolls in the reading direction's reverse. */
+  readonly reverse?: boolean;
+  /** Whether the extent is determined by the slivers rather than the viewport. */
+  readonly shrinkWrap?: boolean;
+  /** The sliver children (`slivers:` in Flutter). */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `CustomScrollView`, rendered as a scrollable flex container stretching its slivers. */
+export function CustomScrollView(props: CustomScrollViewProps): ReactElement {
+  const style: CSSProperties = {
+    ...viewportStyle(props),
+    alignItems: 'stretch',
+  };
+  return createElement('div', { style }, props.children);
+}
+
+/** Props for {@link SliverPadding}. */
+export interface SliverPaddingProps {
+  /** The inset around [sliver]. */
+  readonly padding?: EdgeInsets;
+  /** The child sliver. */
+  readonly sliver?: ReactNode;
+}
+
+/** Flutter's `SliverPadding`, applying [padding] around a sliver. */
+export function SliverPadding(props: SliverPaddingProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexShrink: 0,
+    ...(props.padding === undefined ? {} : edgeInsetsStyle(props.padding, 'padding')),
+  };
+  return createElement('div', { style }, props.sliver);
+}
+
+/** Props for {@link SliverToBoxAdapter}. */
+export interface SliverToBoxAdapterProps {
+  /** The box widget adapted into a sliver slot. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `SliverToBoxAdapter`, wrapping a single box widget inside a `CustomScrollView`. */
+export function SliverToBoxAdapter(props: SliverToBoxAdapterProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexShrink: 0,
+  };
+  return createElement('div', { style }, props.child);
+}
+
+/** Props for {@link SliverList}. */
+export interface SliverListProps {
+  /** The sliver's box children. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `SliverList`, stacking its children along the scroll axis. */
+export function SliverList(props: SliverListProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexShrink: 0,
+  };
+  return createElement('div', { style }, props.children);
+}

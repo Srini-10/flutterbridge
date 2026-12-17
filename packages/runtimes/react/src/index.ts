@@ -441,6 +441,14 @@ export {
   type PageViewProps,
   CarouselView,
   type CarouselViewProps,
+  CustomScrollView,
+  type CustomScrollViewProps,
+  SliverPadding,
+  type SliverPaddingProps,
+  SliverToBoxAdapter,
+  type SliverToBoxAdapterProps,
+  SliverList,
+  type SliverListProps,
 } from './internal/widgets/scroll.js';
 
 // ── Material components (M4-D) ────────────────────────────────────────────────────────────────────

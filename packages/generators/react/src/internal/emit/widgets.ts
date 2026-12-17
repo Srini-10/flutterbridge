@@ -523,6 +523,23 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     slots: { child: 'child' },
     enums: { scrollDirection: AXIS },
   },
+  CustomScrollView: {
+    component: 'CustomScrollView',
+    props: { scrollDirection: 'scrollDirection', reverse: 'reverse', shrinkWrap: 'shrinkWrap' },
+    enums: { scrollDirection: AXIS },
+  },
+  SliverPadding: {
+    component: 'SliverPadding',
+    props: { padding: 'padding' },
+    slots: { sliver: 'sliver' },
+  },
+  SliverToBoxAdapter: {
+    component: 'SliverToBoxAdapter',
+    slots: { child: 'child' },
+  },
+  SliverList: {
+    component: 'SliverList',
+  },
   Flex: {
     component: 'Flex',
     props: {

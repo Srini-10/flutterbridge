@@ -30,6 +30,8 @@ const WIDGETS: readonly WidgetSpec[] = [
   { name: "Table", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "CustomScrollView", library: LIBRARY, libraries: LIBRARIES, childrenProp: "slivers" },
   { name: "SliverList", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
+  { name: "SliverPadding", library: LIBRARY, libraries: LIBRARIES, slots: ["sliver"] },
+  { name: "SliverToBoxAdapter", library: LIBRARY, libraries: LIBRARIES, slots: ["child"] },
   { name: "MultiSliver", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "DefaultTextStyle", library: LIBRARY, libraries: LIBRARIES, slots: ["child"] },
   { name: "BackButton", library: LIBRARY, libraries: LIBRARIES },
