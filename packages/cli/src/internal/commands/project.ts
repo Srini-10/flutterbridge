@@ -506,6 +506,7 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
 
   const overrides = discoverOverrides(project.root);
 
+  const preview = args.flags.get('preview') === true;
   const programView = programOf(nodes);
   const context: GeneratorContext = {
     program: programView,
@@ -516,11 +517,12 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
     },
     diagnostics: [],
     ...(overrides.length > 0 ? { overrides } : {}),
+    ...(preview ? { preview: true } : {}),
     report: (diagnostic) => reported.push(diagnostic),
   };
 
   const { files } = generator.generate(context);
-  const out = at(project, project.config.out);
+  const out = preview ? join(project.root, 'bridge-preview') : at(project, project.config.out);
 
   if (files.length > 0) {
     for (const file of files) materialise(out, file);
@@ -605,6 +607,7 @@ function summarise(
   args: Args,
   program?: ReturnType<typeof programOf>,
 ): { output: string; exitCode: number } {
+  const preview = args.flags.get('preview') === true;
   const errors = reported.filter((d) => d.severity === 'error');
   const visible = reported.filter((d) => atLeast(d.severity, project.config.diagnostics.level));
 
@@ -615,13 +618,21 @@ function summarise(
         diagnostics: visible,
         counts: counts(reported),
       }),
-      exitCode: errors.length > 0 ? 1 : 0,
+      exitCode: errors.length > 0 && !preview ? 1 : 0,
     };
   }
 
   const lines: string[] = [];
   for (const diagnostic of visible) lines.push(render(diagnostic));
   if (lines.length > 0) lines.push('');
+
+  if (preview) {
+    lines.push(`${green(`wrote ${files.length} preview file(s)`)} ${dim(`to ${shown(project, out)}`)}`);
+    if (errors.length > 0 && program !== undefined) {
+      lines.push(formatOverrideReport(collectOverrideGaps(errors, program)));
+    }
+    return { output: lines.join('\n'), exitCode: 0 };
+  }
 
   if (errors.length > 0) {
     lines.push(

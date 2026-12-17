@@ -158,6 +158,8 @@ export interface EmitScope {
   isRiverpodHoistRefused?(id: NodeId): boolean;
   /** User-authored overrides discovered in `bridge/overrides/`. */
   readonly overrides?: OverrideTable;
+  /** Opt-in preview mode (Decision D3, ADR-0079): emit placeholders instead of failing the build. */
+  readonly preview?: boolean;
   /**
    * The local expression that reads a signal declared by `id`, if one is in scope.
    *

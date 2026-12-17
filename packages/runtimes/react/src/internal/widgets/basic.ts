@@ -612,3 +612,38 @@ export function FractionalTranslation(props: FractionalTranslationProps): ReactE
   };
   return createElement('div', { style }, props.child);
 }
+
+/** Props for {@link BridgePreviewPlaceholder}. */
+export interface BridgePreviewPlaceholderProps {
+  /** Human-readable name of the untranslated construct. */
+  readonly label: string;
+  /** Diagnostic code, e.g. `BRG3001`. */
+  readonly code: string;
+}
+
+/**
+ * Striped placeholder box emitted only by `bridge build --preview` (ADR-0079) for refused UI nodes.
+ */
+export function BridgePreviewPlaceholder(props: BridgePreviewPlaceholderProps): ReactElement {
+  return createElement(
+    'div',
+    {
+      'data-bridge-preview-placeholder': props.code,
+      style: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '8px 12px',
+        margin: 2,
+        border: '1.5px dashed #b45309',
+        borderRadius: 6,
+        backgroundImage:
+          'repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.14), rgba(245, 158, 11, 0.14) 8px, rgba(245, 158, 11, 0.04) 8px, rgba(245, 158, 11, 0.04) 16px)',
+        color: '#78350f',
+        fontSize: 12,
+        fontFamily: 'monospace',
+      } satisfies CSSProperties,
+    },
+    `Not translated: ${props.label} (${props.code})`,
+  );
+}

@@ -1467,6 +1467,7 @@ function childScope(
     node: parent.node.bind(parent),
     ...(parent.renderWidget === undefined ? {} : { renderWidget: parent.renderWidget }),
     ...(parent.overrides === undefined ? {} : { overrides: parent.overrides }),
+    ...(parent.preview === true ? { preview: true } : {}),
     ...(parent.hasNestedScaffoldMessenger === undefined
       ? {}
       : { hasNestedScaffoldMessenger: parent.hasNestedScaffoldMessenger }),
@@ -1693,7 +1694,9 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
           'inventing either is exactly what a generator must not do (BRG2104 says the same upstream).',
         idOf(node),
       );
-      return 'null';
+      return scope.preview === true
+        ? previewPlaceholder('ui.Async', GeneratorDiagnosticCode.IncompleteAsync, module)
+        : 'null';
     }
 
     case 'ui.Component': {
@@ -1715,7 +1718,9 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
           `(INV-4). It needs an override.${opaqueReasonSuffix(reason)}`,
         idOf(node),
       );
-      return 'null';
+      return scope.preview === true
+        ? previewPlaceholder(source, GeneratorDiagnosticCode.OpaqueConstruct, module)
+        : 'null';
     }
 
     case 'ui.SlotRef':
@@ -1725,7 +1730,9 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
         `\`${kindOf(node)}\` is not supported by M3-B's minimal surface`,
         idOf(node),
       );
-      return 'null';
+      return scope.preview === true
+        ? previewPlaceholder('ui.SlotRef', GeneratorDiagnosticCode.UnsupportedExpression, module)
+        : 'null';
 
     case 'ui.OverrideRef': {
       const anchor = typeof node['anchor'] === 'string' ? node['anchor'] : undefined;
@@ -1743,7 +1750,9 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
         `\`ui.OverrideRef\`${anchor === undefined ? '' : ` (${anchor})`} has no matching file in \`bridge/overrides/\``,
         idOf(node),
       );
-      return 'null';
+      return scope.preview === true
+        ? previewPlaceholder(anchor ?? 'ui.OverrideRef', GeneratorDiagnosticCode.UnsupportedExpression, module)
+        : 'null';
     }
 
     default:
@@ -1755,6 +1764,12 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
       );
       return 'null';
   }
+}
+
+/** Emits a striped placeholder box for an untranslated UI node in `--preview` mode (ADR-0079). */
+function previewPlaceholder(label: string, code: string, module: ModuleBuilder): string {
+  const Placeholder = useRuntime(module, 'BridgePreviewPlaceholder');
+  return `<${Placeholder} label={${stringLiteral(label)}} code={${stringLiteral(code)}} />`;
 }
 
 /** Emits a `ui.Element` as a runtime component. */
@@ -1803,7 +1818,9 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
   const constructorMissing = qualifiedMissingCapabilityOf(widgetName, constructorName);
   if (constructorMissing !== undefined) {
     reportMissingCapability(spelling, constructorMissing, node, scope);
-    return 'null';
+    return scope.preview === true
+      ? previewPlaceholder(spelling, GeneratorDiagnosticCode.UnsupportedCapability, module)
+      : 'null';
   }
 
   if (mapping === undefined) {
@@ -1811,7 +1828,9 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
 
     if (missing !== undefined) {
       reportMissingCapability(spelling, missing, node, scope);
-      return 'null';
+      return scope.preview === true
+        ? previewPlaceholder(spelling, GeneratorDiagnosticCode.UnsupportedCapability, module)
+        : 'null';
     }
 
     scope.report(
@@ -1823,7 +1842,9 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
         `catalog entry and a mapping. Supported today: ${supportedWidgetNames().join(', ')}.`,
       idOf(node),
     );
-    return 'null';
+    return scope.preview === true
+      ? previewPlaceholder(spelling, GeneratorDiagnosticCode.UnmappedWidget, module)
+      : 'null';
   }
 
   checkCapabilities(widgetName, mapping, node, scope);

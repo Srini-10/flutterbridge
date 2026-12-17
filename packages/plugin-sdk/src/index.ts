@@ -229,6 +229,12 @@ export interface GeneratorContext {
   /** User-authored overrides from `bridge/overrides/`, if any. */
   readonly overrides?: readonly OverrideEntry[];
 
+  /**
+   * Opt-in preview mode (Decision D3, ADR-0079): emit striped placeholder boxes for refused UI
+   * nodes and return files even when errors were reported. Normal builds leave this false.
+   */
+  readonly preview?: boolean;
+
   /** Records a finding. A generator reports; it does not throw for anything the input did. */
   report(diagnostic: Diagnostic): void;
 }

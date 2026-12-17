@@ -131,7 +131,10 @@ export async function build(from: string, args: Args): Promise<{ output: string;
   if (project.config.build.typecheck) {
     step('typechecking');
     started = Date.now();
-    const out = join(project.root, project.config.out);
+    const out =
+      args.flags.get('preview') === true
+        ? join(project.root, 'bridge-preview')
+        : join(project.root, project.config.out);
 
     // ## Why an uninstalled project is skipped rather than failed
     //

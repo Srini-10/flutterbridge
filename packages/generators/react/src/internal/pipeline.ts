@@ -423,7 +423,7 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
   // It is checked here rather than at each emitter because the diagnostics are the point: a caller wants the
   // whole list, not the first failure.
   const produced = reported.filter((diagnostic) => diagnostic.severity === 'error');
-  if (produced.length > 0) {
+  if (produced.length > 0 && context.preview !== true) {
     const codes = [...new Set(produced.map((diagnostic) => diagnostic.code))].sort();
     report(
       GeneratorDiagnosticCode.ProgramNotFitToGenerate,
@@ -760,6 +760,7 @@ function rootScope(
     module: new ModuleBuilder('<none>'),
     report,
     overrides,
+    ...(context.preview === true ? { preview: true } : {}),
     themeRoles,
     storeMembers: storeMemberInfo,
     storeExports: storeExportInfo,

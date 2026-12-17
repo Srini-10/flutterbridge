@@ -78,7 +78,14 @@ Done, on `main` (local only, not pushed):
   declaration/`ui.OverrideRef`/`ui.Opaque`/`logic.OpaqueExpr` override resolution in `@bridge/gen-react`
   (stopping cascades by skipping overridden declarations), `bridge build --report`, and
   `bridge overrides scaffold`. Verified with generator build-proof (`override_system.test.ts`), CLI tests
-  (`overrides.test.ts`), and `bridge generate --report` on `material_3_demo`. 117 widgets compile now.
+  (`overrides.test.ts`), and `bridge generate --report` on `material_3_demo`.
+- Branch `fix/task3-preview-mode` (local only, built atop `fix/task2-override-system`, not pushed):
+  implemented Task 3 (Preview mode, Decision D3, `docs/adr/0079-preview-mode.md`): added `--preview` to
+  `bridge build` and `bridge generate`, writing preview projects to `bridge-preview/` with striped
+  `BridgePreviewPlaceholder` boxes (`"Not translated: <name> (BRG3xxx)"`) for refused UI nodes plus the
+  override gap report, while keeping normal `bridge build` strict ("writes nothing on error"). Verified with
+  `preview_placeholder.test.ts`, `preview_mode.test.ts`, and `bridge generate --preview` on `material_3_demo`.
+  117 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -102,7 +109,7 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 1. **The rest of the 101** (ADR/schema-gated items): slivers (`CustomScrollView`/`SliverPadding`),
    `SnackBar`, `AnimatedBuilder`. (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (done on `fix/task2-override-system`, P1 / decision D2).
-3. **Preview mode** (decision D3, needs an ADR).
+3. **Preview mode** (done on `fix/task3-preview-mode`, decision D3, ADR-0079).
 4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).
 5. Adapters: provider, http, shared_preferences, url_launcher, intl (P2-3). Then Riverpod remainder.
 6. `package:material_ui` support (P0-5): newest Flutter samples use it; needs a newer SDK. Unverified.
