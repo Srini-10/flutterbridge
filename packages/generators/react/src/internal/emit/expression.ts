@@ -446,7 +446,12 @@ function sdkTypeOf(type: Node | undefined): string | undefined {
   return rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
 }
 
-const CONTROLLER_MEMBERS: Readonly<Record<'TextEditingController' | 'FocusNode', { readonly props: ReadonlySet<string>; readonly methods: ReadonlySet<string>; readonly summary: string }>> = {
+const CONTROLLER_MEMBERS: Readonly<
+  Record<
+    'TextEditingController' | 'FocusNode' | 'MenuController',
+    { readonly props: ReadonlySet<string>; readonly methods: ReadonlySet<string>; readonly summary: string }
+  >
+> = {
   TextEditingController: {
     props: new Set(['text']),
     methods: new Set(['clear', 'dispose']),
@@ -457,13 +462,18 @@ const CONTROLLER_MEMBERS: Readonly<Record<'TextEditingController' | 'FocusNode',
     methods: new Set(['requestFocus', 'unfocus', 'dispose']),
     summary: '`hasFocus`, `requestFocus()`, `unfocus()`, and `dispose()`',
   },
+  MenuController: {
+    props: new Set(['isOpen']),
+    methods: new Set(['open', 'close']),
+    summary: '`isOpen`, `open()`, and `close()`',
+  },
 };
 
 /**
- * Whether `type` is a Flutter controller/focus handle mirrored by `@bridge/runtime-react`'s `input.ts`
- * (`TextEditingController` or `FocusNode`), checked by resolved library + class name.
+ * Whether `type` is a Flutter controller/focus handle mirrored by `@bridge/runtime-react`
+ * (`TextEditingController`, `FocusNode`, or `MenuController`), checked by resolved library + class name.
  */
-function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'FocusNode' | undefined {
+function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'FocusNode' | 'MenuController' | undefined {
   const library = type?.['library'];
   const rawName = type?.['name'];
   if (typeof library !== 'string' || typeof rawName !== 'string') return undefined;
@@ -479,6 +489,14 @@ function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'Fo
     (library === 'package:flutter/src/widgets/focus_manager.dart' || library === 'package:flutter/material.dart')
   ) {
     return 'FocusNode';
+  }
+  if (
+    baseName === 'MenuController' &&
+    (library === 'package:flutter/src/widgets/raw_menu_anchor.dart' ||
+      library === 'package:flutter/src/material/menu_anchor.dart' ||
+      library === 'package:flutter/material.dart')
+  ) {
+    return 'MenuController';
   }
   return undefined;
 }

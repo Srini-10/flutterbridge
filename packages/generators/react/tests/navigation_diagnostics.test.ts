@@ -208,7 +208,8 @@ describe('M6-E — the capability registry is well formed (Phase 3)', () => {
     // `AlertDialog` is deliberately absent from this list (M9-D): the schema blocker ADR-0025 D2 named is
     // closed for exactly this destination now (`app.RouteTransition.inline`), so it is a real `WIDGET_MAP`
     // entry, not a registry entry — `unsupported.ts`'s own comment at its old position explains why.
-    const routeOverlays = ['showDialog', 'showModalBottomSheet', 'showMenu', 'PopupMenuButton'];
+    // `AlertDialog` (M9-D) and `PopupMenuButton` are real `WIDGET_MAP` entries now, not registry blocks.
+    const routeOverlays = ['showDialog', 'showModalBottomSheet', 'showMenu'];
     for (const key of routeOverlays) {
       const entry = MISSING_CAPABILITIES[key];
       expect(entry, `${key} is missing from the registry`).toBeDefined();

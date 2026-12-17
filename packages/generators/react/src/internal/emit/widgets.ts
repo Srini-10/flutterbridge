@@ -788,6 +788,88 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     },
     roles: ['onSurface', 'onSurfaceVariant', 'outline', 'primary', 'error'],
   },
+  PopupMenuButton: {
+    component: 'PopupMenuButton',
+    props: {
+      itemBuilder: 'itemBuilder',
+      initialValue: 'initialValue',
+      onOpened: 'onOpened',
+      onSelected: 'onSelected',
+      onCanceled: 'onCanceled',
+      tooltip: 'tooltip',
+      enabled: 'enabled',
+    },
+    slots: {
+      icon: 'icon',
+      child: 'child',
+    },
+    roles: ['surface', 'onSurface', 'outlineVariant'],
+  },
+  PopupMenuItem: {
+    component: 'PopupMenuItem',
+    props: {
+      value: 'value',
+      onTap: 'onTap',
+      enabled: 'enabled',
+      height: 'height',
+    },
+    slots: {
+      child: 'child',
+    },
+    roles: ['onSurface'],
+  },
+  PopupMenuDivider: {
+    component: 'PopupMenuDivider',
+    props: {
+      height: 'height',
+    },
+    roles: ['outlineVariant'],
+  },
+  MenuAnchor: {
+    component: 'MenuAnchor',
+    props: {
+      controller: 'controller',
+      builder: 'builder',
+      onOpen: 'onOpen',
+      onClose: 'onClose',
+      crossAxisUnconstrained: 'crossAxisUnconstrained',
+      useRootOverlay: 'useRootOverlay',
+      animated: 'animated',
+    },
+    slots: {
+      child: 'child',
+    },
+    roles: ['surface', 'outlineVariant'],
+  },
+  MenuItemButton: {
+    component: 'MenuItemButton',
+    props: {
+      onPressed: 'onPressed',
+      closeOnActivate: 'closeOnActivate',
+      autofocus: 'autofocus',
+    },
+    slots: {
+      child: 'child',
+      leadingIcon: 'leadingIcon',
+      trailingIcon: 'trailingIcon',
+    },
+    roles: ['onSurface'],
+  },
+  SubmenuButton: {
+    component: 'SubmenuButton',
+    props: {
+      controller: 'controller',
+      onOpen: 'onOpen',
+      onClose: 'onClose',
+    },
+    slots: {
+      child: 'child',
+      leadingIcon: 'leadingIcon',
+      trailingIcon: 'trailingIcon',
+      submenuIcon: 'submenuIcon',
+    },
+    roles: ['surface', 'onSurface', 'outlineVariant'],
+  },
   PreferredSize: {
     component: 'PreferredSize',
     props: { preferredSize: 'preferredSize' },

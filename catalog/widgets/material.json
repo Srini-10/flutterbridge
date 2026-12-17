@@ -405,6 +405,47 @@
       ]
     },
     {
+      "name": "PopupMenuButton",
+      "slots": [
+        "icon",
+        "child"
+      ]
+    },
+    {
+      "name": "PopupMenuItem",
+      "slots": [
+        "child"
+      ]
+    },
+    {
+      "name": "PopupMenuDivider"
+    },
+    {
+      "name": "MenuAnchor",
+      "childrenProp": "menuChildren",
+      "slots": [
+        "child"
+      ]
+    },
+    {
+      "name": "MenuItemButton",
+      "slots": [
+        "child",
+        "leadingIcon",
+        "trailingIcon"
+      ]
+    },
+    {
+      "name": "SubmenuButton",
+      "childrenProp": "menuChildren",
+      "slots": [
+        "child",
+        "leadingIcon",
+        "trailingIcon",
+        "submenuIcon"
+      ]
+    },
+    {
       "name": "Dialog",
       "slots": [
         "child"

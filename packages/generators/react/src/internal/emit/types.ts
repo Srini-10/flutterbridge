@@ -61,6 +61,9 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/material.dart#TextEditingController', 'TextEditingController'],
   ['package:flutter/src/widgets/focus_manager.dart#FocusNode', 'FocusNode'],
   ['package:flutter/material.dart#FocusNode', 'FocusNode'],
+  ['package:flutter/src/widgets/raw_menu_anchor.dart#MenuController', 'MenuController'],
+  ['package:flutter/src/material/menu_anchor.dart#MenuController', 'MenuController'],
+  ['package:flutter/material.dart#MenuController', 'MenuController'],
 ]);
 
 /**

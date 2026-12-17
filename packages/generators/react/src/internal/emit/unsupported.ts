@@ -314,11 +314,8 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
       'a `MaterialBanner` placed in the tree is a persistent message and renders; what has no equivalent is ' +
       'the transient overlay a call puts on screen',
   },
-  PopupMenuButton: { capability: OVERLAY_ROUTE, owner: 'schema' },
-  // `AlertDialog` is gone from this table (M9-D): it is a real `WIDGET_MAP` entry now, reached wherever
-  // an `app.RouteTransition.inline` destination is — `DialogHost`'s own child, never an ordinary tree
-  // position. `PopupMenuButton` and the overlay-opener calls below remain here; only the one destination
-  // this milestone's own evidence covers (`showDialog` → `AlertDialog`) is unblocked.
+  // `AlertDialog` (M9-D) and `PopupMenuButton` (self-contained popup menu widget) are real `WIDGET_MAP`
+  // entries now; the imperative overlay-opener calls below remain here until `logic.Navigate` lands.
   SnackBarAction: { capability: OVERLAY_MESSENGER, owner: 'adr' },
 
   // The **calls** that open a route overlay. Widget names alone never matched these: a program writes

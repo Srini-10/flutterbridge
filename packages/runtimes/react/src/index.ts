@@ -768,6 +768,21 @@ export {
 
 export { dartIs, dartRuntimeType, touchAfter } from './internal/core/dart_is.js';
 export { DartDateTime, DartDeepCollectionEquality, DartTimer } from './internal/core/dart_time.js';
+export {
+  MenuAnchor,
+  MenuController,
+  MenuItemButton,
+  PopupMenuButton,
+  PopupMenuDivider,
+  PopupMenuItem,
+  SubmenuButton,
+  type MenuAnchorProps,
+  type MenuItemButtonProps,
+  type PopupMenuButtonProps,
+  type PopupMenuDividerProps,
+  type PopupMenuItemProps,
+  type SubmenuButtonProps,
+} from './internal/widgets/menu.js';
 export { DartStringBuffer } from './internal/core/dart_string_buffer.js';
 export {
   DartArgumentError,

@@ -57,7 +57,13 @@ Done, on `main` (local only, not pushed):
   `FractionalTranslation` (and `Offset.zero` + `dart:ui#Offset` in `SDK_VALUE_TYPES`), `Clipboard.setData` +
   `ClipboardData`, nullable plain-enum `.name` lowering, and fixed `widget_extractor.dart` so non-widget-typed
   parameters (such as `DropdownMenu.inputDecorationTheme`) stay in `props` instead of becoming slots. Checked
-  against real Flutter (`fixtures/apps/radio_translation_clipboard`). 109 widgets compile now.
+  against real Flutter (`fixtures/apps/radio_translation_clipboard`).
+- Branch `fix/task1-popup-menu-anchor` (local only, built atop `fix/task1-radio-translation-clipboard`, not pushed):
+  added `PopupMenuButton`, `PopupMenuItem`, `PopupMenuDivider`, `MenuAnchor`, `MenuItemButton`, `SubmenuButton`,
+  and `MenuController` (`isOpen`, `open()`, `close()`), updated `_isWidgetBuilder` in `widget_extractor.dart` so
+  widget-list builders like `PopupMenuButton.itemBuilder` extract item widgets as `logic.WidgetExpr`, and removed
+  `PopupMenuButton` from `MISSING_CAPABILITIES`. Checked against real Flutter (`fixtures/apps/popup_menu_anchor`).
+  115 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -72,14 +78,13 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
   in place of `_useLightMode` in `lib/main.dart` → 321 generator errors.
 - Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → 131 errors
   (`fix/task1-controls-and-wrappers`) → 128 errors (`fix/task1-dialogs-focus-controllers`) → 125 errors
-  (`fix/task1-menus-back-textstyle`) → **117 errors, 15 root causes** (`fix/task1-radio-translation-clipboard`:
-  `FractionalTranslation` 2→0, `RadioGroup` 1→0, `Clipboard.setData` 1→0, `DropdownMenu.inputDecorationTheme` 1→0,
-  plus 3 downstream/cascade errors cleared).
+  (`fix/task1-menus-back-textstyle`) → 117 errors (`fix/task1-radio-translation-clipboard`) → **113 errors,
+  15 root causes** (`fix/task1-popup-menu-anchor`: `PopupMenuButton` 2→0, `MenuAnchor` 2→0).
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 117.** Continue burning down the remaining non-theme causes in `material_3_demo`:
-   `SearchController`/`SearchAnchor`, `PopupMenuButton`, `MenuAnchor`, slivers (`CustomScrollView`/`SliverPadding`),
+1. **The rest of the 113.** Continue burning down the remaining non-theme causes in `material_3_demo`:
+   `SearchController`/`SearchAnchor`, slivers (`CustomScrollView`/`SliverPadding`),
    `CarouselView`, `SnackBar`, `AnimatedBuilder`. (`Theme.of`/`displayColor`/`Brightness` and
    `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.

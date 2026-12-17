@@ -224,13 +224,14 @@ final class WidgetExtractor {
     return library != null && !registry.isFrameworkLibrary(library);
   }
 
-  /// Whether [value] is a closure written at the call site whose result is a widget.
+  /// Whether [value] is a closure written at the call site whose result is a widget or widget list.
   bool _isWidgetBuilder(Expression value) {
     if (value is! FunctionExpression) {
       return false;
     }
     final DartType? type = value.staticType;
-    return type is FunctionType && registry.recogniseWidget(context, type.returnType).isWidget;
+    return type is FunctionType &&
+        (registry.recogniseWidget(context, type.returnType).isWidget || _isWidgetList(type.returnType));
   }
 
   /// A widget-typed `switch` expression as `ui.Nodes`: each arm's value is a `logic.WidgetExpr`.
