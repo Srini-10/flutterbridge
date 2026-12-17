@@ -34,6 +34,22 @@ import { parseColor, type Rgba } from './color.js';
 /** Which of a token's two values resolves. The runtime form of Flutter's `Brightness`. */
 export type Brightness = 'light' | 'dark';
 
+/** Flutter's `Brightness`, as a value. */
+export const Brightness: Readonly<Record<Brightness, Brightness>> = Object.freeze({
+  light: 'light',
+  dark: 'dark',
+});
+
+/** How a `MaterialApp` chooses its brightness — Flutter's `ThemeMode`. */
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+/** Flutter's `ThemeMode`, as a value. */
+export const ThemeMode: Readonly<Record<ThemeMode, ThemeMode>> = Object.freeze({
+  system: 'system',
+  light: 'light',
+  dark: 'dark',
+});
+
 /** A token's family, mirroring `app.Token.group`. */
 export type TokenGroup = 'color' | 'typography' | 'space' | 'radius' | 'shadow' | 'motion';
 

@@ -157,15 +157,18 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
     const snackbarHostLocal = declareSnackbarHost(component, module, withRiverpodWatches);
     const withSnackbarHost: EmitScope =
       snackbarHostLocal === undefined ? withRiverpodWatches : { ...withRiverpodWatches, snackbarHostLocal };
+    const themeLocal = declareThemeHost(component, module, withSnackbarHost);
+    const withThemeHost: EmitScope =
+      themeLocal === undefined ? withSnackbarHost : { ...withSnackbarHost, themeLocal };
     // Every inline route-overlay destination (M9-D) this component reaches, declared and rendered here
     // — before the tree that shows one, for the same rules-of-hooks reason `router`/`mounted` are.
-    const { refs: dialogRefs, hosts: dialogHosts } = declareDialogHosts(component, module, withSnackbarHost);
+    const { refs: dialogRefs, hosts: dialogHosts } = declareDialogHosts(component, module, withThemeHost);
     const withDialogs: EmitScope =
       dialogRefs.size === 0
-        ? withSnackbarHost
+        ? withThemeHost
         : {
-            ...withSnackbarHost,
-            dialogRefFor: (id: NodeId) => dialogRefs.get(id) ?? withSnackbarHost.dialogRefFor?.(id),
+            ...withThemeHost,
+            dialogRefFor: (id: NodeId) => dialogRefs.get(id) ?? withThemeHost.dialogRefFor?.(id),
           };
     // This component's own locally-owned store instances (ADR-27), before store *consumption* — a
     // `.member` access on one of these must never also trigger `declareStoreConsumption`'s `useStore()`
@@ -605,6 +608,23 @@ function declareSnackbarHost(component: Node, module: ModuleBuilder, scope: Emit
   const useSnackbarHost = useRuntime(module, 'useSnackbarHost');
   const local = 'snackbarHost';
   module.line(`const ${local} = ${useSnackbarHost}();`);
+  module.line();
+  return local;
+}
+
+function isThemeOfCall(node: Node): boolean {
+  if (node['kind'] !== 'logic.Call') return false;
+  const callee = node['callee'] as Node | undefined;
+  return callee?.['kind'] === 'logic.Ref' && callee['name'] === 'Theme.of';
+}
+
+function declareThemeHost(component: Node, module: ModuleBuilder, scope: EmitScope): string | undefined {
+  if (!componentReaches(component, scope, isThemeOfCall)) return undefined;
+  const useTheme = useRuntime(module, 'useTheme');
+  const useSignal = useRuntime(module, 'useSignal');
+  const local = '_theme';
+  module.line(`const ${local} = ${useTheme}();`);
+  module.line(`${useSignal}(${local}.brightness);`);
   module.line();
   return local;
 }
@@ -1455,6 +1475,7 @@ function childScope(
     // (`declareSnackbarHost`), and a recognized call reached from any nested scope must resolve to that
     // same host, never a second one.
     ...(parent.snackbarHostLocal === undefined ? {} : { snackbarHostLocal: parent.snackbarHostLocal }),
+    ...(parent.themeLocal === undefined ? {} : { themeLocal: parent.themeLocal }),
     // Same reasoning again, for `ref.watch`/`ref.listen` hoisting (ADR-0048, extended to Riverpod) —
     // declared once per component (`declareRiverpodWatches`/`declareRiverpodListens`), and any nested scope
     // (a `ui.Cond` branch, a `ui.List` template) reading the identical call-site id must resolve to the same

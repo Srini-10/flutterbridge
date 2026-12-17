@@ -1,0 +1,49 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:runtime_theme/main.dart';
+
+final Map<String, Widget Function()> widgets = <String, Widget Function()>{
+  'RuntimeThemeDemo': () => const RuntimeThemeDemo(),
+};
+
+List<String> outputs(WidgetTester tester) => <String>[
+      for (final Text t in tester.widgetList<Text>(find.byType(Text)))
+        if ((t.data ?? '').startsWith('> ')) t.data!,
+    ];
+
+void main() {
+  final Map<String, dynamic> scripts = jsonDecode(
+    File('test/scenarios.json').readAsStringSync(),
+  ) as Map<String, dynamic>;
+  final Map<String, List<List<String>>> recorded =
+      <String, List<List<String>>>{};
+
+  for (final MapEntry<String, dynamic> entry in scripts.entries) {
+    testWidgets('scenario ${entry.key}', (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(colorSchemeSeed: const Color(0xFF6750A4), brightness: Brightness.light),
+          home: Scaffold(body: widgets[entry.key]!()),
+        ),
+      );
+      final List<List<String>> trace = <List<String>>[outputs(tester)];
+      recorded[entry.key] = trace;
+    });
+  }
+
+  tearDownAll(() {
+    if (Platform.environment['WRITE_EXPECTED'] == '1') {
+      File('test/expected.json').writeAsStringSync(
+        '${const JsonEncoder.withIndent('  ').convert(recorded)}\n',
+      );
+    } else {
+      final Map<String, dynamic> expected = jsonDecode(
+        File('test/expected.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(recorded, expected);
+    }
+  });
+}

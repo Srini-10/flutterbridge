@@ -582,8 +582,7 @@ describe('the real hello_bridge document', () => {
       // ADR-0052/M12: `initState` is lowered, so its body is *reached*, and `_repository` (`static const _repository =
       // ItemsRepository()`) is a static field, whose initializer constructs a project class — which this generator does not
       // yet emit (the general class model). It is refused by name under BRG3013, no longer as an unresolved `BRG3006`.
-      // `MaterialApp.themeMode` — switching brightness after mount
-      'BRG3016',
+      // `MaterialApp.themeMode` is now handled (Task 4), so `BRG3016` no longer fires.
       // the roll-up: nothing is emitted from a program carrying an error
       'BRG3005',
     ].sort());

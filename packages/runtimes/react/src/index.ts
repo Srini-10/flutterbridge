@@ -87,8 +87,9 @@ export {
 
 // ── Theme (ADR-13) ────────────────────────────────────────────────────────────────────────────────
 export {
+  Brightness,
   createTheme,
-  type Brightness,
+  ThemeMode,
   type ThemeDescriptor,
   type ThemeInstance,
   type ThemeOptions,
@@ -119,6 +120,14 @@ export {
 } from './internal/theme/surface.js';
 
 export { useThemeSurface } from './internal/react/theme.js';
+export {
+  ColorScheme,
+  TextStyle,
+  TextTheme,
+  Theme,
+  ThemeData,
+  type TextStyleOptions,
+} from './internal/theme/theme_data.js';
 
 // ── The layout model (M4-B) ───────────────────────────────────────────────────────────────────────
 //

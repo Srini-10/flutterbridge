@@ -120,6 +120,8 @@ export interface EmitScope {
    * rules-of-hooks/one-name-answers-every-read reason `routerLocal` is.
    */
   dialogRefFor?(id: NodeId): string | undefined;
+  /** Hoisted `useTheme()` local in a component body for `Theme.of(context)` (Task 4). */
+  readonly themeLocal?: string;
   /**
    * Renders [node] — a `ui.Element` — as JSX, for a widget reached *outside* the ordinary component
    * render tree (ADR-0030): a `SnackBar`'s own `content:` argument, extracted through the real
@@ -457,7 +459,11 @@ type ControllerTypeName =
   | 'FocusNode'
   | 'MenuController'
   | 'TextEditingValue'
-  | 'TextSelection';
+  | 'TextSelection'
+  | 'ThemeData'
+  | 'ColorScheme'
+  | 'TextTheme'
+  | 'TextStyle';
 
 const CONTROLLER_MEMBERS: Readonly<
   Record<
@@ -466,6 +472,7 @@ const CONTROLLER_MEMBERS: Readonly<
       readonly props: ReadonlySet<string>;
       readonly methods: ReadonlySet<string>;
       readonly argMethods?: Readonly<Record<string, readonly number[]>>;
+      readonly namedMethods?: ReadonlySet<string>;
       readonly summary: string;
     }
   >
@@ -500,6 +507,43 @@ const CONTROLLER_MEMBERS: Readonly<
     props: new Set(['baseOffset', 'extentOffset']),
     methods: new Set(),
     summary: '`baseOffset` and `extentOffset`',
+  },
+  ThemeData: {
+    props: new Set(['brightness', 'useMaterial3', 'primaryColor', 'colorScheme', 'textTheme']),
+    methods: new Set(),
+    summary: '`brightness`, `useMaterial3`, `primaryColor`, `colorScheme`, and `textTheme`',
+  },
+  ColorScheme: {
+    props: new Set([
+      'brightness', 'primary', 'onPrimary', 'primaryContainer', 'onPrimaryContainer',
+      'secondary', 'onSecondary', 'secondaryContainer', 'onSecondaryContainer',
+      'tertiary', 'onTertiary', 'tertiaryContainer', 'onTertiaryContainer',
+      'error', 'onError', 'errorContainer', 'onErrorContainer',
+      'surface', 'onSurface', 'surfaceContainerLowest', 'surfaceContainerLow',
+      'surfaceContainer', 'surfaceContainerHigh', 'surfaceContainerHighest',
+      'onSurfaceVariant', 'outline', 'outlineVariant', 'shadow', 'scrim',
+      'inverseSurface', 'onInverseSurface', 'inversePrimary',
+    ]),
+    methods: new Set(),
+    summary: 'Material 3 color scheme roles and `brightness`',
+  },
+  TextTheme: {
+    props: new Set([
+      'displayLarge', 'displayMedium', 'displaySmall',
+      'headlineLarge', 'headlineMedium', 'headlineSmall',
+      'titleLarge', 'titleMedium', 'titleSmall',
+      'bodyLarge', 'bodyMedium', 'bodySmall',
+      'labelLarge', 'labelMedium', 'labelSmall',
+    ]),
+    methods: new Set(),
+    namedMethods: new Set(['apply']),
+    summary: 'Material 3 text styles and `apply(bodyColor:, displayColor:)`',
+  },
+  TextStyle: {
+    props: new Set(['color', 'fontSize', 'fontWeight', 'letterSpacing', 'height']),
+    methods: new Set(),
+    namedMethods: new Set(['copyWith']),
+    summary: '`color`, `fontSize`, `fontWeight`, `letterSpacing`, `height`, and `copyWith(...)`',
   },
 };
 
@@ -549,6 +593,30 @@ function controllerTypeOf(type: Node | undefined): ControllerTypeName | undefine
     (library === 'package:flutter/src/services/text_editing.dart' || library === 'package:flutter/material.dart')
   ) {
     return 'TextSelection';
+  }
+  if (
+    baseName === 'ThemeData' &&
+    (library === 'package:flutter/src/material/theme_data.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'ThemeData';
+  }
+  if (
+    baseName === 'ColorScheme' &&
+    (library === 'package:flutter/src/material/color_scheme.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'ColorScheme';
+  }
+  if (
+    baseName === 'TextTheme' &&
+    (library === 'package:flutter/src/material/text_theme.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'TextTheme';
+  }
+  if (
+    baseName === 'TextStyle' &&
+    (library === 'package:flutter/src/painting/text_style.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'TextStyle';
   }
   return undefined;
 }
@@ -2651,13 +2719,25 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         if (controllerType !== undefined) {
           const spec = CONTROLLER_MEMBERS[controllerType];
           const posArgs = asArray(node['args']);
-          const hasNamed = Object.keys((node['namedArgs'] as Record<string, unknown> | undefined) ?? {}).length > 0;
+          const namedMap = (node['namedArgs'] as Record<string, unknown> | undefined) ?? {};
+          const namedKeys = Object.keys(namedMap);
+          const hasNamed = namedKeys.length > 0;
           const hasArgs = posArgs.length > 0 || hasNamed;
           if (!hasArgs && spec.methods.has(method)) return `${receiver}.${method}()`;
           const arities = spec.argMethods?.[method];
           if (!hasNamed && arities !== undefined && arities.includes(posArgs.length)) {
             const argTexts = posArgs.map((arg) => emitExpression(arg as Node, scope));
             return argTexts.includes(REFUSED) ? REFUSED : `${receiver}.${method}(${argTexts.join(', ')})`;
+          }
+          if (posArgs.length === 0 && spec.namedMethods?.has(method)) {
+            if (!hasNamed) return `${receiver}.${method}()`;
+            const entries: string[] = [];
+            for (const key of namedKeys.sort()) {
+              const val = emitExpression(namedMap[key] as Node, scope);
+              if (val === REFUSED) return REFUSED;
+              entries.push(`${identifierOf(key)}: ${val}`);
+            }
+            return `${receiver}.${method}({ ${entries.join(', ')} })`;
           }
           scope.report(
             GeneratorDiagnosticCode.UnsupportedCapability,
@@ -2940,6 +3020,18 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
       }
 
       const target = node['callee'];
+      if ((target as Node | undefined)?.['kind'] === 'logic.Ref' && (target as Node)['name'] === 'Theme.of') {
+        if (scope.themeLocal !== undefined) {
+          return `${scope.module.use(RUNTIME, 'Theme')}.of(${scope.themeLocal})`;
+        }
+        scope.report(
+          GeneratorDiagnosticCode.UnsupportedCapability,
+          'error',
+          '`Theme.of(context)` requires an enclosing component scope (`useTheme()`).',
+          idOf(node),
+        );
+        return REFUSED;
+      }
       const callee = emitExpression(target as Node, scope);
       // A refused callee stops the call. Emitting the arguments anyway produced one diagnostic per argument
       // for a call that was already refused — `Navigator.pushNamed(context, '/details')` reported three, two

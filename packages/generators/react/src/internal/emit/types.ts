@@ -70,6 +70,17 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/material.dart#TextEditingValue', 'TextEditingValue'],
   ['package:flutter/src/services/text_editing.dart#TextSelection', 'TextSelection'],
   ['package:flutter/material.dart#TextSelection', 'TextSelection'],
+  ['dart:ui#Brightness', 'Brightness'],
+  ['package:flutter/src/material/app.dart#ThemeMode', 'ThemeMode'],
+  ['package:flutter/material.dart#ThemeMode', 'ThemeMode'],
+  ['package:flutter/src/material/theme_data.dart#ThemeData', 'ThemeData'],
+  ['package:flutter/material.dart#ThemeData', 'ThemeData'],
+  ['package:flutter/src/material/color_scheme.dart#ColorScheme', 'ColorScheme'],
+  ['package:flutter/material.dart#ColorScheme', 'ColorScheme'],
+  ['package:flutter/src/material/text_theme.dart#TextTheme', 'TextTheme'],
+  ['package:flutter/material.dart#TextTheme', 'TextTheme'],
+  ['package:flutter/src/painting/text_style.dart#TextStyle', 'TextStyle'],
+  ['package:flutter/material.dart#TextStyle', 'TextStyle'],
 ]);
 
 /**
