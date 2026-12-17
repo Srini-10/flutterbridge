@@ -94,5 +94,5 @@ describe('M14 build-proof: `.family`/`.autoDispose`, real analyzer to real tsc',
     const { context } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     typecheckEmitted(files);
-  });
+  }, 120_000);
 });

@@ -1,0 +1,16 @@
+{
+  "FocusControlsDemo": [
+    [
+      "> text=seed typed=seed focused=false hovered=false"
+    ],
+    [
+      "> text= typed= focused=false hovered=false"
+    ],
+    [
+      "> text= typed= focused=true hovered=false"
+    ],
+    [
+      "> text= typed= focused=false hovered=false"
+    ]
+  ]
+}

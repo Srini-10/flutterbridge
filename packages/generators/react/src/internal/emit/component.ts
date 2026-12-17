@@ -106,7 +106,7 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
       for (const param of params) {
         const paramName = identifierOf(String(param['name'] ?? '_'));
         const optional = param['required'] === true ? '' : '?';
-        module.line(`readonly ${paramName}${optional}: ${typeTextOf(param['type'] as Node | undefined, undefined, classOf, scope.plainEnums)};`);
+        module.line(`readonly ${paramName}${optional}: ${typeTextOf(param['type'] as Node | undefined, (rt) => useRuntimeType(module, rt), classOf, scope.plainEnums)};`);
       }
     });
     module.line('}');
@@ -1828,6 +1828,9 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
     }
     const value = emitBinding(propMap[flutterProp] as Node, scope, mapping.enums?.[flutterProp]);
     props.push(`${mapped}={${value}}`);
+  }
+  if (widgetName === 'Dialog' && constructorName === 'fullscreen' && !Object.hasOwn(propMap, 'fullscreen')) {
+    props.push('fullscreen={true}');
   }
 
   // Slots. `ui.Element` keeps them apart from `props` and `children` because they are a different thing: a

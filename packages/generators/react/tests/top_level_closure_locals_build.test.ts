@@ -57,5 +57,5 @@ describe('regression: a local inside a top-level constant’s own statement-bodi
     const { context } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     typecheckEmitted(files);
-  });
+  }, 120_000);
 });

@@ -114,3 +114,35 @@ export function AlertDialog({ title, content, children }: AlertDialogProps): Ret
     children === undefined ? null : createElement('div', { className: 'bridge-alert-dialog-actions' }, children),
   );
 }
+
+/** Props for {@link Dialog}. */
+export interface DialogProps {
+  /** Flutter's `child:` slot — the content rendered inside the dialog container. */
+  readonly child?: ReactNode;
+  /** Whether the dialog occupies the full viewport (`Dialog.fullscreen`), vs a modal card. */
+  readonly fullscreen?: boolean;
+}
+
+/**
+ * Flutter's `Dialog` and `Dialog.fullscreen` content surface, shown inside {@link DialogHost}.
+ *
+ * `Dialog` wraps a constrained surface (`minWidth: 280px`), while `Dialog.fullscreen` expands to fill the
+ * viewport (`100vw` by `100vh`) with no inset margin.
+ *
+ * @param props - see {@link DialogProps}.
+ * @returns the rendered dialog container element.
+ */
+export function Dialog({ child, fullscreen }: DialogProps): ReturnType<typeof createElement> {
+  return createElement(
+    'div',
+    {
+      className: fullscreen === true ? 'bridge-dialog bridge-dialog-fullscreen' : 'bridge-dialog',
+      ...(fullscreen === true ? { 'data-fullscreen': 'true' } : {}),
+      style:
+        fullscreen === true
+          ? { width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' }
+          : { minWidth: '280px', display: 'flex', flexDirection: 'column', boxSizing: 'border-box' },
+    },
+    child,
+  );
+}

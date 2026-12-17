@@ -39,7 +39,13 @@ Done, on `main` (local only, not pushed):
   (`RepaintBoundary`, `Container`, `SizedBox`, `DecoratedBox`), added `IconButton.isSelected`/`selectedIcon`,
   `CheckboxListTile`, `SegmentedButton`/`ButtonSegment` (with `Set` `.first`/`.last`/`.single`/`.firstOrNull`/`.lastOrNull`
   and plain-enum `string` type resolution), and `InputChip` (plus `chipStyle` catalog-key fix). Checked against
-  real Flutter (`fixtures/apps/material_controls`). 99 widgets compile now.
+- Branch `fix/task1-dialogs-focus-controllers` (local only, built atop `fix/task1-controls-and-wrappers`, not pushed):
+  added `TextEditingController` (`text`, `clear`, `dispose`) and `FocusNode` (`hasFocus`, `requestFocus`, `unfocus`,
+  `dispose`) SDK value types with strict member guards, fixed component prop interface type emission (`component.ts`),
+  and implemented `Dialog`/`Dialog.fullscreen`, `Focus`, `FocusTraversalGroup`, and `MouseRegion` (refusing unmodeled
+  `Focus.onKeyEvent`/`onKey`/`parentNode`, `FocusTraversalGroup.policy`/`onFocusNodeCreated`/`parentNode`, and
+  `MouseRegion.cursor`/`hitTestBehavior`). Checked against real Flutter (`fixtures/apps/dialog_focus_controls`).
+  103 widgets compile now.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -52,16 +58,19 @@ outside this repo. Copy the sibling folder `analysis_defaults` too, delete the `
 line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy tool.
 - The raw sample stops at one normalizer error (`BRG2305`, `useLightMode`). To see past it, pass `true`
   in place of `_useLightMode` in `lib/main.dart` → 321 generator errors.
-- Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → **131 errors,
-  14 root causes** after `fix/task1-controls-and-wrappers` (19 errors fixed; 1 previously-hidden `Focus`
-  inside `RepaintBoundary` exposed). Continue only if counts fall without a similarly large set of new
-  causes appearing.
+- Also give both themes `colorSchemeSeed: const Color(0xFF6750A4)` → 149 errors (baseline) → 131 errors
+  (`fix/task1-controls-and-wrappers`) → **128 errors, 15 root causes** (`fix/task1-dialogs-focus-controllers`:
+  8 errors cleared across `FocusTraversalGroup` 3→0, `Focus` 2→0, `MouseRegion` 1→0, `TextEditingController.clear` 1→0,
+  and `Dialog.fullscreen` 1→0; 5 previously-hidden child errors exposed: `CustomScrollView` 3→5, runtime
+  `Container.color` 1→2, `DefaultTextStyle` 0→1, mutable top-level `barWithBadgeDestinations` 0→1).
+  Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
-1. **The rest of the 131.** Continue burning down the remaining non-theme causes in `material_3_demo`:
+1. **The rest of the 128.** Continue burning down the remaining non-theme causes in `material_3_demo`:
    `SearchController`/`SearchAnchor`, `DropdownMenu`, `PopupMenuButton`, `MenuAnchor`, slivers
-   (`CustomScrollView`/`SliverPadding`), `BackButton`, `Focus`/`FocusTraversalGroup`, `CarouselView`,
-   `Dialog.fullscreen`. (`Theme.of`/`displayColor`/`Brightness` and `MaterialApp.themeMode` belong to Task 4.)
+   (`CustomScrollView`/`SliverPadding`), `BackButton`, `CarouselView`, `DefaultTextStyle`, `SnackBar`,
+   `RadioGroup`, `FractionalTranslation`, `AnimatedBuilder`. (`Theme.of`/`displayColor`/`Brightness` and
+   `MaterialApp.themeMode` belong to Task 4.)
 2. **Override system** (plan P1, decision D2). The most valuable feature: real apps can then build.
 3. **Preview mode** (decision D3, needs an ADR).
 4. Run-time theme choice and theme helpers (rest of P2-1; ADR-13 amendment).

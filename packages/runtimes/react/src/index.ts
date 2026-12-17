@@ -233,7 +233,9 @@ export {
 // A controller is a signal, a callback is a closure and disposal is an unmount effect — all three were
 // already modelled before this milestone, which is why the input layer is components rather than machinery.
 export {
+  Focus,
   FocusNode,
+  FocusTraversalGroup,
   Form,
   InputDecoration,
   InputDecorator,
@@ -244,6 +246,8 @@ export {
   TextInputAction,
   TextInputType,
   controlStyle,
+  type FocusProps,
+  type FocusTraversalGroupProps,
   type FormProps,
   type InputDecorationOptions,
   type InputDecoratorProps,
@@ -472,12 +476,14 @@ export { LayoutBuilder, type LayoutBuilderProps, type LayoutConstraints } from '
 export {
   GestureDetector,
   InkWell,
+  MouseRegion,
   TapDownDetails,
   TapRecognizer,
   TapUpDetails,
   type GestureCallbacks,
   type GestureDetectorProps,
   type InkWellProps,
+  type MouseRegionProps,
 } from './internal/widgets/gesture.js';
 
 // ── M4-I: the `gap` package ───────────────────────────────────────────────────────────────────────
@@ -690,10 +696,12 @@ export {
 // ── M9-D: a route overlay's own inline destination ──────────────────────────────────────────────────
 export {
   AlertDialog,
+  Dialog,
   DialogHost,
   type AlertDialogProps,
   type DialogHostHandle,
   type DialogHostProps,
+  type DialogProps,
 } from './internal/widgets/dialog.js';
 
 // ── ADR-0030: ScaffoldMessenger / SnackBar presentation ─────────────────────────────────────────────

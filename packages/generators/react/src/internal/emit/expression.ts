@@ -446,6 +446,43 @@ function sdkTypeOf(type: Node | undefined): string | undefined {
   return rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
 }
 
+const CONTROLLER_MEMBERS: Readonly<Record<'TextEditingController' | 'FocusNode', { readonly props: ReadonlySet<string>; readonly methods: ReadonlySet<string>; readonly summary: string }>> = {
+  TextEditingController: {
+    props: new Set(['text']),
+    methods: new Set(['clear', 'dispose']),
+    summary: '`text`, `clear()`, and `dispose()`',
+  },
+  FocusNode: {
+    props: new Set(['hasFocus']),
+    methods: new Set(['requestFocus', 'unfocus', 'dispose']),
+    summary: '`hasFocus`, `requestFocus()`, `unfocus()`, and `dispose()`',
+  },
+};
+
+/**
+ * Whether `type` is a Flutter controller/focus handle mirrored by `@bridge/runtime-react`'s `input.ts`
+ * (`TextEditingController` or `FocusNode`), checked by resolved library + class name.
+ */
+function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'FocusNode' | undefined {
+  const library = type?.['library'];
+  const rawName = type?.['name'];
+  if (typeof library !== 'string' || typeof rawName !== 'string') return undefined;
+  const baseName = rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
+  if (
+    baseName === 'TextEditingController' &&
+    (library === 'package:flutter/src/widgets/editable_text.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'TextEditingController';
+  }
+  if (
+    baseName === 'FocusNode' &&
+    (library === 'package:flutter/src/widgets/focus_manager.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'FocusNode';
+  }
+  return undefined;
+}
+
 /** What `sdk_members.ts` needs from this emitter (ADR-0054). */
 function sdkDeps(scope: EmitScope): SdkDeps {
   return {
@@ -2252,6 +2289,21 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           );
           return REFUSED;
         }
+        const controllerType = controllerTypeOf(receiverNode?.['type'] as Node | undefined);
+        if (controllerType !== undefined) {
+          const spec = CONTROLLER_MEMBERS[controllerType];
+          if (spec.props.has(propertyName)) {
+            const receiverText = emitExpression(receiverNode, scope);
+            return receiverText === REFUSED ? REFUSED : `${receiverText}.${propertyName}`;
+          }
+          scope.report(
+            GeneratorDiagnosticCode.UnsupportedCapability,
+            'error',
+            `\`${controllerType}.${propertyName}\` has no lowering. This generator supports ${spec.summary} only. Owner: ${OWNER_LABEL['generator']}.`,
+            idOf(node),
+          );
+          return REFUSED;
+        }
       }
 
       // `oldWidget.tag` in `didUpdateWidget(oldWidget)` (ADR-0052): the previous props object.
@@ -2488,8 +2540,25 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         // A property name may be a reserved word (`delete`); the runtime class spells it as Dart does.
         return `${receiver}.${String(node['method'] ?? '')}${typeArgument}(${[...positional, ...object].join(', ')})`;
       }
-      refuseNamedArgs(node, scope);
       const method = String(node['method'] ?? '');
+      if (node['target'] === undefined && receiver !== REFUSED) {
+        const controllerType = controllerTypeOf((node['receiver'] as Node | undefined)?.['type'] as Node | undefined);
+        if (controllerType !== undefined) {
+          const spec = CONTROLLER_MEMBERS[controllerType];
+          const hasArgs =
+            asArray(node['args']).length > 0 ||
+            Object.keys((node['namedArgs'] as Record<string, unknown> | undefined) ?? {}).length > 0;
+          if (!hasArgs && spec.methods.has(method)) return `${receiver}.${method}()`;
+          scope.report(
+            GeneratorDiagnosticCode.UnsupportedCapability,
+            'error',
+            `\`${controllerType}.${method}\` has no lowering${hasArgs ? ' with these arguments' : ''}. This generator supports ${spec.summary} with no extra arguments only. Owner: ${OWNER_LABEL['generator']}.`,
+            idOf(node),
+          );
+          return REFUSED;
+        }
+      }
+      refuseNamedArgs(node, scope);
 
       // Dart's subscript. `a[b]` **is** `a.operator[](b)` — the language says so, the analyzer resolves it
       // to that operator, and M4-H models it as the method call it is rather than as an opaque expression.

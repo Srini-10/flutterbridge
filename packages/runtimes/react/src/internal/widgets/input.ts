@@ -38,10 +38,12 @@ import {
   createElement,
   useCallback,
   useContext,
+  useEffect,
   useId,
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -719,4 +721,108 @@ export class ValueNotifier<T> {
   public dispose(): void {
     // Intentionally empty. See the doc comment.
   }
+}
+
+interface FocusElement extends Focusable {
+  contains?(other: unknown): boolean;
+}
+
+/** Props for {@link Focus}. */
+export interface FocusProps {
+  /** Optional external handle for requesting, dropping, or observing focus. */
+  readonly focusNode?: FocusNode;
+  /** Whether this node requests focus automatically on first mount. Defaults to `false`. */
+  readonly autofocus?: boolean;
+  /** Whether this node can itself receive focus (`tabIndex`). Defaults to `true`. */
+  readonly canRequestFocus?: boolean;
+  /** Whether keyboard Tab traversal skips this node (`tabIndex: -1`). Defaults to `false`. */
+  readonly skipTraversal?: boolean;
+  /** Whether descendants inside this focus node can be focused. When `false`, sets `inert`. Defaults to `true`. */
+  readonly descendantsAreFocusable?: boolean;
+  /** Called whenever focus enters (`true`) or leaves (`false`) this node or its subtree. */
+  readonly onFocusChange?: ((focused: boolean) => void) | null | undefined;
+  /** The child subtree managed by this focus node. */
+  readonly child?: ReactNode;
+}
+
+/**
+ * Flutter's `Focus` — attaches a {@link FocusNode}, handles `autofocus` and `canRequestFocus`, and reports subtree focus changes.
+ *
+ * @param props - see {@link FocusProps}.
+ * @returns the focusable container wrapping `child`.
+ */
+export function Focus(props: FocusProps): ReactElement {
+  const nodeRef = useRef<FocusElement | null>(null);
+  const focusedRef = useRef(false);
+  const latest = useRef(props);
+  latest.current = props;
+
+  const attach = useCallback(
+    (element: FocusElement | null): void => {
+      nodeRef.current = element;
+      props.focusNode?.attach(element);
+    },
+    [props.focusNode],
+  );
+
+  useEffect(() => {
+    if (props.autofocus === true && props.canRequestFocus !== false && props.descendantsAreFocusable !== false) {
+      nodeRef.current?.focus();
+    }
+  }, []);
+
+  const canFocus = props.canRequestFocus !== false && props.descendantsAreFocusable !== false;
+  const tabIndex = canFocus ? (props.skipTraversal === true ? -1 : 0) : undefined;
+
+  return createElement(
+    'div',
+    {
+      ref: attach,
+      tabIndex,
+      ...(props.descendantsAreFocusable === false ? { inert: true } : {}),
+      style: { display: 'flex', flexDirection: 'column', outline: 'none' } satisfies CSSProperties,
+      onFocus: (): void => {
+        if (focusedRef.current) return;
+        focusedRef.current = true;
+        latest.current.focusNode?.hasFocusSignal.set(true);
+        latest.current.onFocusChange?.(true);
+      },
+      onBlur: (event: FocusEvent<FocusElement>): void => {
+        if (!focusedRef.current) return;
+        if (event.currentTarget.contains?.(event.relatedTarget) === true) return;
+        focusedRef.current = false;
+        latest.current.focusNode?.hasFocusSignal.set(false);
+        latest.current.onFocusChange?.(false);
+      },
+    },
+    props.child,
+  );
+}
+
+/** Props for {@link FocusTraversalGroup}. */
+export interface FocusTraversalGroupProps {
+  /** Whether descendants inside this group can be focused. When `false`, sets `inert`. Defaults to `true`. */
+  readonly descendantsAreFocusable?: boolean;
+  /** The child subtree grouped in DOM reading order. */
+  readonly child?: ReactNode;
+  /** Positional children fallback. */
+  readonly children?: ReactNode;
+}
+
+/**
+ * Flutter's `FocusTraversalGroup` — groups focusable descendants in DOM reading order (Flutter's default
+ * `ReadingOrderTraversalPolicy`), optionally disabling descendant focus via `descendantsAreFocusable: false`.
+ *
+ * @param props - see {@link FocusTraversalGroupProps}.
+ * @returns the traversal container wrapping `child`.
+ */
+export function FocusTraversalGroup(props: FocusTraversalGroupProps): ReactElement {
+  return createElement(
+    'div',
+    {
+      ...(props.descendantsAreFocusable === false ? { inert: true } : {}),
+      style: { display: 'contents' } satisfies CSSProperties,
+    },
+    props.child ?? props.children,
+  );
 }

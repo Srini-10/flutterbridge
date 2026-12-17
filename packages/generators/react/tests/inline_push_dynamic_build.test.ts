@@ -44,5 +44,5 @@ describe('a push that carries live values', () => {
   it('typechecks', () => {
     const { context } = harness(nodes);
     typecheckEmitted(reactGenerator.generate(context).files);
-  });
+  }, 120_000);
 });

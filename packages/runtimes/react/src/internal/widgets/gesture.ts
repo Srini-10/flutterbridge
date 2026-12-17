@@ -429,3 +429,51 @@ export function InkWell(props: InkWellProps): ReactElement {
     props.child,
   );
 }
+
+/** Props for {@link MouseRegion}. */
+export interface MouseRegionProps {
+  /** Called when a mouse pointer enters this region. */
+  readonly onEnter?: ((event: unknown) => void) | null | undefined;
+  /** Called when a mouse pointer exits this region while mounted. */
+  readonly onExit?: ((event: unknown) => void) | null | undefined;
+  /** Called when a mouse pointer moves within this region without buttons pressed. */
+  readonly onHover?: ((event: unknown) => void) | null | undefined;
+  /** The widget wrapped by this mouse region. */
+  readonly child?: ReactNode;
+}
+
+const isMousePointer = (event: PointerEvent<Element>): boolean =>
+  event.pointerType !== 'touch' && event.pointerType !== 'pen';
+
+/**
+ * Flutter's `MouseRegion` — delivers mouse enter, hover move, and exit callbacks around `child`.
+ *
+ * @param props - see {@link MouseRegionProps}.
+ * @returns the wrapper element tracking mouse pointer transitions.
+ */
+export function MouseRegion(props: MouseRegionProps): ReactElement {
+  const latest = useRef(props);
+  latest.current = props;
+  const hovering = useRef(false);
+  return createElement(
+    'div',
+    {
+      style: { display: 'inline-flex', flexDirection: 'column', verticalAlign: 'top' },
+      onPointerEnter: (event: PointerEvent<Element>) => {
+        if (!isMousePointer(event) || hovering.current) return;
+        hovering.current = true;
+        latest.current.onEnter?.(undefined);
+      },
+      onPointerMove: (event: PointerEvent<Element>) => {
+        if (!isMousePointer(event) || event.buttons !== 0) return;
+        latest.current.onHover?.(undefined);
+      },
+      onPointerLeave: (event: PointerEvent<Element>) => {
+        if (!isMousePointer(event) || !hovering.current) return;
+        hovering.current = false;
+        latest.current.onExit?.(undefined);
+      },
+    },
+    props.child,
+  );
+}

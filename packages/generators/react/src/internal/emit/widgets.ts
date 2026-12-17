@@ -292,6 +292,28 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     },
     slots: { child: 'child' },
   },
+  MouseRegion: {
+    component: 'MouseRegion',
+    props: { onEnter: 'onEnter', onExit: 'onExit', onHover: 'onHover' },
+    slots: { child: 'child' },
+  },
+  Focus: {
+    component: 'Focus',
+    props: {
+      focusNode: 'focusNode',
+      autofocus: 'autofocus',
+      canRequestFocus: 'canRequestFocus',
+      skipTraversal: 'skipTraversal',
+      descendantsAreFocusable: 'descendantsAreFocusable',
+      onFocusChange: 'onFocusChange',
+    },
+    slots: { child: 'child' },
+  },
+  FocusTraversalGroup: {
+    component: 'FocusTraversalGroup',
+    props: { descendantsAreFocusable: 'descendantsAreFocusable' },
+    slots: { child: 'child' },
+  },
 
   // ── M13 (ADR-0071): the builder that reads its own constraints ──
   LayoutBuilder: { component: 'LayoutBuilder', props: { builder: 'builder' } },
@@ -691,6 +713,10 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   // a `DialogHost`, which `component.ts`'s own inline-transition pass emits (never at an ordinary tree
   // position, because no source shape puts one there — a route overlay's destination is always this
   // node's own root).
+  Dialog: {
+    component: 'Dialog',
+    slots: { child: 'child' },
+  },
   AlertDialog: {
     component: 'AlertDialog',
     slots: { title: 'title', content: 'content' },
@@ -1017,6 +1043,24 @@ export const UNSUPPORTED_PARAMETERS: Readonly<Record<string, string>> = {
   'Scaffold.resizeToAvoidBottomInset':
     'it resizes the body when the on-screen keyboard appears, which is a viewport-inset signal the kit has ' +
     'no model for. Owner: the runtime kit (it is the same gap as MediaQuery).',
+  'Focus.onKeyEvent':
+    'key-event interception returning `KeyEventResult` is not modelled on `Focus`; accepting and never calling a ' +
+    'handler would silently swallow keyboard shortcuts. Owner: the runtime kit.',
+  'Focus.onKey':
+    'legacy key-event interception (`onKey`) is not modelled on `Focus`. Owner: the runtime kit.',
+  'Focus.parentNode':
+    'explicit focus-tree reparenting (`parentNode`) has no DOM tree equivalent. Owner: the runtime kit.',
+  'FocusTraversalGroup.policy':
+    'custom `FocusTraversalPolicy` ordering is not modelled; `FocusTraversalGroup` uses DOM reading order ' +
+    '(matching `ReadingOrderTraversalPolicy`). Owner: the runtime kit.',
+  'FocusTraversalGroup.onFocusNodeCreated':
+    'imperative group focus-node creation hooks are not modelled on `FocusTraversalGroup`. Owner: the runtime kit.',
+  'FocusTraversalGroup.parentNode':
+    'explicit focus-tree reparenting (`parentNode`) has no DOM tree equivalent. Owner: the runtime kit.',
+  'MouseRegion.cursor':
+    'custom `MouseCursor` values are not modelled on `MouseRegion`. Owner: the runtime kit.',
+  'MouseRegion.hitTestBehavior':
+    'custom `HitTestBehavior` values are not modelled on `MouseRegion`. Owner: the runtime kit.',
 };
 
 /** The mapping for `name`, or `undefined` if this generator cannot render it. */

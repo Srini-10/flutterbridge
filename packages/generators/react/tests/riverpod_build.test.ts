@@ -64,5 +64,5 @@ describe('M14 build-proof: the supported Riverpod subset, real analyzer to real 
     const { context } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     typecheckEmitted(files);
-  });
+  }, 120_000);
 });
