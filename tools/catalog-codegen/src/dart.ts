@@ -169,6 +169,9 @@ abstract final class ${title(catalog.catalog)}Catalog {
   /// The library these widgets come from. Matched as a **prefix**.
   static const String library = ${q(catalog.library)};
 
+  /// All library prefixes that declare widgets from this catalog.
+  static const Set<String> libraries = ${list([catalog.library, ...(catalog.extraLibraries ?? [])])};
+
   /// Widgets, by name.
   static const Map<String, WidgetEntry> widgets = <String, WidgetEntry>{
 ${widgets}

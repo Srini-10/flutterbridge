@@ -33,7 +33,7 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
   int get priority => 20;
 
   @override
-  Set<String> get packages => const <String>{'package:flutter/'};
+  Set<String> get packages => MaterialCatalog.libraries;
 
   @override
   Set<String> get symbols => const <String>{'MaterialApp', 'CupertinoApp', 'WidgetsApp', 'Navigator'};
@@ -41,11 +41,12 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
   @override
   Set<String> get annotations => const <String>{};
 
-  static const String _package = 'package:flutter/';
+  static bool _isLibrary(String? library) =>
+      library != null && MaterialCatalog.libraries.any(library.startsWith);
 
   @override
   bool claimsRoutes(AdapterContext context, InstanceCreationExpression node) =>
-      symbols.any((String s) => AdapterContext.isA(node.staticType, s, package: _package));
+      symbols.any((String s) => AdapterContext.isAny(node.staticType, s, packages: MaterialCatalog.libraries));
 
   @override
   List<RouteDeclaration> routesOf(AdapterContext context, InstanceCreationExpression node) {
@@ -287,7 +288,7 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
         return null;
       }
       if (!MaterialCatalog.navigationRouteTypes.any(
-        (String type) => AdapterContext.isA(route.staticType, type, package: _package),
+        (String type) => AdapterContext.isAny(route.staticType, type, packages: MaterialCatalog.libraries),
       )) {
         return null;
       }
@@ -316,7 +317,7 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
     // `showDialog` fell through to a generic refusal for as long as it did (M6-E).
     if (MaterialCatalog.navigationOverlayOpeners.contains(method)) {
       final String? library = node.methodName.element?.library?.identifier;
-      return library != null && library.startsWith(_package);
+      return _isLibrary(library);
     }
 
     if (!MaterialCatalog.navigationPushRoute.contains(method) &&
@@ -330,7 +331,7 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
     // lesson ISSUE-18 taught with `setState`: wonderous declares its own, and matching on the name
     // alone was wrong.
     final String? library = node.methodName.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return false;
     }
 
@@ -502,7 +503,7 @@ final class MaterialRouteAdapter implements RouteAdapter, TransitionAdapter {
   ) {
     for (final Expression argument in positional) {
       if (!MaterialCatalog.navigationRouteTypes.any(
-        (String type) => AdapterContext.isA(argument.staticType, type, package: _package),
+        (String type) => AdapterContext.isAny(argument.staticType, type, packages: MaterialCatalog.libraries),
       )) {
         continue;
       }

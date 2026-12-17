@@ -98,6 +98,9 @@ abstract final class GapCatalog {
   /// The library these widgets come from. Matched as a **prefix**.
   static const String library = 'package:gap/';
 
+  /// All library prefixes that declare widgets from this catalog.
+  static const Set<String> libraries = <String>{'package:gap/'};
+
   /// Widgets, by name.
   static const Map<String, WidgetEntry> widgets = <String, WidgetEntry>{
   'Gap': WidgetEntry(name: 'Gap', positionalProps: <String, List<String>>{'': <String>['mainAxisExtent']}),

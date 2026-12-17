@@ -248,4 +248,12 @@ describe('N7 flattens transparent wrappers — through metadata, not knowledge',
     const expand = Program.of([slotted('s', 'SizedBox', text('t'), 'expand')]);
     expect(flatten(expand, registry).program).toBe(expand);
   });
+
+  it('matches Material widgets from both package:flutter/ and package:material_ui/', async () => {
+    const registry = WidgetRegistry.from((await materialHost()).plugins);
+
+    expect(registry.slotsOf({ name: 'Scaffold', library: 'package:flutter/src/material/scaffold.dart' })).toContain('body');
+    expect(registry.slotsOf({ name: 'Scaffold', library: 'package:material_ui/src/scaffold.dart' })).toContain('body');
+    expect(registry.slotsOf({ name: 'Scaffold', library: 'package:other_pkg/scaffold.dart' })).toEqual([]);
+  });
 });

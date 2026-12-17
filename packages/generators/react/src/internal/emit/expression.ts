@@ -25,7 +25,7 @@ import type { AnyUirNode, Expr, NodeId } from '@bridge/uir';
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { identifierOf, type ModuleBuilder } from './module.js';
 import { importSpecifierFor, type OverrideTable } from './overrides.js';
-import { RUNTIME_MODULE as RUNTIME, isKitProvided } from './runtime.js';
+import { RUNTIME_MODULE as RUNTIME, isFrameworkLibrary, isKitProvided } from './runtime.js';
 import {
   collectionKindOf,
   lowerCollectionMethod,
@@ -551,74 +551,27 @@ const CONTROLLER_MEMBERS: Readonly<
  * Whether `type` is a Flutter controller/focus handle or editing value mirrored by `@bridge/runtime-react`
  * (`TextEditingController`, `SearchController`, `FocusNode`, `MenuController`, `TextEditingValue`, `TextSelection`).
  */
+const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<ControllerTypeName> = new Set([
+  'TextEditingController',
+  'SearchController',
+  'FocusNode',
+  'MenuController',
+  'TextEditingValue',
+  'TextSelection',
+  'ThemeData',
+  'ColorScheme',
+  'TextTheme',
+  'TextStyle',
+]);
+
 function controllerTypeOf(type: Node | undefined): ControllerTypeName | undefined {
   const library = type?.['library'];
   const rawName = type?.['name'];
-  if (typeof library !== 'string' || typeof rawName !== 'string') return undefined;
+  if (!isFrameworkLibrary(library) || typeof rawName !== 'string') return undefined;
   const baseName = rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
-  if (
-    baseName === 'TextEditingController' &&
-    (library === 'package:flutter/src/widgets/editable_text.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'TextEditingController';
-  }
-  if (
-    baseName === 'SearchController' &&
-    (library === 'package:flutter/src/material/search_anchor.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'SearchController';
-  }
-  if (
-    baseName === 'FocusNode' &&
-    (library === 'package:flutter/src/widgets/focus_manager.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'FocusNode';
-  }
-  if (
-    baseName === 'MenuController' &&
-    (library === 'package:flutter/src/widgets/raw_menu_anchor.dart' ||
-      library === 'package:flutter/src/material/menu_anchor.dart' ||
-      library === 'package:flutter/material.dart')
-  ) {
-    return 'MenuController';
-  }
-  if (
-    baseName === 'TextEditingValue' &&
-    (library === 'package:flutter/src/services/text_input.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'TextEditingValue';
-  }
-  if (
-    baseName === 'TextSelection' &&
-    (library === 'package:flutter/src/services/text_editing.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'TextSelection';
-  }
-  if (
-    baseName === 'ThemeData' &&
-    (library === 'package:flutter/src/material/theme_data.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'ThemeData';
-  }
-  if (
-    baseName === 'ColorScheme' &&
-    (library === 'package:flutter/src/material/color_scheme.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'ColorScheme';
-  }
-  if (
-    baseName === 'TextTheme' &&
-    (library === 'package:flutter/src/material/text_theme.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'TextTheme';
-  }
-  if (
-    baseName === 'TextStyle' &&
-    (library === 'package:flutter/src/painting/text_style.dart' || library === 'package:flutter/material.dart')
-  ) {
-    return 'TextStyle';
-  }
-  return undefined;
+  return FRAMEWORK_CONTROLLER_AND_THEME_TYPES.has(baseName as ControllerTypeName)
+    ? (baseName as ControllerTypeName)
+    : undefined;
 }
 
 /** What `sdk_members.ts` needs from this emitter (ADR-0054). */
@@ -3918,7 +3871,7 @@ const SNACKBAR_ACTION_ALLOWED_ARGS: ReadonlySet<string> = new Set(['label', 'onP
  */
 function isFlutterType(type: Node | undefined, name: string): boolean {
   const library = type?.['library'];
-  return typeof library === 'string' && library.startsWith('package:flutter/') && type?.['name'] === name;
+  return isFrameworkLibrary(library) && type?.['name'] === name;
 }
 
 /**
@@ -3978,8 +3931,7 @@ export function surveyScaffoldMessenger(nodes: readonly unknown[]): ScaffoldMess
       const library = component?.['library'];
       if (
         component?.['name'] === 'ScaffoldMessenger' &&
-        typeof library === 'string' &&
-        library.startsWith('package:flutter/')
+        isFrameworkLibrary(library)
       ) {
         hasNestedMessenger = true;
       }

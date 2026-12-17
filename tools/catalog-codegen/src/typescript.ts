@@ -8,9 +8,15 @@
 import type { Catalog } from './model.js';
 
 export function generateTypeScript(catalog: Catalog): string {
+  const allLibraries = [catalog.library, ...(catalog.extraLibraries ?? [])];
+  const hasMultipleLibraries = allLibraries.length > 1;
   const widgets = catalog.widgets
     .map((w) => {
-      const parts = [`name: ${JSON.stringify(w.name)}`, `library: LIBRARY`];
+      const parts = [
+        `name: ${JSON.stringify(w.name)}`,
+        `library: LIBRARY`,
+        ...(hasMultipleLibraries ? [`libraries: LIBRARIES`] : []),
+      ];
       if (w.slots) parts.push(`slots: ${JSON.stringify(w.slots)}`);
       if (w.childrenProp) parts.push(`childrenProp: ${JSON.stringify(w.childrenProp)}`);
       if (w.transparentWithoutProps)
@@ -28,7 +34,11 @@ export function generateTypeScript(catalog: Catalog): string {
 
 import type { BridgePlugin, WidgetCatalog, WidgetSpec } from '@bridge/plugin-sdk';
 
-const LIBRARY = ${JSON.stringify(catalog.library)};
+const LIBRARY = ${JSON.stringify(catalog.library)};${
+    hasMultipleLibraries
+      ? `\nconst LIBRARIES: readonly string[] = ${JSON.stringify(allLibraries)};`
+      : ''
+  }
 
 const WIDGETS: readonly WidgetSpec[] = [
 ${widgets}

@@ -159,6 +159,8 @@ export interface Catalog {
   readonly catalog: string;
   readonly priority: number;
   readonly library: string;
+  /** Additional library prefixes that declare widgets from this catalog (e.g. `package:material_ui/`). */
+  readonly extraLibraries?: readonly string[];
   // ── Framework-only sections. ──
   //
   // Optional since M4-I, which added the first **package** catalog. A package contributes widgets and

@@ -98,6 +98,9 @@ abstract final class MaterialCatalog {
   /// The library these widgets come from. Matched as a **prefix**.
   static const String library = 'package:flutter/';
 
+  /// All library prefixes that declare widgets from this catalog.
+  static const Set<String> libraries = <String>{'package:flutter/', 'package:material_ui/'};
+
   /// Widgets, by name.
   static const Map<String, WidgetEntry> widgets = <String, WidgetEntry>{
   'Text': WidgetEntry(name: 'Text', role: WidgetRole.text, positionalProps: <String, List<String>>{'': <String>['data']}),

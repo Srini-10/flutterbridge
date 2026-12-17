@@ -99,6 +99,13 @@ Done, on `main` (local only, not pushed):
   `ChangeNotifierProvider`, `Consumer`), and removed `http`, `shared_preferences`, and `url_launcher` from
   `UNSUPPORTED_PACKAGES`. Verified with `package_adapters.test.ts` and `package_adapters_build.test.ts`.
   117 widgets compile now.
+- Branch `fix/task6-material-ui` (local only, built atop `fix/task5-package-adapters`, not pushed):
+  implemented Task 6 (`package:material_ui` support, P0-5): added `extraLibraries: ["package:material_ui/"]`
+  to `catalog/widgets/material.json`, extended `catalog-codegen`, `@bridge/plugin-sdk` (`WidgetSpec.libraries`),
+  and `WidgetRegistry` to match both `package:flutter/` and `package:material_ui/`, updated `FlutterWidgetAdapter`,
+  `MaterialRouteAdapter`, and `ExpressionExtractor` to use `MaterialCatalog.libraries`, and centralized
+  `isFrameworkLibrary` in `@bridge/gen-react`. Verified against real `material_ui` `1.14.0` on Flutter `3.47.0`
+  and with `catalog.test.ts`, `plugins.test.ts`, and `material_ui_build.test.ts`.
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
@@ -126,7 +133,7 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 3. **Preview mode** (done on `fix/task3-preview-mode`, decision D3, ADR-0079).
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).
 5. **Adapters: provider, http, shared_preferences, url_launcher, intl** (done on `fix/task5-package-adapters`, P2-3). Riverpod remainder next if needed.
-6. `package:material_ui` support (P0-5): newest Flutter samples use it; needs a newer SDK. Unverified.
+6. `package:material_ui` support (done on `fix/task6-material-ui`, P0-5).
 7. Publish as `@flutterbridge/*` (D1; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
 
 Also open: ask Flutter developers whether they need this (maintainer posts; agent can draft).

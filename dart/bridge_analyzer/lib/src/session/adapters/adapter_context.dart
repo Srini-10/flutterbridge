@@ -77,6 +77,10 @@ final class AdapterContext {
     );
   }
 
+  /// Whether [type], or any of its supertypes, is [name] from a library under any of [packages].
+  static bool isAny(DartType? type, String name, {required Iterable<String> packages}) =>
+      packages.any((String package) => isA(type, name, package: package));
+
   static bool _matches(InterfaceType type, String name, String package) =>
       type.element.name == name && type.element.library.identifier.startsWith(package);
 }

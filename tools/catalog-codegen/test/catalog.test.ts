@@ -170,4 +170,14 @@ describe('the catalog carries what ADR-0023 and the runtime kit need', () => {
     expect(generateDart(material)).not.toContain('ELEVATION_STOPS');
     expect(generateTypeScript(material)).not.toContain('ELEVATION_STOPS');
   });
+
+  it('material catalog accepts both package:flutter/ and package:material_ui/', () => {
+    expect(material.extraLibraries).toEqual(['package:material_ui/']);
+    expect(generateDart(material)).toContain(
+      "static const Set<String> libraries = <String>{'package:flutter/', 'package:material_ui/'};",
+    );
+    expect(generateTypeScript(material)).toContain(
+      'const LIBRARIES: readonly string[] = ["package:flutter/","package:material_ui/"];',
+    );
+  });
 });

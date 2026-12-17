@@ -9,6 +9,7 @@ import type { NodeId } from '@bridge/uir';
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import { typeArgumentsOf } from './collections.js';
 import { kitPackageClass } from './package_kit.js';
+import { isFrameworkLibrary } from './runtime.js';
 
 /** A `TypeRef`, loosely typed: nested values are not `AnyUirNode`. */
 type Node = Record<string, unknown>;
@@ -83,6 +84,22 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/material.dart#TextStyle', 'TextStyle'],
 ]);
 
+const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<string> = new Set([
+  'TapDownDetails',
+  'TapUpDetails',
+  'TextEditingController',
+  'FocusNode',
+  'MenuController',
+  'SearchController',
+  'TextEditingValue',
+  'TextSelection',
+  'ThemeMode',
+  'ThemeData',
+  'ColorScheme',
+  'TextTheme',
+  'TextStyle',
+]);
+
 /**
  * The TypeScript type for a `TypeRef`.
  *
@@ -144,10 +161,7 @@ export function typeTextOf(
   const bareName = name.split('<')[0] ?? name;
   const kitName =
     kitPackageClass(library, name) ??
-    (bareName === 'DropdownMenuEntry' &&
-    (library === undefined ||
-      library === 'package:flutter/src/material/dropdown_menu.dart' ||
-      library === 'package:flutter/material.dart')
+    (bareName === 'DropdownMenuEntry' && (library === undefined || isFrameworkLibrary(library))
       ? 'DropdownMenuEntry'
       : undefined);
   if (use !== undefined && kitName !== undefined) {
@@ -177,8 +191,13 @@ export function typeTextOf(
     const applied = arguments_.length === 0 ? base : `${base}<${arguments_.join(', ')}>`;
     return nullable ? `${applied} | null` : applied;
   }
-  if (use !== undefined && typeof library === 'string' && SDK_VALUE_TYPE_NAMES.has(`${library}#${name}`)) {
-    const base = use(SDK_VALUE_TYPE_NAMES.get(`${library}#${name}`) as string);
+  if (
+    use !== undefined &&
+    typeof library === 'string' &&
+    (SDK_VALUE_TYPE_NAMES.has(`${library}#${name}`) ||
+      (isFrameworkLibrary(library) && FRAMEWORK_CONTROLLER_AND_THEME_TYPES.has(name)))
+  ) {
+    const base = use(SDK_VALUE_TYPE_NAMES.get(`${library}#${name}`) ?? name);
     return nullable ? `${base} | null` : base;
   }
 
@@ -206,14 +225,14 @@ export function typeTextOf(
   }
 
   // A `Widget` is a React node here (ADR-0062): a widget built in a statement-bodied `build` and held in a local or a list.
-  if (name === 'Widget' && (library === undefined || String(library).startsWith('package:flutter/'))) {
+  if (name === 'Widget' && (library === undefined || isFrameworkLibrary(library))) {
     return nullable ? "import('react').ReactNode | null" : "import('react').ReactNode";
   }
 
   // A plain `logic.EnumDecl` lowers its values to bare string literals (`'day'`), so its TypeScript type is `string`.
   const isPlainEnum =
     plainEnums?.has(name) === true &&
-    (library === undefined || (!String(library).startsWith('dart:') && !String(library).startsWith('package:flutter/')));
+    (library === undefined || (!String(library).startsWith('dart:') && !isFrameworkLibrary(library)));
   const base = PRIMITIVES[name] ?? (isPlainEnum ? 'string' : 'unknown');
   // Dart's nullable `int?` is `number | null`, not `number | undefined`: Dart has one absent value and it is
   // `null`, and a Dart `null` crossing into JavaScript is still `null`.

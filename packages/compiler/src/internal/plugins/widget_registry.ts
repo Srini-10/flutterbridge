@@ -101,9 +101,8 @@ export class WidgetRegistry {
     // with **no** library matches any library: a deliberate escape hatch for a widget that is genuinely
     // universal, and the fallback when nothing more specific matches.
     return (
-      candidates.find(
-        (spec) => spec.library !== undefined && widget.library?.startsWith(spec.library) === true,
-      ) ?? candidates.find((spec) => spec.library === undefined)
+      candidates.find((spec) => matchesSpecLibrary(spec, widget.library)) ??
+      candidates.find((spec) => spec.library === undefined && spec.libraries === undefined)
     );
   }
 
@@ -136,4 +135,12 @@ export class WidgetRegistry {
 /** A widget's key. The library qualifies the name, because two frameworks may share one. */
 function keyOf(name: string, library?: string): string {
   return library === undefined ? name : `${library}${name}`;
+}
+
+function matchesSpecLibrary(spec: WidgetSpec, widgetLibrary: string | undefined): boolean {
+  if (widgetLibrary === undefined) return false;
+  if (spec.libraries !== undefined) {
+    return spec.libraries.some((prefix) => widgetLibrary.startsWith(prefix));
+  }
+  return spec.library !== undefined && widgetLibrary.startsWith(spec.library);
 }

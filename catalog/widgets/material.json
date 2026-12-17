@@ -3,6 +3,9 @@
   "catalog": "material",
   "priority": 10,
   "library": "package:flutter/",
+  "extraLibraries": [
+    "package:material_ui/"
+  ],
   "componentBases": [
     "StatelessWidget",
     "StatefulWidget",

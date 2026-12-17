@@ -36,7 +36,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
   int get priority => 20;
 
   @override
-  Set<String> get packages => const <String>{'package:flutter/'};
+  Set<String> get packages => MaterialCatalog.libraries;
 
   @override
   Set<String> get symbols => const <String>{'Widget', 'StatelessWidget', 'StatefulWidget', 'State'};
@@ -44,14 +44,15 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
   @override
   Set<String> get annotations => const <String>{};
 
-  static const String _package = MaterialCatalog.library;
+  static bool _isLibrary(String? library) =>
+      library != null && MaterialCatalog.libraries.any(library.startsWith);
 
   @override
   Map<String, String> get lifecycleMethods => MaterialCatalog.lifecycle;
 
   @override
   WidgetRecognition recognise(AdapterContext context, DartType? type) {
-    if (!AdapterContext.isA(type, 'Widget', package: _package)) {
+    if (!AdapterContext.isAny(type, 'Widget', packages: MaterialCatalog.libraries)) {
       return WidgetRecognition.none;
     }
 
@@ -123,7 +124,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
 
   @override
   bool isFrameworkLibrary(String library) =>
-      library.startsWith(_package) || library.startsWith('dart:');
+      _isLibrary(library) || library.startsWith('dart:');
 
   @override
   String? widgetOfState(DartType? type) {
@@ -180,7 +181,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     // Resolved, not named. A user's own `setState` on their own class is not Flutter's, and unwrapping
     // it would delete a call the program actually makes.
     final String? library = node.methodName.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return null;
     }
 
@@ -205,7 +206,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     // delete a call the program actually makes. The element's library is the only thing that can tell
     // them apart.
     final String? library = node.methodName.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return false;
     }
 
@@ -223,7 +224,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     // Resolved, not named — the same discipline `isChangeNotification` uses. `addListener`/
     // `removeListener`/`dispose` declared on the user's own class are not `ChangeNotifier`'s.
     final String? library = node.methodName.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return false;
     }
 
@@ -240,7 +241,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
       return false;
     }
     final String? receiverLibrary = receiverType is InterfaceType ? receiverType.element.library.identifier : null;
-    return receiverLibrary != null && !receiverLibrary.startsWith(_package);
+    return receiverLibrary != null && !_isLibrary(receiverLibrary);
   }
 
   @override
@@ -265,7 +266,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     // The same shape `route/material_adapter.dart` uses: the declaring class and its library are what
     // identify a framework member, and asking for those needs no element-subtype test.
     final String? library = identifier.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return false;
     }
     return identifier.element?.enclosingElement?.name == MaterialCatalog.stateBase;
@@ -286,8 +287,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
     };
     if (bare != null && bare.name == MaterialCatalog.mountedGetter) {
       final String? library = bare.element?.library?.identifier;
-      if (library != null &&
-          library.startsWith(_package) &&
+      if (_isLibrary(library) &&
           bare.element?.enclosingElement?.name == MaterialCatalog.stateBase) {
         return MountedKind.componentMounted;
       }
@@ -306,7 +306,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
       return null;
     }
     final String? library = property.element?.library?.identifier;
-    if (library == null || !library.startsWith(_package)) {
+    if (!_isLibrary(library)) {
       return null;
     }
     if (property.element?.enclosingElement?.name != MaterialCatalog.mountedContextClass) {
@@ -321,7 +321,7 @@ final class FlutterWidgetAdapter implements WidgetAdapter, ThemeAdapter {
   bool claimsTheme(AdapterContext context, InstanceCreationExpression node) {
     final String type = node.constructorName.type.name.lexeme;
     return MaterialCatalog.themeTypes.contains(type) &&
-        AdapterContext.isA(node.staticType, type, package: _package);
+        AdapterContext.isAny(node.staticType, type, packages: MaterialCatalog.libraries);
   }
 
   @override

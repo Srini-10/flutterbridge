@@ -40,6 +40,12 @@ export interface WidgetSpec {
   readonly library?: string;
 
   /**
+   * Additional or alternative library prefixes for this widget (e.g. `package:flutter/` and
+   * `package:material_ui/`). When present, any matching prefix counts.
+   */
+  readonly libraries?: readonly string[];
+
+  /**
    * Named parameters that hold a **single child** rather than a prop value.
    *
    * `Scaffold`'s `body` is where the page goes; `appBar` is a different place on the screen. A generator

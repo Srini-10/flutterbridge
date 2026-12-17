@@ -106,10 +106,17 @@ const SDK_VALUE_TYPES: ReadonlySet<string> = new Set([
  * @param type - the `TypeRef` of a `logic.New`.
  * @returns whether the kit provides it.
  */
+export function isFrameworkLibrary(library: unknown): library is string {
+  return (
+    typeof library === 'string' &&
+    (library.startsWith('package:flutter/') || library.startsWith('package:material_ui/'))
+  );
+}
+
 export function isKitProvided(type: Node | undefined): boolean {
   const library = type?.['library'];
   if (typeof library !== 'string') return false;
-  if (library.startsWith('package:flutter/')) return true;
+  if (isFrameworkLibrary(library)) return true;
   const name = type?.['name'];
   if (kitPackageClass(library, name) !== undefined) return true;
   return typeof name === 'string' && SDK_VALUE_TYPES.has(`${library}#${name}`);

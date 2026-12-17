@@ -17,6 +17,8 @@
 //
 // What this file decides is only *what a statement is*: erasable, or a pure state initialisation.
 
+import { isFrameworkLibrary } from './runtime.js';
+
 type Node = Record<string, unknown>;
 
 /** The `State` lifecycle methods a `super.` call to which is a framework no-op. */
@@ -51,8 +53,7 @@ export function isErasableLifecycleStatement(statement: Node): boolean {
   return (
     method === 'dispose' &&
     asArray(call['args']).length === 0 &&
-    typeof library === 'string' &&
-    library.startsWith('package:flutter/')
+    isFrameworkLibrary(library)
   );
 }
 

@@ -25,6 +25,7 @@ import 'package:bridge_analyzer/src/model/raw_node.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter_context.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter_registry.dart';
 import 'package:bridge_analyzer/src/session/adapters/adapter_result.dart';
+import 'package:bridge_analyzer/src/session/adapters/widget/generated/material_catalog.dart';
 import 'package:bridge_analyzer/src/session/colour_constants.dart';
 import 'package:bridge_analyzer/src/session/extract/inheritance.dart';
 import 'package:bridge_analyzer/src/session/extract/raw_node_emitter.dart';
@@ -1340,7 +1341,7 @@ final class ExpressionExtractor {
       return;
     }
     final DartType? receiverType = node.realTarget?.staticType;
-    if (!AdapterContext.isA(receiverType, 'ScaffoldMessengerState', package: _flutterPackage)) {
+    if (!AdapterContext.isAny(receiverType, 'ScaffoldMessengerState', packages: MaterialCatalog.libraries)) {
       return;
     }
     final List<Expression> positional = <Expression>[
@@ -1354,17 +1355,14 @@ final class ExpressionExtractor {
     if (sole is! InstanceCreationExpression) {
       return;
     }
-    if (!AdapterContext.isA(sole.staticType, 'SnackBar', package: _flutterPackage)) {
+    if (!AdapterContext.isAny(sole.staticType, 'SnackBar', packages: MaterialCatalog.libraries)) {
       return;
     }
     _recognizedSnackbarLiteral = sole;
   }
 
-  /// The package prefix Flutter's own SDK types resolve under — `AdapterContext.isA`'s own `package:`
-  /// argument, named here rather than repeated, matching `MaterialRouteAdapter._package` (ADR-0030
-  /// recognizes Flutter's real `ScaffoldMessengerState`/`SnackBar` the same resolved-identity way that
-  /// file recognizes `MaterialPageRoute` and friends).
-  static const String _flutterPackage = 'package:flutter/';
+  static bool _isMaterialLibrary(String library) =>
+      MaterialCatalog.libraries.any(library.startsWith);
 
   // ── assignment ────────────────────────────────────────────────────────────────────────────────
 
@@ -1638,12 +1636,12 @@ final class ExpressionExtractor {
     if (library.startsWith('package:')) {
       // A top-level function or variable of the framework itself (`debugPrint`, a variable of function type in `package:flutter/src/foundation/print.dart`) is external like an
       // SDK one; a package's own function is not (a project-visible name that merely shares a spelling must not be taken for it).
-      if ((unwrapped is TopLevelFunctionElement || unwrapped is TopLevelVariableElement) && library.startsWith('package:flutter/')) {
+      if ((unwrapped is TopLevelFunctionElement || unwrapped is TopLevelVariableElement) && _isMaterialLibrary(library)) {
         return library;
       }
       // A `static` field of a framework class (`FilteringTextInputFormatter.digitsOnly`): named by its library so the generator can tell the
       // framework's from a project name, as for an SDK static.
-      if (unwrapped is FieldElement && unwrapped.isStatic && library.startsWith('package:flutter/')) {
+      if (unwrapped is FieldElement && unwrapped.isStatic && _isMaterialLibrary(library)) {
         return library;
       }
       return unwrapped is TopLevelVariableElement && unwrapped.isConst ? library : null;
@@ -1728,7 +1726,7 @@ final class ExpressionExtractor {
     }
     final String method = node.methodName.name;
     final String? library = node.methodName.element?.library?.identifier;
-    if ((library == null || !(library.startsWith('package:flutter/') || library == 'dart:ui')) ||
+    if ((library == null || !(_isMaterialLibrary(library) || library == 'dart:ui')) ||
         !const <String>{'withOpacity', 'withValues', 'withAlpha'}.contains(method)) {
       return null;
     }
