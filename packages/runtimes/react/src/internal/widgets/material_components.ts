@@ -44,6 +44,10 @@ export interface ListTileProps {
   readonly trailing?: ReactNode;
   /** Whether the tile is laid out for three lines. Defaults to `false`, as in Flutter. */
   readonly isThreeLine?: boolean;
+  /** Called when the user taps this list tile. */
+  readonly onTap?: (() => void) | undefined;
+  /** Whether this list tile is interactive. Defaults to `true`. */
+  readonly enabled?: boolean;
 }
 
 /**
@@ -112,9 +116,30 @@ export function ListTile(props: ListTileProps): ReactElement {
     flexShrink: 0,
   };
 
+  const enabled = props.enabled !== false;
+  const interactive = props.onTap !== undefined;
+
   return createElement(
-    'div',
-    { style: row },
+    interactive ? 'button' : 'div',
+    interactive
+      ? {
+          type: 'button',
+          disabled: !enabled,
+          onClick: () => {
+            if (enabled) props.onTap?.();
+          },
+          style: {
+            ...row,
+            width: '100%',
+            border: 'none',
+            background: 'transparent',
+            textAlign: 'left',
+            font: 'inherit',
+            cursor: enabled ? 'pointer' : 'default',
+            opacity: enabled ? 1 : 0.38,
+          } satisfies CSSProperties,
+        }
+      : { style: row },
     props.leading === undefined ? null : createElement('div', { key: 'l', style: leadingStyle }, props.leading),
     createElement(
       'div',

@@ -1836,6 +1836,9 @@ function emitElement(node: Node, module: ModuleBuilder, scope: EmitScope, depth:
   if (widgetName === 'Dialog' && constructorName === 'fullscreen' && !Object.hasOwn(propMap, 'fullscreen')) {
     props.push('fullscreen={true}');
   }
+  if (widgetName === 'SearchAnchor' && constructorName === 'bar' && !Object.hasOwn(propMap, 'isBar')) {
+    props.push('isBar={true}');
+  }
 
   // Slots. `ui.Element` keeps them apart from `props` and `children` because they are a different thing: a
   // slot holds one child, at a named place on the screen. ADR-18 records what it cost when extraction
@@ -2153,7 +2156,7 @@ export function emitBinding(
         const local = scope.localName(target);
         if (local !== undefined) return local;
       }
-      return `props.${identifierOf(name)}`;
+      return scope.paramInScope(name) ?? `props.${identifierOf(name)}`;
     }
 
     default:

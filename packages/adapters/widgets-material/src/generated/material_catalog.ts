@@ -33,6 +33,7 @@ const WIDGETS: readonly WidgetSpec[] = [
   { name: "DefaultTextStyle", library: LIBRARY, slots: ["child"] },
   { name: "BackButton", library: LIBRARY },
   { name: "DropdownMenu", library: LIBRARY, slots: ["label","leadingIcon","trailingIcon","selectedTrailingIcon"] },
+  { name: "SearchAnchor", library: LIBRARY, slots: ["barLeading","viewLeading"] },
   { name: "PopupMenuButton", library: LIBRARY, slots: ["icon","child"] },
   { name: "PopupMenuItem", library: LIBRARY, slots: ["child"] },
   { name: "PopupMenuDivider", library: LIBRARY },

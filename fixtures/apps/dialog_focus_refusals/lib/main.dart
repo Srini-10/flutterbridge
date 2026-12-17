@@ -34,7 +34,7 @@ class _BadController extends StatelessWidget {
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () {
-        controller.selection;
+        controller.hasListeners;
       },
       child: const Text('Sel'),
     );

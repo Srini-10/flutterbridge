@@ -539,7 +539,7 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   // build time (BRG3010) rather than throwing BRG4006 on first paint.
   ListTile: {
     component: 'ListTile',
-    props: { isThreeLine: 'isThreeLine' },
+    props: { isThreeLine: 'isThreeLine', onTap: 'onTap', enabled: 'enabled' },
     slots: { leading: 'leading', title: 'title', subtitle: 'subtitle', trailing: 'trailing' },
     roles: ['onSurface', 'onSurfaceVariant'],
   },
@@ -787,6 +787,34 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
       selectedTrailingIcon: 'selectedTrailingIcon',
     },
     roles: ['onSurface', 'onSurfaceVariant', 'outline', 'primary', 'error'],
+  },
+  SearchAnchor: {
+    component: 'SearchAnchor',
+    props: {
+      searchController: 'searchController',
+      builder: 'builder',
+      suggestionsBuilder: 'suggestionsBuilder',
+      isFullScreen: 'isFullScreen',
+      enabled: 'enabled',
+      barTrailing: 'barTrailing',
+      barHintText: 'barHintText',
+      viewTrailing: 'viewTrailing',
+      viewHintText: 'viewHintText',
+      onTap: 'onTap',
+      onChanged: 'onChanged',
+      onSubmitted: 'onSubmitted',
+      onOpen: 'onOpen',
+      onClose: 'onClose',
+      viewOnChanged: 'viewOnChanged',
+      viewOnSubmitted: 'viewOnSubmitted',
+      viewOnOpen: 'viewOnOpen',
+      viewOnClose: 'viewOnClose',
+    },
+    slots: {
+      barLeading: 'barLeading',
+      viewLeading: 'viewLeading',
+    },
+    roles: ['surfaceContainerHigh', 'onSurface', 'onSurfaceVariant', 'outlineVariant'],
   },
   PopupMenuButton: {
     component: 'PopupMenuButton',

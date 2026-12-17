@@ -224,14 +224,20 @@ final class WidgetExtractor {
     return library != null && !registry.isFrameworkLibrary(library);
   }
 
-  /// Whether [value] is a closure written at the call site whose result is a widget or widget list.
+  /// Whether [value] is a closure written at the call site whose result is a widget or widget list/iterable.
   bool _isWidgetBuilder(Expression value) {
     if (value is! FunctionExpression) {
       return false;
     }
     final DartType? type = value.staticType;
-    return type is FunctionType &&
-        (registry.recogniseWidget(context, type.returnType).isWidget || _isWidgetList(type.returnType));
+    if (type is! FunctionType) {
+      return false;
+    }
+    DartType ret = type.returnType;
+    if (ret.isDartAsyncFutureOr && ret is InterfaceType && ret.typeArguments.length == 1) {
+      ret = ret.typeArguments.single;
+    }
+    return registry.recogniseWidget(context, ret).isWidget || _isWidgetList(ret);
   }
 
   /// A widget-typed `switch` expression as `ui.Nodes`: each arm's value is a `logic.WidgetExpr`.
@@ -904,9 +910,9 @@ final class WidgetExtractor {
     return found;
   }
 
-  /// Whether [type] is a list whose elements are widgets.
+  /// Whether [type] is a list or iterable whose elements are widgets.
   bool _isWidgetList(DartType? type) {
-    if (type is! InterfaceType || type.element.name != 'List') {
+    if (type is! InterfaceType || (type.element.name != 'List' && type.element.name != 'Iterable')) {
       return false;
     }
     final List<DartType> arguments = type.typeArguments;

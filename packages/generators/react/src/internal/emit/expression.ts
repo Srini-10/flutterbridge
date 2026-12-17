@@ -446,16 +446,35 @@ function sdkTypeOf(type: Node | undefined): string | undefined {
   return rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
 }
 
+type ControllerTypeName =
+  | 'TextEditingController'
+  | 'SearchController'
+  | 'FocusNode'
+  | 'MenuController'
+  | 'TextEditingValue'
+  | 'TextSelection';
+
 const CONTROLLER_MEMBERS: Readonly<
   Record<
-    'TextEditingController' | 'FocusNode' | 'MenuController',
-    { readonly props: ReadonlySet<string>; readonly methods: ReadonlySet<string>; readonly summary: string }
+    ControllerTypeName,
+    {
+      readonly props: ReadonlySet<string>;
+      readonly methods: ReadonlySet<string>;
+      readonly argMethods?: Readonly<Record<string, readonly number[]>>;
+      readonly summary: string;
+    }
   >
 > = {
   TextEditingController: {
-    props: new Set(['text']),
+    props: new Set(['text', 'selection', 'value']),
     methods: new Set(['clear', 'dispose']),
-    summary: '`text`, `clear()`, and `dispose()`',
+    summary: '`text`, `selection`, `value`, `clear()`, and `dispose()`',
+  },
+  SearchController: {
+    props: new Set(['text', 'selection', 'value', 'isOpen']),
+    methods: new Set(['clear', 'dispose', 'openView']),
+    argMethods: { closeView: [0, 1] },
+    summary: '`text`, `selection`, `value`, `isOpen`, `clear()`, `dispose()`, `openView()`, and `closeView([selectedText])`',
   },
   FocusNode: {
     props: new Set(['hasFocus']),
@@ -467,13 +486,23 @@ const CONTROLLER_MEMBERS: Readonly<
     methods: new Set(['open', 'close']),
     summary: '`isOpen`, `open()`, and `close()`',
   },
+  TextEditingValue: {
+    props: new Set(['text', 'selection']),
+    methods: new Set(),
+    summary: '`text` and `selection`',
+  },
+  TextSelection: {
+    props: new Set(['baseOffset', 'extentOffset']),
+    methods: new Set(),
+    summary: '`baseOffset` and `extentOffset`',
+  },
 };
 
 /**
- * Whether `type` is a Flutter controller/focus handle mirrored by `@bridge/runtime-react`
- * (`TextEditingController`, `FocusNode`, or `MenuController`), checked by resolved library + class name.
+ * Whether `type` is a Flutter controller/focus handle or editing value mirrored by `@bridge/runtime-react`
+ * (`TextEditingController`, `SearchController`, `FocusNode`, `MenuController`, `TextEditingValue`, `TextSelection`).
  */
-function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'FocusNode' | 'MenuController' | undefined {
+function controllerTypeOf(type: Node | undefined): ControllerTypeName | undefined {
   const library = type?.['library'];
   const rawName = type?.['name'];
   if (typeof library !== 'string' || typeof rawName !== 'string') return undefined;
@@ -483,6 +512,12 @@ function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'Fo
     (library === 'package:flutter/src/widgets/editable_text.dart' || library === 'package:flutter/material.dart')
   ) {
     return 'TextEditingController';
+  }
+  if (
+    baseName === 'SearchController' &&
+    (library === 'package:flutter/src/material/search_anchor.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'SearchController';
   }
   if (
     baseName === 'FocusNode' &&
@@ -497,6 +532,18 @@ function controllerTypeOf(type: Node | undefined): 'TextEditingController' | 'Fo
       library === 'package:flutter/material.dart')
   ) {
     return 'MenuController';
+  }
+  if (
+    baseName === 'TextEditingValue' &&
+    (library === 'package:flutter/src/services/text_input.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'TextEditingValue';
+  }
+  if (
+    baseName === 'TextSelection' &&
+    (library === 'package:flutter/src/services/text_editing.dart' || library === 'package:flutter/material.dart')
+  ) {
+    return 'TextSelection';
   }
   return undefined;
 }
@@ -2587,14 +2634,19 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         const controllerType = controllerTypeOf((node['receiver'] as Node | undefined)?.['type'] as Node | undefined);
         if (controllerType !== undefined) {
           const spec = CONTROLLER_MEMBERS[controllerType];
-          const hasArgs =
-            asArray(node['args']).length > 0 ||
-            Object.keys((node['namedArgs'] as Record<string, unknown> | undefined) ?? {}).length > 0;
+          const posArgs = asArray(node['args']);
+          const hasNamed = Object.keys((node['namedArgs'] as Record<string, unknown> | undefined) ?? {}).length > 0;
+          const hasArgs = posArgs.length > 0 || hasNamed;
           if (!hasArgs && spec.methods.has(method)) return `${receiver}.${method}()`;
+          const arities = spec.argMethods?.[method];
+          if (!hasNamed && arities !== undefined && arities.includes(posArgs.length)) {
+            const argTexts = posArgs.map((arg) => emitExpression(arg as Node, scope));
+            return argTexts.includes(REFUSED) ? REFUSED : `${receiver}.${method}(${argTexts.join(', ')})`;
+          }
           scope.report(
             GeneratorDiagnosticCode.UnsupportedCapability,
             'error',
-            `\`${controllerType}.${method}\` has no lowering${hasArgs ? ' with these arguments' : ''}. This generator supports ${spec.summary} with no extra arguments only. Owner: ${OWNER_LABEL['generator']}.`,
+            `\`${controllerType}.${method}\` has no lowering${hasArgs ? ' with these arguments' : ''}. This generator supports ${spec.summary}. Owner: ${OWNER_LABEL['generator']}.`,
             idOf(node),
           );
           return REFUSED;

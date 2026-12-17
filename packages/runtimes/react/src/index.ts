@@ -249,10 +249,12 @@ export {
   InputDecorator,
   TextCapitalization,
   TextEditingController,
+  TextEditingValue,
   TextField,
   TextFormField,
   TextInputAction,
   TextInputType,
+  TextSelection,
   controlStyle,
   type DropdownMenuEntryOptions,
   type DropdownMenuProps,
@@ -263,8 +265,14 @@ export {
   type InputDecoratorProps,
   type TextFieldProps,
   type TextFormFieldProps,
+  type TextSelectionOptions,
   ValueNotifier,
 } from './internal/widgets/input.js';
+export {
+  SearchAnchor,
+  SearchController,
+  type SearchAnchorProps,
+} from './internal/widgets/search.js';
 
 export {
   Checkbox,

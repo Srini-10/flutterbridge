@@ -405,6 +405,13 @@
       ]
     },
     {
+      "name": "SearchAnchor",
+      "slots": [
+        "barLeading",
+        "viewLeading"
+      ]
+    },
+    {
       "name": "PopupMenuButton",
       "slots": [
         "icon",

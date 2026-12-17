@@ -70,12 +70,49 @@ const role = (field: string): string => String(componentDefault('InputDecorator'
  * — which is what the analyzer's `sig.Signal(scope: component)` lowers to, so one controller exists per mount
  * and never at module scope (INV-19, ADR-15).
  */
+/** Options for {@link TextSelection}. */
+export interface TextSelectionOptions {
+  readonly baseOffset: number;
+  readonly extentOffset: number;
+}
+
+/** Flutter's `TextSelection` — a range of selected text. */
+export class TextSelection {
+  public readonly baseOffset: number;
+  public readonly extentOffset: number;
+
+  public constructor(options: TextSelectionOptions) {
+    this.baseOffset = options.baseOffset;
+    this.extentOffset = options.extentOffset;
+  }
+
+  /** Creates a collapsed selection at a single character offset. */
+  public static collapsed(options: { readonly offset: number }): TextSelection {
+    return new TextSelection({ baseOffset: options.offset, extentOffset: options.offset });
+  }
+}
+
+/** Flutter's `TextEditingValue` — the text and selection snapshot of an editing controller. */
+export class TextEditingValue {
+  public readonly text: string;
+  public readonly selection: TextSelection;
+
+  public constructor(options: { readonly text?: string; readonly selection?: TextSelection } = {}) {
+    this.text = options.text ?? '';
+    this.selection = options.selection ?? TextSelection.collapsed({ offset: this.text.length });
+  }
+}
+
 export class TextEditingController {
   /** The text, as a signal. Public so a field can subscribe to it without a second channel. */
   public readonly textSignal: WritableSignal<string>;
+  /** The current text selection, as a signal. */
+  public readonly selectionSignal: WritableSignal<TextSelection>;
 
   public constructor(options: { readonly text?: string } = {}) {
-    this.textSignal = signal(options.text ?? '');
+    const initial = options.text ?? '';
+    this.textSignal = signal(initial);
+    this.selectionSignal = signal(TextSelection.collapsed({ offset: initial.length }));
   }
 
   /** The current text. **Reactive** — reading this inside a render or a `derived` subscribes to it. */
@@ -88,9 +125,34 @@ export class TextEditingController {
     this.textSignal.set(value);
   }
 
+  /** The current text selection. **Reactive**. */
+  public get selection(): TextSelection {
+    return this.selectionSignal.get();
+  }
+
+  /** Replaces the current text selection. */
+  public set selection(value: TextSelection) {
+    this.selectionSignal.set(value);
+  }
+
+  /** The current text and selection snapshot. **Reactive**. */
+  public get value(): TextEditingValue {
+    return new TextEditingValue({
+      text: this.textSignal.get(),
+      selection: this.selectionSignal.get(),
+    });
+  }
+
+  /** Replaces both text and selection together. */
+  public set value(next: TextEditingValue) {
+    this.textSignal.set(next.text);
+    this.selectionSignal.set(next.selection);
+  }
+
   /** Empties the field — Flutter's `TextEditingController.clear`. */
   public clear(): void {
     this.textSignal.set('');
+    this.selectionSignal.set(TextSelection.collapsed({ offset: 0 }));
   }
 
   /**

@@ -58,7 +58,7 @@ describe('unsupported controller members and focus parameters refuse loudly', ()
     const errors = reported.filter((d) => d.severity === 'error');
 
     expect(files).toEqual([]);
-    expect(errors.some((d) => d.code === 'BRG3013' && d.message.includes('`TextEditingController.selection`'))).toBe(true);
+    expect(errors.some((d) => d.code === 'BRG3013' && d.message.includes('`TextEditingController.hasListeners`'))).toBe(true);
     expect(errors.some((d) => d.code === 'BRG3013' && d.message.includes('`FocusNode.nextFocus`'))).toBe(true);
     expect(errors.some((d) => d.code === 'BRG3017' && d.message.includes('`FocusTraversalGroup` renders, but not with `policy`'))).toBe(true);
     expect(errors.some((d) => d.code === 'BRG3017' && d.message.includes('`Focus` renders, but not with `onKeyEvent`'))).toBe(true);

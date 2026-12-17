@@ -64,6 +64,12 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/src/widgets/raw_menu_anchor.dart#MenuController', 'MenuController'],
   ['package:flutter/src/material/menu_anchor.dart#MenuController', 'MenuController'],
   ['package:flutter/material.dart#MenuController', 'MenuController'],
+  ['package:flutter/src/material/search_anchor.dart#SearchController', 'SearchController'],
+  ['package:flutter/material.dart#SearchController', 'SearchController'],
+  ['package:flutter/src/services/text_input.dart#TextEditingValue', 'TextEditingValue'],
+  ['package:flutter/material.dart#TextEditingValue', 'TextEditingValue'],
+  ['package:flutter/src/services/text_editing.dart#TextSelection', 'TextSelection'],
+  ['package:flutter/material.dart#TextSelection', 'TextSelection'],
 ]);
 
 /**
