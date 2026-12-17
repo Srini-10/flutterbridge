@@ -138,8 +138,8 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
   (`fix/task1-controls-and-wrappers`) → 128 errors (`fix/task1-dialogs-focus-controllers`) → 125 errors
   (`fix/task1-menus-back-textstyle`) → 117 errors (`fix/task1-radio-translation-clipboard`) → 113 errors
   (`fix/task1-popup-menu-anchor`) → 103 errors (`fix/task1-search-anchor-controller`) → 101 errors
-  (`fix/task1-carousel-view`) → **57 errors, 13 root causes** (`fix/task4-runtime-theme`: `Theme.of`,
-  `Brightness`, `displayColor`, `MaterialApp.themeMode` cleared — 44 errors dropped).
+  (`fix/task1-carousel-view`) → 57 errors, 13 root causes (`fix/task4-runtime-theme`: `Theme.of`,
+  `Brightness`, `displayColor`, `MaterialApp.themeMode` cleared — 44 errors dropped) → **54 errors, 13 root causes** (`feat/task7-rename-flutterbridge`, normalizer `0`, after `url_launcher` + slivers).
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order
