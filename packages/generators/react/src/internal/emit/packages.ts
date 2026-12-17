@@ -68,13 +68,6 @@ export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
     ],
   },
   {
-    packages: ['http'],
-    label: 'http',
-    status: 'not-implemented',
-    capability: 'an HTTP client',
-    browser: '`fetch`',
-  },
-  {
     packages: ['just_audio', 'audioplayers'],
     label: 'audio playback',
     status: 'not-implemented',
@@ -96,25 +89,11 @@ export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
     browser: '`<input type="file">`',
   },
   {
-    packages: ['shared_preferences'],
-    label: 'shared_preferences',
-    status: 'not-implemented',
-    capability: 'small persistent key-value storage',
-    browser: '`localStorage`',
-  },
-  {
     packages: ['supabase', 'supabase_flutter', 'gotrue', 'postgrest', 'realtime_client'],
     label: 'Supabase',
     status: 'not-implemented',
     capability: 'a backend client: auth, database queries, realtime',
     browser: 'the `supabase-js` client',
-  },
-  {
-    packages: ['url_launcher'],
-    label: 'url_launcher',
-    status: 'not-implemented',
-    capability: 'opening a URL or another app',
-    browser: '`window.open` / `location`',
   },
   {
     packages: ['path_provider'],

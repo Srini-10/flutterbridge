@@ -70,6 +70,20 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
   state_notifier: {
     StateNotifier: 'StateNotifier',
   },
+  http: {
+    Client: 'HttpClient',
+    Response: 'HttpResponse',
+  },
+  shared_preferences: {
+    SharedPreferences: 'SharedPreferences',
+  },
+  intl: {
+    DateFormat: 'DateFormat',
+    NumberFormat: 'NumberFormat',
+  },
+  provider: {
+    ChangeNotifier: 'ChangeNotifier',
+  },
 };
 
 /** The runtime export mirroring `name` from `library`, if the kit provides it. */
@@ -103,6 +117,7 @@ export const KIT_SUPERCLASS_MEMBERS: Readonly<Record<string, readonly string[]>>
   // this table names is the identical fact either way: no member model of its own, resolved to `this.ref`.
   Notifier: ['ref', 'state', 'mounted'],
   AutoDisposeNotifier: ['ref', 'state', 'mounted'],
+  ChangeNotifier: ['notifyListeners', 'dispose'],
 };
 
 /** The instance members {@link KIT_SUPERCLASS_MEMBERS} lists for the kit class `runtimeName` names, or none. */

@@ -1034,6 +1034,16 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     },
     enums: { scrollDirection: AXIS },
   },
+  ChangeNotifierProvider: {
+    component: 'ChangeNotifierProvider',
+    props: { create: 'create' },
+    slots: { child: 'child' },
+  },
+  Consumer: {
+    component: 'Consumer',
+    props: { builder: 'builder' },
+    slots: { child: 'child' },
+  },
 
   // ── M4-I: expansion, tabs and the selectable chips ──
   //

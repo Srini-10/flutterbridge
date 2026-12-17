@@ -2064,6 +2064,27 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         }
       }
 
+      if (typeof name === 'string' && typeof node['library'] === 'string') {
+        const lib = node['library'];
+        if (lib.startsWith('package:http/')) {
+          const httpMap: Record<string, string> = {
+            get: 'httpGet',
+            post: 'httpPost',
+            put: 'httpPut',
+            patch: 'httpPatch',
+            delete: 'httpDelete',
+          };
+          const helper = httpMap[name];
+          if (helper !== undefined) return scope.module.use(RUNTIME, helper);
+        }
+        if (lib.startsWith('package:url_launcher/') && (name === 'launchUrl' || name === 'canLaunchUrl')) {
+          return scope.module.use(RUNTIME, name);
+        }
+        if (lib.startsWith('package:shared_preferences/') && name === 'SharedPreferences.getInstance') {
+          return `${scope.module.use(RUNTIME, 'SharedPreferences')}.getInstance`;
+        }
+      }
+
       // A `ConsumerWidget`/`ConsumerState`'s own `ref` — a build-method parameter (`build(context, ref)`) or an
       // implicit field (`ConsumerState.ref`), neither of which is a `ui.Component` parameter or a lambda's own
       // (so `paramInScope`, just above, never sees it — that binding is `ref`'s own, never this identifier's).

@@ -789,6 +789,18 @@ export {
 
 export { dartIs, dartRuntimeType, touchAfter } from './internal/core/dart_is.js';
 export { DartDateTime, DartDeepCollectionEquality, DartTimer } from './internal/core/dart_time.js';
+export { HttpClient, HttpResponse, httpDelete, httpGet, httpPatch, httpPost, httpPut, type HttpRequestOptions } from './internal/packages/http.js';
+export { SharedPreferences } from './internal/packages/shared_preferences.js';
+export { canLaunchUrl, launchUrl } from './internal/packages/url_launcher.js';
+export { DateFormat, NumberFormat } from './internal/packages/intl.js';
+export {
+  ChangeNotifier,
+  ChangeNotifierProvider,
+  Consumer,
+  useProviderWatch,
+  type ChangeNotifierProviderProps,
+  type ConsumerProps,
+} from './internal/packages/provider.js';
 export {
   MenuAnchor,
   MenuController,

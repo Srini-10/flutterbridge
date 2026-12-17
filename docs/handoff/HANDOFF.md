@@ -91,6 +91,13 @@ Done, on `main` (local only, not pushed):
   in `@bridge/runtime-react`, hoisted `useTheme()` + `useSignal(_theme.brightness)` in `component.ts`,
   added `dart:ui#Brightness` to `SDK_VALUE_TYPES`, and removed `MaterialApp.themeMode` from
   `UNSUPPORTED_APP_ROOT_PARAMETERS`. Checked against real Flutter (`fixtures/apps/runtime_theme`).
+- Branch `fix/task5-package-adapters` (local only, built atop `fix/task4-runtime-theme`, not pushed):
+  implemented Task 5 (P2-3 package adapters): added browser-backed runtime adapters and generator mappings for
+  `package:http` (`httpGet`/`httpPost`/`httpPut`/`httpPatch`/`httpDelete`, `HttpClient`, `HttpResponse`),
+  `package:shared_preferences` (`SharedPreferences`), `package:url_launcher` (`launchUrl`, `canLaunchUrl`),
+  `package:intl` (`DateFormat`, `NumberFormat`), and `package:provider` (`ChangeNotifier`,
+  `ChangeNotifierProvider`, `Consumer`), and removed `http`, `shared_preferences`, and `url_launcher` from
+  `UNSUPPORTED_PACKAGES`. Verified with `package_adapters.test.ts` and `package_adapters_build.test.ts`.
   117 widgets compile now.
 
 Not true yet, whatever the README implies:
@@ -118,7 +125,7 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 2. **Override system** (done on `fix/task2-override-system`, P1 / decision D2).
 3. **Preview mode** (done on `fix/task3-preview-mode`, decision D3, ADR-0079).
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).
-5. Adapters: provider, http, shared_preferences, url_launcher, intl (P2-3). Then Riverpod remainder.
+5. **Adapters: provider, http, shared_preferences, url_launcher, intl** (done on `fix/task5-package-adapters`, P2-3). Riverpod remainder next if needed.
 6. `package:material_ui` support (P0-5): newest Flutter samples use it; needs a newer SDK. Unverified.
 7. Publish as `@flutterbridge/*` (D1; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
 
