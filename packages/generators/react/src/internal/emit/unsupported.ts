@@ -285,11 +285,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
       'a `MaterialBanner` is a persistent message that *is* in the tree, and renders — the difference is ' +
       'exactly what makes one supported and the other not',
   },
-  BottomSheet: {
-    capability: OVERLAY_ROUTE,
-    owner: 'schema',
-    workaround: "put the sheet in `Scaffold(bottomSheet:)`, which is Flutter's own persistent form",
-  },
   ScaffoldMessenger: {
     capability: OVERLAY_MESSENGER,
     owner: 'adr',

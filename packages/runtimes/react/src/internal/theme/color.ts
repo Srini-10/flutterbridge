@@ -224,3 +224,83 @@ export function elevationOverlay(surface: Rgba, surfaceTint: Rgba, opacity: numb
 export function withOpacity(color: Rgba, opacity: number): Rgba {
   return { ...color, alpha: Math.max(0, Math.min(1, opacity)) };
 }
+
+/**
+ * Flutter's `Color` value class (`dart:ui`), backed by a 32-bit ARGB integer (`0xAARRGGBB`).
+ */
+export class Color {
+  public readonly value: number;
+
+  public constructor(value: number) {
+    this.value = value >>> 0;
+  }
+
+  public static fromARGB(a: number, r: number, g: number, b: number): Color {
+    const packed =
+      ((clampChannel(a) & 0xff) << 24) |
+      ((clampChannel(r) & 0xff) << 16) |
+      ((clampChannel(g) & 0xff) << 8) |
+      (clampChannel(b) & 0xff);
+    return new Color(packed);
+  }
+
+  public static fromRGBO(r: number, g: number, b: number, opacity: number): Color {
+    return Color.fromARGB(Math.round(Math.max(0, Math.min(1, opacity)) * 255), r, g, b);
+  }
+
+  public get alpha(): number {
+    return (this.value >>> 24) & 0xff;
+  }
+
+  public get red(): number {
+    return (this.value >>> 16) & 0xff;
+  }
+
+  public get green(): number {
+    return (this.value >>> 8) & 0xff;
+  }
+
+  public get blue(): number {
+    return this.value & 0xff;
+  }
+
+  public get a(): number {
+    return this.alpha / 255;
+  }
+
+  public get r(): number {
+    return this.red / 255;
+  }
+
+  public get g(): number {
+    return this.green / 255;
+  }
+
+  public get b(): number {
+    return this.blue / 255;
+  }
+
+  public withAlpha(a: number): Color {
+    const clamped = clampChannel(a) & 0xff;
+    return new Color((this.value & 0x00ffffff) | (clamped << 24));
+  }
+
+  public withOpacity(opacity: number): Color {
+    const clamped = Math.round(Math.max(0, Math.min(1, opacity)) * 255) & 0xff;
+    return new Color((this.value & 0x00ffffff) | (clamped << 24));
+  }
+
+  public withValues(options: { readonly alpha?: number } = {}): Color {
+    return options.alpha === undefined ? this : this.withOpacity(options.alpha);
+  }
+
+  public toCss(): string {
+    return this.alpha === 255
+      ? `#${(this.value & 0x00ffffff).toString(16).padStart(6, '0').toUpperCase()}`
+      : `rgba(${this.red}, ${this.green}, ${this.blue}, ${this.a})`;
+  }
+
+  public toString(): string {
+    return `Color(0x${this.value.toString(16).padStart(8, '0')})`;
+  }
+}

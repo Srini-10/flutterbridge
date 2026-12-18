@@ -464,7 +464,8 @@ type ControllerTypeName =
   | 'ColorScheme'
   | 'TextTheme'
   | 'TextStyle'
-  | 'AsyncSnapshot';
+  | 'AsyncSnapshot'
+  | 'Color';
 
 const CONTROLLER_MEMBERS: Readonly<
   Record<
@@ -551,6 +552,13 @@ const CONTROLLER_MEMBERS: Readonly<
     methods: new Set(),
     summary: '`hasData`, `hasError`, `data`, `error`, and `connectionState`',
   },
+  Color: {
+    props: new Set(['value', 'alpha', 'red', 'green', 'blue', 'a', 'r', 'g', 'b']),
+    methods: new Set(['toString']),
+    argMethods: { withAlpha: [1], withOpacity: [1] },
+    namedMethods: new Set(['withValues']),
+    summary: '`value`, `alpha`/`red`/`green`/`blue`, `withAlpha(...)`, `withOpacity(...)`, `withValues(...)`, and `toString()`',
+  },
 };
 
 /**
@@ -574,9 +582,13 @@ const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<ControllerTypeName> = ne
 function controllerTypeOf(type: Node | undefined): ControllerTypeName | undefined {
   const library = type?.['library'];
   const rawName = type?.['name'];
-  if (!isFrameworkLibrary(library) || typeof rawName !== 'string') return undefined;
+  if (typeof rawName !== 'string') return undefined;
   const noNull = rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
   const baseName = noNull.split('<')[0] ?? noNull;
+  if (baseName === 'Color' && library === 'dart:ui') {
+    return 'Color';
+  }
+  if (!isFrameworkLibrary(library)) return undefined;
   return FRAMEWORK_CONTROLLER_AND_THEME_TYPES.has(baseName as ControllerTypeName)
     ? (baseName as ControllerTypeName)
     : undefined;
@@ -2706,7 +2718,10 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           const hasNamed = namedKeys.length > 0;
           const hasArgs = posArgs.length > 0 || hasNamed;
           if (!hasArgs && spec.methods.has(method)) return `${receiver}.${method}()`;
-          const arities = spec.argMethods?.[method];
+          const arities =
+            spec.argMethods !== undefined && Object.hasOwn(spec.argMethods, method)
+              ? spec.argMethods[method]
+              : undefined;
           if (!hasNamed && arities !== undefined && arities.includes(posArgs.length)) {
             const argTexts = posArgs.map((arg) => emitExpression(arg as Node, scope));
             return argTexts.includes(REFUSED) ? REFUSED : `${receiver}.${method}(${argTexts.join(', ')})`;

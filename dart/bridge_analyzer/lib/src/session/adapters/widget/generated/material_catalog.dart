@@ -139,6 +139,7 @@ abstract final class MaterialCatalog {
   'SubmenuButton': WidgetEntry(name: 'SubmenuButton', slots: <String>{'child', 'leadingIcon', 'trailingIcon', 'submenuIcon'}, childrenProp: 'menuChildren'),
   'Dialog': WidgetEntry(name: 'Dialog', slots: <String>{'child'}),
   'AlertDialog': WidgetEntry(name: 'AlertDialog', slots: <String>{'title', 'content'}),
+  'BottomSheet': WidgetEntry(name: 'BottomSheet', slots: <String>{'child'}),
   'AppBar': WidgetEntry(name: 'AppBar', slots: <String>{'title', 'leading', 'flexibleSpace', 'bottom'}, childrenProp: 'actions'),
   'SliverAppBar': WidgetEntry(name: 'SliverAppBar', slots: <String>{'title', 'leading', 'flexibleSpace', 'bottom'}, childrenProp: 'actions'),
   'Scaffold': WidgetEntry(name: 'Scaffold', slots: <String>{'appBar', 'body', 'bottomNavigationBar', 'bottomSheet', 'drawer', 'endDrawer', 'floatingActionButton'}, childrenProp: 'persistentFooterButtons'),

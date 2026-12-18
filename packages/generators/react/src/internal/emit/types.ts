@@ -57,6 +57,7 @@ const SDK_VALUE_TYPE_NAMES: ReadonlyMap<string, string> = new Map([
   ['package:flutter/src/gestures/tap.dart#TapDownDetails', 'TapDownDetails'],
   ['package:flutter/src/gestures/tap.dart#TapUpDetails', 'TapUpDetails'],
   ['dart:ui#Offset', 'Offset'],
+  ['dart:ui#Color', 'Color'],
   // Imperative field/focus controllers whose classes are exported by `@flutterbridge/runtime-react` (`input.ts`).
   ['package:flutter/src/widgets/editable_text.dart#TextEditingController', 'TextEditingController'],
   ['package:flutter/material.dart#TextEditingController', 'TextEditingController'],

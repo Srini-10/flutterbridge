@@ -778,6 +778,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     component: 'AlertDialog',
     slots: { title: 'title', content: 'content' },
   },
+  BottomSheet: {
+    component: 'BottomSheet',
+    props: { showDragHandle: 'showDragHandle' },
+    slots: { child: 'child' },
+  },
   AppBar: {
     component: 'AppBar',
     props: { centerTitle: 'centerTitle', toolbarHeight: 'toolbarHeight' },

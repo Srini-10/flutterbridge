@@ -86,6 +86,7 @@ const SDK_VALUE_TYPES: ReadonlySet<string> = new Set([
   'dart:ui#TextAlign',
   'dart:ui#Offset',
   'dart:ui#Brightness',
+  'dart:ui#Color',
 ]);
 
 /**

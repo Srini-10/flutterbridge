@@ -489,6 +489,12 @@
       ]
     },
     {
+      "name": "BottomSheet",
+      "slots": [
+        "child"
+      ]
+    },
+    {
       "$comment": "`actions` is an ordered child list. One buried in hello_bridge's own props.",
       "name": "AppBar",
       "slots": [

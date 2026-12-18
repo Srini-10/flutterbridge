@@ -146,3 +146,44 @@ export function Dialog({ child, fullscreen }: DialogProps): ReturnType<typeof cr
     child,
   );
 }
+
+/** Props for {@link BottomSheet}. */
+export interface BottomSheetProps {
+  /** Whether a drag handle is shown at the top of the sheet. */
+  readonly showDragHandle?: boolean;
+  /** The sheet content. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `BottomSheet` surface, shown inside `DialogHost` (for `showModalBottomSheet`) or `Scaffold`. */
+export function BottomSheet({ showDragHandle, child }: BottomSheetProps): ReturnType<typeof createElement> {
+  return createElement(
+    'div',
+    {
+      className: 'bridge-bottom-sheet',
+      style: {
+        width: '100%',
+        maxWidth: '640px',
+        borderTopLeftRadius: '28px',
+        borderTopRightRadius: '28px',
+        display: 'flex',
+        flexDirection: 'column',
+        boxSizing: 'border-box',
+      },
+    },
+    showDragHandle === true
+      ? createElement('div', {
+          className: 'bridge-bottom-sheet-handle',
+          style: {
+            width: '32px',
+            height: '4px',
+            borderRadius: '2px',
+            margin: '16px auto 8px',
+            backgroundColor: 'currentColor',
+            opacity: 0.4,
+          },
+        })
+      : null,
+    child,
+  );
+}

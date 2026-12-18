@@ -105,6 +105,7 @@ export {
   parseColor,
   stateLayer,
   withOpacity,
+  Color,
   type Rgba,
 } from './internal/theme/color.js';
 
@@ -749,9 +750,11 @@ export {
 // ── M9-D: a route overlay's own inline destination ──────────────────────────────────────────────────
 export {
   AlertDialog,
+  BottomSheet,
   Dialog,
   DialogHost,
   type AlertDialogProps,
+  type BottomSheetProps,
   type DialogHostHandle,
   type DialogHostProps,
   type DialogProps,

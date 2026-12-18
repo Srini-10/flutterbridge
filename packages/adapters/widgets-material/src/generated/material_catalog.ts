@@ -47,6 +47,7 @@ const WIDGETS: readonly WidgetSpec[] = [
   { name: "SubmenuButton", library: LIBRARY, libraries: LIBRARIES, slots: ["child","leadingIcon","trailingIcon","submenuIcon"], childrenProp: "menuChildren" },
   { name: "Dialog", library: LIBRARY, libraries: LIBRARIES, slots: ["child"] },
   { name: "AlertDialog", library: LIBRARY, libraries: LIBRARIES, slots: ["title","content"] },
+  { name: "BottomSheet", library: LIBRARY, libraries: LIBRARIES, slots: ["child"] },
   { name: "AppBar", library: LIBRARY, libraries: LIBRARIES, slots: ["title","leading","flexibleSpace","bottom"], childrenProp: "actions" },
   { name: "SliverAppBar", library: LIBRARY, libraries: LIBRARIES, slots: ["title","leading","flexibleSpace","bottom"], childrenProp: "actions" },
   { name: "Scaffold", library: LIBRARY, libraries: LIBRARIES, slots: ["appBar","body","bottomNavigationBar","bottomSheet","drawer","endDrawer","floatingActionButton"], childrenProp: "persistentFooterButtons" },
