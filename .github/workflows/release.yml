@@ -334,3 +334,33 @@ jobs:
           path: |
             e2e/test-results
             e2e/playwright-report
+
+  # ── 5. publish to npm (P0-4) ──
+  # Runs only on version tags (`v*`) once `NPM_TOKEN` is configured in repository secrets.
+  publish:
+    name: publish @flutterbridge/* to npm
+    runs-on: ubuntu-latest
+    needs: [reproducible, install, browser]
+    if: startsWith(github.ref, 'refs/tags/v') && secrets.NPM_TOKEN != ''
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 11.11.0 }
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: node tools/pack-release.mjs
+      - name: publish tarballs with provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for tarball in release/*.tgz; do
+            npm publish "./$tarball" --provenance --access public
+          done
