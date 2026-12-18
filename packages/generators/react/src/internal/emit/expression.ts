@@ -63,6 +63,8 @@ import { OWNER_LABEL, missingCapabilityOf, opaqueDetailOf, opaqueReasonSuffix } 
 export interface EmitScope {
   /** The file being written. */
   readonly module: ModuleBuilder;
+  /** Component parameter types, keyed by parameter name (e.g. to tell `Stream<T>` from `Future<T>`). */
+  readonly paramTypes?: ReadonlyMap<string, Node>;
   /** The identifier the enclosing `catch` clause binds — what `rethrow` throws again. Set by the statement emitter while it lowers a catch body. */
   catchBinding?: string | undefined;
   /** Inside an extension member: what `this` is called (`$this`) — a real parameter, so a `null`/primitive receiver is not coerced (ADR-0068). */

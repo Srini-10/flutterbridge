@@ -390,11 +390,36 @@ function substitutePreludeLocals(value: unknown, substitutable: ReadonlyMap<Node
  * inside a `ConsumerWidget` reading its own `id` field) without this.
  */
 function withPropsInScope(component: Node, scope: EmitScope): EmitScope {
-  const propNames = new Set(asArray(component['params']).map((p) => String((p as Node)['name'] ?? '')));
+  const params = asArray(component['params']) as Node[];
+  const propNames = new Set(params.map((p) => String(p['name'] ?? '')));
+  const paramTypes = new Map<string, Node>();
+  for (const p of params) {
+    const name = p['name'];
+    const type = p['type'] as Node | undefined;
+    if (typeof name === 'string' && type !== undefined) {
+      paramTypes.set(name, type);
+    }
+  }
   return {
     ...scope,
+    paramTypes,
     paramInScope: (paramName) => (propNames.has(paramName) ? `props.${identifierOf(paramName)}` : scope.paramInScope(paramName)),
   };
+}
+
+function isStreamAsyncSource(sourceNode: Node, scope: EmitScope): boolean {
+  const type =
+    sourceNode['kind'] === 'bind.Expr'
+      ? ((sourceNode['expr'] as Node | undefined)?.['type'] as Node | undefined)
+      : sourceNode['kind'] === 'bind.Param'
+        ? scope.paramTypes?.get(String(sourceNode['param'] ?? ''))
+        : undefined;
+  const name = type?.['name'];
+  return (
+    type?.['library'] === 'dart:async' &&
+    typeof name === 'string' &&
+    (name === 'Stream' || name.startsWith('Stream<'))
+  );
 }
 
 /** What {@link declareRiverpodWatches} hoisted, and what it found unhoistable — see that function's own doc. */
@@ -1438,12 +1463,16 @@ function childScope(
   storeInstanceReads: ReadonlyMap<NodeId, string> = new Map(),
 ): EmitScope {
   const paramNames = new Map<string, string>();
+  const paramTypes = new Map<string, Node>();
   for (const param of params) {
     const name = String(param['name'] ?? '');
     if (name !== '') paramNames.set(name, identifierOf(name));
+    const type = param['type'] as Node | undefined;
+    if (name !== '' && type !== undefined) paramTypes.set(name, type);
   }
   return {
     module: parent.module,
+    paramTypes,
     report: parent.report.bind(parent),
     storeMembers: parent.storeMembers,
     storeExports: parent.storeExports,
@@ -1709,7 +1738,8 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
         return `${sourceText}.when({ data: (${dataName}) => ${dataJsx}, error: (${errorName}, ${stackTraceName}) => ${errorJsx}, loading: () => ${loadingJsx} })`;
       }
       if ((node['data'] as Node | undefined)?.['kind'] === 'ui.Cond') {
-        const sourceText = emitBinding(node['source'] as Node, scope);
+        const sourceNode = node['source'] as Node;
+        const sourceText = emitBinding(sourceNode, scope);
         const snapParam = String(node['dataParam'] ?? 'snapshot');
         const snapName = identifierOf(snapParam);
         const snapScope: EmitScope = {
@@ -1717,6 +1747,11 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
           paramInScope: (n) => (n === snapParam ? snapName : scope.paramInScope(n)),
         };
         const bodyJsx = emitUiNode(node['data'] as Node, module, snapScope, depth + 1);
+        const isStream = isStreamAsyncSource(sourceNode, scope);
+        if (isStream) {
+          const streamBuilder = useRuntime(module, 'StreamBuilder');
+          return `<${streamBuilder} stream={${sourceText}} builder={(${snapName}) => ${bodyJsx}} />`;
+        }
         const futureBuilder = useRuntime(module, 'FutureBuilder');
         return `<${futureBuilder} future={${sourceText}} builder={(${snapName}) => ${bodyJsx}} />`;
       }

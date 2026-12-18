@@ -792,8 +792,10 @@ export {
 export {
   ConnectionState,
   FutureBuilder,
+  StreamBuilder,
   type AsyncSnapshot,
   type FutureBuilderProps,
+  type StreamBuilderProps,
 } from './internal/widgets/async.js';
 
 // ── Diagnostics (ADR-20) ──────────────────────────────────────────────────────────────────────────

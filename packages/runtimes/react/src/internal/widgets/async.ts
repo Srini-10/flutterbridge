@@ -85,3 +85,65 @@ export function FutureBuilder<T = unknown>(props: FutureBuilderProps<T>): ReactN
 
   return builder(snapshot);
 }
+
+/** Props for {@link StreamBuilder}. */
+export interface StreamBuilderProps<T = unknown> {
+  readonly stream?: AsyncIterable<T> | null;
+  readonly initialData?: T;
+  readonly builder: (snapshot: AsyncSnapshot<T>) => ReactNode;
+}
+
+/** Flutter's `StreamBuilder<T>` backed by React `useEffect` + `AsyncIterable<T>`. */
+export function StreamBuilder<T = unknown>(props: StreamBuilderProps<T>): ReactNode {
+  const { stream, initialData, builder } = props;
+  const [snapshot, setSnapshot] = useState<AsyncSnapshot<T>>(() =>
+    initialSnapshot(stream == null ? null : (Promise.resolve() as unknown as Promise<T>), initialData),
+  );
+
+  useEffect(() => {
+    if (stream == null) {
+      setSnapshot(initialSnapshot(null, initialData));
+      return;
+    }
+
+    let cancelled = false;
+    setSnapshot(initialSnapshot(Promise.resolve() as unknown as Promise<T>, initialData));
+
+    (async () => {
+      try {
+        for await (const value of stream) {
+          if (cancelled) return;
+          setSnapshot({
+            connectionState: ConnectionState.active,
+            data: value,
+            error: null,
+            hasData: value !== undefined && value !== null,
+            hasError: false,
+          });
+        }
+        if (!cancelled) {
+          setSnapshot((prev) => ({
+            ...prev,
+            connectionState: ConnectionState.done,
+          }));
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          setSnapshot({
+            connectionState: ConnectionState.done,
+            data: null,
+            error: err ?? new Error('Stream errored'),
+            hasData: false,
+            hasError: true,
+          });
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [stream]);
+
+  return builder(snapshot);
+}

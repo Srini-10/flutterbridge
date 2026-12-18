@@ -227,6 +227,17 @@ export function typeTextOf(
     return nullable ? `${text} | null` : text;
   }
 
+  // `Stream<T>` is an `AsyncIterable<T>`.
+  const stream = /^Stream<(.*)>$/s.exec(name);
+  if (stream !== null && (library === undefined || library === 'dart:async')) {
+    const inner = typeTextOf({ name: stream[1] as string, nullable: (stream[1] as string).endsWith('?') }, use, classOf, plainEnums);
+    const text = `AsyncIterable<${inner}>`;
+    return nullable ? `${text} | null` : text;
+  }
+  if (name === 'Stream' && (library === undefined || library === 'dart:async')) {
+    return nullable ? 'AsyncIterable<unknown> | null' : 'AsyncIterable<unknown>';
+  }
+
   // A `Widget` is a React node here (ADR-0062): a widget built in a statement-bodied `build` and held in a local or a list.
   if (name === 'Widget' && (library === undefined || isFrameworkLibrary(library))) {
     return nullable ? "import('react').ReactNode | null" : "import('react').ReactNode";

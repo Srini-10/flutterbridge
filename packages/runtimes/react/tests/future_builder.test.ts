@@ -2,9 +2,9 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { ConnectionState, FutureBuilder, Text } from '../src/index.js';
+import { ConnectionState, FutureBuilder, StreamBuilder, Text } from '../src/index.js';
 
-describe('FutureBuilder in @flutterbridge/runtime-react', () => {
+describe('FutureBuilder and StreamBuilder in @flutterbridge/runtime-react', () => {
   it('renders waiting state when future is pending without initialData', () => {
     const pending = new Promise<string>(() => {});
     const html = renderToStaticMarkup(
@@ -36,5 +36,23 @@ describe('FutureBuilder in @flutterbridge/runtime-react', () => {
     );
 
     expect(html).toContain('Cached');
+  });
+
+  it('renders StreamBuilder initialData and waiting state', () => {
+    const emptyStream: AsyncIterable<string> = {
+      async *[Symbol.asyncIterator]() {},
+    };
+    const html = renderToStaticMarkup(
+      createElement(StreamBuilder<string>, {
+        stream: emptyStream,
+        initialData: 'InitStream',
+        builder: (snapshot) =>
+          snapshot.hasData
+            ? createElement(Text, { children: snapshot.data ?? '' })
+            : createElement(Text, { children: 'Waiting' }),
+      }),
+    );
+
+    expect(html).toContain('InitStream');
   });
 });

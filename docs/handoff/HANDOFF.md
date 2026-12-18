@@ -131,6 +131,13 @@ Done, on `main` (local only, not pushed):
   member lowering + `Object.hasOwn(spec.argMethods, method)` guard in `expression.ts`. Verified with
   `bottom_sheet_and_color.test.ts`, `bottom_sheet_and_color_build.test.ts`, a real Flutter probe, and
   `just ci && just e2e` (`109 passed`). 126 widgets compile now.
+- Branch `feat/p2-4-stream-builder` (local only, built atop `feat/p2-3-modal-bottom-sheet-and-color`, not pushed):
+  implemented `P2-4` remainder (`StreamBuilder` & `Stream<T>`): added `StreamBuilder<T>` (`async.ts`)
+  subscribing to `AsyncIterable<T>` via `for await`, mapped `dart:async` `Stream<T>` → `AsyncIterable<T>` in
+  `types.ts`, added `paramTypes` to `EmitScope` (`childScope` in `component.ts`) and `isStreamAsyncSource`, and
+  emitted `<StreamBuilder stream={...} builder={(snapshot) => ...} />` when `ui.Async`'s source is a `Stream`.
+  Verified with `future_builder.test.ts` (`3 passed`), `stream_builder_build.test.ts` (`1 passed`), and
+  `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-4-future-builder` (local only, built atop `main`, not pushed):
   implemented `P2-4` (`FutureBuilder` support): added `_widgetBodyOfAsync` in `widget_extractor.dart` to extract
   `if (...) return ...; ... return ...;` builder chains into `ui.Cond`, updated `N4NormalizeAsyncUi` to accept
