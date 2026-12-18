@@ -1,0 +1,25 @@
+name: Widget or Package Adapter Request
+description: Request support for a Flutter widget or pub.dev package
+labels: ["enhancement"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Widget or package name
+      placeholder: e.g. package:flutter_svg or NavigationRail
+    validations:
+      required: true
+  - type: textarea
+    id: usage
+    attributes:
+      label: Typical Dart usage
+      description: Paste a short example showing the constructors/props you use most.
+      render: dart
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: Current FlutterBridge diagnostic (if any)
+      description: Paste the BRGxxxx error code or `--preview` gap report line.
+      render: text

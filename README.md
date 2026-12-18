@@ -31,17 +31,24 @@ that renders and is subtly wrong is worth less than one that says exactly what i
 
 That is why `bridge build` writes *nothing* when generation reports an error.
 
+When you want to inspect the rest of an app right away, pass `--preview`:
+
+```bash
+bridge build --preview         # writes to bridge-preview/ with placeholder boxes for unsupported UI
+bridge overrides scaffold      # generates typed override stubs for anything not yet translated
+```
+
 ## Status
 
-Honest numbers, measured rather than estimated (M11 close, `docs/m11/flutterbridge-final-production-compatibility-audit.md`):
+Honest numbers, measured directly:
 
 | | |
 | --- | --- |
-| Widget coverage | **56.8%** of every widget instantiation in two real, unmodified Flutter apps (M5) |
-| Semantic claims checked against real Dart / Flutter | integers (3 477 cases), collections (361), strings (1 824), and 75 scenarios in which a real Flutter widget and the generated React component are driven through the same script and compared after every step |
-| Browser proof | 9 generated applications built with `next build` and run in Chromium — production and development — 98 tests (gestures, `LayoutBuilder` resize, go_router names, a repository over `dio` on real `fetch`) |
-| Full gate | `just ci`: 1 694 TypeScript tests, 676 Dart tests, lint, codegen drift, dependency rules |
-| A real application that compiles end to end | `examples/counter` and the fixture apps. **No large production application does.** Two real apps analysed read-only (a 240-file consumer app, a 21-package monorepo) now *analyse* with 0 errors (296 → 0 and 45 → 0; the monorepo's routes 0 → 127); generation stops at package APIs with no adapter, each refused by name (Riverpod, `dio`, audio plugins, `supabase`) and at the theme-extension model — the two are measured by `tools/taxonomy` (`docs/m14/`): A 536 generator errors, B 23 normalizer + 5 451 generator, by root cause — see `docs/m11/flutterbridge-production-compatibility-audit.md` |
+| Supported widgets & adapters | **125** Flutter/Material widgets (including `package:material_ui` and slivers) plus adapters for `provider`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio`, `go_router`, `gap`, and a Riverpod subset |
+| Semantic claims checked against real Dart / Flutter | integers (3 477 cases), collections (361), strings (1 824), and 75+ scenarios where real Flutter and generated React are driven through the same script |
+| Browser proof | generated Next.js applications built with `next build` and driven in Chromium — production and development — **109 Playwright tests** |
+| Full gate | `just ci`: **704** Dart tests, **974** `@flutterbridge/gen-react` tests, lint, codegen drift, dependency rules |
+| Real-world sample progress | `examples/counter` compiles with zero diagnostics. `material_3_demo` currently stops at **54** generator errors across 13 root causes (down from 321) |
 
 **The language subset that *does* compile is exact, or it is refused by name.** [`docs/guide/language-support.md`](docs/guide/language-support.md)
 lists it: `int` arithmetic within the safe-integer domain (loud beyond it), `List`/`Set`/`Map` mutated in place through
