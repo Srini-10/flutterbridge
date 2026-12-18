@@ -98,6 +98,8 @@ const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<string> = new Set([
   'ColorScheme',
   'TextTheme',
   'TextStyle',
+  'AsyncSnapshot',
+  'ConnectionState',
 ]);
 
 /**

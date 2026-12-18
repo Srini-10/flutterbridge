@@ -1010,7 +1010,7 @@ final class WidgetExtractor {
       fields: <String, RawValue>{
         'source': RawChild(bindings.extract(source, inner)),
         'dataParam': RawLiteral(dataParam),
-        'data': RawChild(_widgetOfBody(builder.body, inner)),
+        'data': RawChild(_widgetBodyOfAsync(builder.body, inner)),
       },
     );
   }
@@ -1301,6 +1301,64 @@ final class WidgetExtractor {
       case FunctionBody():
         return out.opaqueUi(body, 'builder body');
     }
+  }
+
+  /// Extracts a `FutureBuilder`/`StreamBuilder` body, including `if (...) return ...; ... return ...;`
+  /// statement chains into `ui.Cond` trees.
+  RawNode _widgetBodyOfAsync(FunctionBody body, Scope scope) {
+    if (body is BlockFunctionBody) {
+      final RawNode? cond = _condOfReturnStatements(body.block.statements, scope, slot: 'data');
+      if (cond != null) {
+        return cond;
+      }
+    }
+    return _widgetOfBody(body, scope);
+  }
+
+  RawNode? _condOfReturnStatements(List<Statement> statements, Scope scope, {String? slot}) {
+    if (statements.isEmpty) {
+      return null;
+    }
+    final Statement first = statements.first;
+    if (first is ReturnStatement && first.expression != null && statements.length == 1) {
+      return extract(first.expression!, scope, slot: slot);
+    }
+    if (first is IfStatement) {
+      final RawNode? thenNode = _singleReturnedWidget(first.thenStatement, scope, slot: 'then');
+      if (thenNode == null) {
+        return null;
+      }
+      final Statement? elseStmt = first.elseStatement;
+      final RawNode? elseNode = elseStmt != null && statements.length == 1
+          ? _singleReturnedWidget(elseStmt, scope, slot: 'otherwise')
+          : elseStmt == null && statements.length > 1
+              ? _condOfReturnStatements(statements.sublist(1), scope, slot: 'otherwise')
+              : null;
+      if (elseNode == null) {
+        return null;
+      }
+      return RawNode(
+        kind: 'ui.Cond',
+        span: out.span(first),
+        anchorSegment: _segment('if', null, slot),
+        fields: <String, RawValue>{
+          'test': RawChild(bindings.extract(first.expression, scope)),
+          'then': RawChild(thenNode),
+          'otherwise': RawChild(elseNode),
+        },
+      );
+    }
+    return null;
+  }
+
+  RawNode? _singleReturnedWidget(Statement statement, Scope scope, {String? slot}) {
+    if (statement is ReturnStatement && statement.expression != null) {
+      return extract(statement.expression!, scope, slot: slot);
+    }
+    if (statement is Block) {
+      return _condOfReturnStatements(statement.statements, scope, slot: slot);
+    }
+    return null;
   }
 
 }

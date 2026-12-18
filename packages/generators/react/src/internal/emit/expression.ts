@@ -463,7 +463,8 @@ type ControllerTypeName =
   | 'ThemeData'
   | 'ColorScheme'
   | 'TextTheme'
-  | 'TextStyle';
+  | 'TextStyle'
+  | 'AsyncSnapshot';
 
 const CONTROLLER_MEMBERS: Readonly<
   Record<
@@ -545,6 +546,11 @@ const CONTROLLER_MEMBERS: Readonly<
     namedMethods: new Set(['copyWith']),
     summary: '`color`, `fontSize`, `fontWeight`, `letterSpacing`, `height`, and `copyWith(...)`',
   },
+  AsyncSnapshot: {
+    props: new Set(['hasData', 'hasError', 'data', 'error', 'connectionState']),
+    methods: new Set(),
+    summary: '`hasData`, `hasError`, `data`, `error`, and `connectionState`',
+  },
 };
 
 /**
@@ -562,13 +568,15 @@ const FRAMEWORK_CONTROLLER_AND_THEME_TYPES: ReadonlySet<ControllerTypeName> = ne
   'ColorScheme',
   'TextTheme',
   'TextStyle',
+  'AsyncSnapshot',
 ]);
 
 function controllerTypeOf(type: Node | undefined): ControllerTypeName | undefined {
   const library = type?.['library'];
   const rawName = type?.['name'];
   if (!isFrameworkLibrary(library) || typeof rawName !== 'string') return undefined;
-  const baseName = rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
+  const noNull = rawName.endsWith('?') ? rawName.slice(0, -1) : rawName;
+  const baseName = noNull.split('<')[0] ?? noNull;
   return FRAMEWORK_CONTROLLER_AND_THEME_TYPES.has(baseName as ControllerTypeName)
     ? (baseName as ControllerTypeName)
     : undefined;

@@ -786,6 +786,13 @@ export {
   type NavigationRailProps,
 } from './internal/widgets/navigation.js';
 
+export {
+  ConnectionState,
+  FutureBuilder,
+  type AsyncSnapshot,
+  type FutureBuilderProps,
+} from './internal/widgets/async.js';
+
 // ── Diagnostics (ADR-20) ──────────────────────────────────────────────────────────────────────────
 export { RuntimeDiagnosticCode, RuntimeError } from './internal/diagnostics/codes.js';
 

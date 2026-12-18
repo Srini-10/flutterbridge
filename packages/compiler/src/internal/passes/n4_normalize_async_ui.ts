@@ -33,6 +33,7 @@ export class N4NormalizeAsyncUi implements Pass {
     for (const node of walk(program)) {
       if (node.kind !== 'ui.Async') continue;
       if (node.loading !== undefined || node.error !== undefined) continue;
+      if (node.data?.kind === 'ui.Cond') continue;
 
       context.report({
         code: 'BRG2104',

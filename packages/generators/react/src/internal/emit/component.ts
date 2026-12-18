@@ -1708,6 +1708,18 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
         // literal JSX *child* content, between an open and a close tag).
         return `${sourceText}.when({ data: (${dataName}) => ${dataJsx}, error: (${errorName}, ${stackTraceName}) => ${errorJsx}, loading: () => ${loadingJsx} })`;
       }
+      if ((node['data'] as Node | undefined)?.['kind'] === 'ui.Cond') {
+        const sourceText = emitBinding(node['source'] as Node, scope);
+        const snapParam = String(node['dataParam'] ?? 'snapshot');
+        const snapName = identifierOf(snapParam);
+        const snapScope: EmitScope = {
+          ...scope,
+          paramInScope: (n) => (n === snapParam ? snapName : scope.paramInScope(n)),
+        };
+        const bodyJsx = emitUiNode(node['data'] as Node, module, snapScope, depth + 1);
+        const futureBuilder = useRuntime(module, 'FutureBuilder');
+        return `<${futureBuilder} future={${sourceText}} builder={(${snapName}) => ${bodyJsx}} />`;
+      }
       scope.report(
         GeneratorDiagnosticCode.IncompleteAsync,
         'error',

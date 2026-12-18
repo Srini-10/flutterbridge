@@ -122,6 +122,14 @@ Done, on `main` (local only, not pushed):
   tracked files, `pnpm-lock.yaml`, `release/` tarball references (`e2e/src/build-fixtures.mjs`), and docs.
   Verified with `just release-check && just e2e` (all 8 `@flutterbridge/*` tarballs packed and installed,
   Playwright E2E `109 passed`).
+- Branch `feat/p2-4-future-builder` (local only, built atop `main`, not pushed):
+  implemented `P2-4` (`FutureBuilder` support): added `_widgetBodyOfAsync` in `widget_extractor.dart` to extract
+  `if (...) return ...; ... return ...;` builder chains into `ui.Cond`, updated `N4NormalizeAsyncUi` to accept
+  conditional snapshot builders without `BRG2104`, added `ConnectionState`, `AsyncSnapshot<T>`, and
+  `FutureBuilder<T>` in `@flutterbridge/runtime-react` (`async.ts`), added `AsyncSnapshot` member support in
+  `expression.ts`, and emitted `<FutureBuilder future={...} builder={(snapshot) => ...} />` in `component.ts`.
+  Verified with `future_builder.test.ts`, `future_builder_build.test.ts`, a real Flutter `FutureBuilder` probe,
+  and `just ci && just e2e` (`109 passed`).
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
