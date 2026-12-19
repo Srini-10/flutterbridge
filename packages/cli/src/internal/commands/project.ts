@@ -30,6 +30,7 @@ import {
   formatOverrideReport,
   scaffoldOverrideStubs,
 } from '../overrides.js';
+import { copyFlutterAssets } from '../assets.js';
 import {
   load,
   LoadError,
@@ -526,6 +527,7 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
 
   if (files.length > 0) {
     for (const file of files) materialise(out, file);
+    copyFlutterAssets(at(project, project.config.source), out);
   }
 
   return summarise(project, reported, files, out, args, programView);
