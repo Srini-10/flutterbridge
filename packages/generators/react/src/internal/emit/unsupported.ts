@@ -371,11 +371,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
   },
   Scrollbar: { capability: 'a styled scrollbar', owner: 'runtime' },
   RawScrollbar: { capability: 'a styled scrollbar', owner: 'runtime' },
-  RepaintBoundary: {
-    capability: 'none — it is a compositing hint with no visual effect',
-    owner: 'generator',
-    workaround: 'it can be treated as transparent; the catalog already marks it so',
-  },
 
   // ── Imperative navigation: the edge is modelled, the call site is not ──
   //

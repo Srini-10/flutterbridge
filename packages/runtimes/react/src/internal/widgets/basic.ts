@@ -45,7 +45,7 @@
 // `Container` cannot disagree about what `double.infinity` becomes. That is the whole reason those modules
 // exist; a widget file that reaches for a keyword directly is a widget file with a bug waiting in it.
 
-import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Fragment, createElement, useEffect, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { Alignment, alignmentStyle, type AlignmentGeometry } from '../layout/alignment.js';
 import { useThemeSurface } from '../react/theme.js';
@@ -646,4 +646,97 @@ export function BridgePreviewPlaceholder(props: BridgePreviewPlaceholderProps): 
     },
     `Not translated: ${props.label} (${props.code})`,
   );
+}
+
+/** Props for {@link RepaintBoundary}. */
+export interface RepaintBoundaryProps {
+  /** The child subtree. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `RepaintBoundary` — a compositing hint with no visual effect. */
+export function RepaintBoundary(props: RepaintBoundaryProps): ReactElement {
+  return createElement(Fragment, null, props.child);
+}
+
+/** Props for {@link MergeSemantics}. */
+export interface MergeSemanticsProps {
+  /** The child subtree whose semantics are merged. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `MergeSemantics` — groups descendant accessibility nodes without affecting layout. */
+export function MergeSemantics(props: MergeSemanticsProps): ReactElement {
+  return createElement('div', { style: { display: 'contents' } }, props.child);
+}
+
+/** Props for {@link Semantics}. */
+export interface SemanticsProps {
+  /** Accessible label (`aria-label`). */
+  readonly label?: string;
+  /** Accessible hint (`title`). */
+  readonly hint?: string;
+  /** Marks the child as a button (`role="button"`). */
+  readonly button?: boolean;
+  /** Marks the child as a heading (`role="heading"`). */
+  readonly header?: boolean;
+  /** Marks the child as disabled when `false` (`aria-disabled`). */
+  readonly enabled?: boolean;
+  /** Hides the subtree from assistive tech (`aria-hidden`). */
+  readonly excludeSemantics?: boolean;
+  /** The child subtree. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `Semantics` — attaches ARIA attributes without changing layout. */
+export function Semantics(props: SemanticsProps): ReactElement {
+  const role = props.button === true ? 'button' : props.header === true ? 'heading' : undefined;
+  return createElement(
+    'div',
+    {
+      style: { display: 'contents' },
+      ...(props.label === undefined ? {} : { 'aria-label': props.label }),
+      ...(props.hint === undefined ? {} : { title: props.hint }),
+      ...(role === undefined ? {} : { role }),
+      ...(props.enabled === false ? { 'aria-disabled': true } : {}),
+      ...(props.excludeSemantics === true ? { 'aria-hidden': true } : {}),
+    },
+    props.child,
+  );
+}
+
+/** Props for {@link PopScope}. */
+export interface PopScopeProps {
+  /** When `false`, warns on browser unload/navigation away. */
+  readonly canPop?: boolean;
+  /** Flutter's `onPopInvokedWithResult` callback. */
+  readonly onPopInvokedWithResult?: (didPop: boolean, result: unknown) => void;
+  /** Flutter's legacy `onPopInvoked` callback. */
+  readonly onPopInvoked?: (didPop: boolean) => void;
+  /** The child subtree. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `PopScope` — guards route pops (mapped to `beforeunload` when `canPop` is `false`). */
+export function PopScope(props: PopScopeProps): ReactElement {
+  useEffect(() => {
+    if (props.canPop !== false) return;
+    const win = (
+      globalThis as {
+        window?: {
+          addEventListener?: (type: string, listener: (event: { preventDefault(): void; returnValue: string }) => void) => void;
+          removeEventListener?: (type: string, listener: (event: { preventDefault(): void; returnValue: string }) => void) => void;
+        };
+      }
+    ).window;
+    if (win?.addEventListener === undefined || win.removeEventListener === undefined) return;
+    const handler = (event: { preventDefault(): void; returnValue: string }): void => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    win.addEventListener('beforeunload', handler);
+    return () => win.removeEventListener?.('beforeunload', handler);
+  }, [props.canPop]);
+
+  return createElement(Fragment, null, props.child);
 }

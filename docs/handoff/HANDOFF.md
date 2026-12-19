@@ -136,6 +136,13 @@ Done, on `main` (local only, not pushed):
   `packages/cli/src/internal/assets.ts` and called it from `generate()` (`project.ts`) to copy declared
   `flutter.assets` files and directories from `pubspec.yaml` into `<outDir>/public/assets/`. Verified with
   `packages/cli/tests/assets.test.ts` (`2 passed`) and `just ci`. 126 widgets compile now.
+- Branch `feat/p2-9-layout-and-a11y-wrappers` (local only, built atop `feat/p2-5-assets-copy`, not pushed):
+  implemented `P2-9` layout and accessibility wrappers: added `RepaintBoundary`, `MergeSemantics`,
+  `Semantics`, `PopScope` (`basic.ts`, using `globalThis.window` so `@flutterbridge/runtime-react` stays free
+  of DOM lib types), `ListBody`, and `OverflowBar` (`flex.ts`), mapped all six in `WIDGET_MAP`, and removed
+  `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
+  `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
+  132 widgets compile now.
 - Branch `feat/p2-4-stream-builder` (local only, built atop `feat/p2-3-modal-bottom-sheet-and-color`, not pushed):
   implemented `P2-4` remainder (`StreamBuilder` & `Stream<T>`): added `StreamBuilder<T>` (`async.ts`)
   subscribing to `AsyncIterable<T>` via `for await`, mapped `dart:async` `Stream<T>` → `AsyncIterable<T>` in
@@ -143,11 +150,6 @@ Done, on `main` (local only, not pushed):
   emitted `<StreamBuilder stream={...} builder={(snapshot) => ...} />` when `ui.Async`'s source is a `Stream`.
   Verified with `future_builder.test.ts` (`3 passed`), `stream_builder_build.test.ts` (`1 passed`), and
   `just ci && just e2e` (`109 passed`).
-- Branch `feat/p2-5-assets-copy` (local only, built atop `feat/p2-4-stream-builder`, not pushed):
-  implemented `P2-5` (Flutter asset copying): added `parsePubspecAssets` and `copyFlutterAssets` in
-  `packages/cli/src/internal/assets.ts` and called it from `generate()` (`project.ts`) to copy declared
-  `flutter.assets` files and directories from `pubspec.yaml` into `<outDir>/public/assets/`. Verified with
-  `packages/cli/tests/assets.test.ts` (`2 passed`) and `just ci`.
 - Branch `feat/p2-4-future-builder` (local only, built atop `main`, not pushed):
   implemented `P2-4` (`FutureBuilder` support): added `_widgetBodyOfAsync` in `widget_extractor.dart` to extract
   `if (...) return ...; ... return ...;` builder chains into `ui.Cond`, updated `N4NormalizeAsyncUi` to accept

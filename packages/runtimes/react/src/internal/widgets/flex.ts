@@ -312,3 +312,55 @@ export function Wrap(props: WrapProps): ReactElement {
   };
   return createElement('div', { style }, props.children);
 }
+
+/** Props for {@link ListBody}. */
+export interface ListBodyProps {
+  /** Main axis direction (`vertical` or `horizontal`). Defaults to `vertical`. */
+  readonly mainAxis?: 'vertical' | 'horizontal';
+  /** Whether children are laid out in reverse order. */
+  readonly reverse?: boolean;
+  /** The children. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `ListBody` — stacks children sequentially along `mainAxis`. */
+export function ListBody(props: ListBodyProps): ReactElement {
+  const vertical = (props.mainAxis ?? 'vertical') === 'vertical';
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: vertical
+      ? props.reverse === true
+        ? 'column-reverse'
+        : 'column'
+      : props.reverse === true
+        ? 'row-reverse'
+        : 'row',
+    alignItems: 'stretch',
+  };
+  return createElement('div', { style }, props.children);
+}
+
+/** Props for {@link OverflowBar}. */
+export interface OverflowBarProps {
+  /** Horizontal spacing between children before overflow. */
+  readonly spacing?: number;
+  /** Vertical spacing between children when wrapped/overflowed. */
+  readonly overflowSpacing?: number;
+  /** Horizontal alignment of children. */
+  readonly alignment?: MainAxisAlignment;
+  /** The children. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `OverflowBar` — lays children out horizontally, wrapping when constrained. */
+export function OverflowBar(props: OverflowBarProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexWrap: 'wrap',
+    columnGap: props.spacing ?? 0,
+    rowGap: props.overflowSpacing ?? 0,
+    justifyContent: justifyContent(props.alignment),
+    alignItems: 'center',
+  };
+  return createElement('div', { style }, props.children);
+}

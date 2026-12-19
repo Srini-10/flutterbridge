@@ -398,6 +398,45 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { translation: 'translation', transformHitTests: 'transformHitTests' },
     slots: { child: 'child' },
   },
+  RepaintBoundary: {
+    component: 'RepaintBoundary',
+    slots: { child: 'child' },
+  },
+  MergeSemantics: {
+    component: 'MergeSemantics',
+    slots: { child: 'child' },
+  },
+  Semantics: {
+    component: 'Semantics',
+    props: {
+      label: 'label',
+      hint: 'hint',
+      button: 'button',
+      header: 'header',
+      enabled: 'enabled',
+      excludeSemantics: 'excludeSemantics',
+    },
+    slots: { child: 'child' },
+  },
+  PopScope: {
+    component: 'PopScope',
+    props: {
+      canPop: 'canPop',
+      onPopInvokedWithResult: 'onPopInvokedWithResult',
+      onPopInvoked: 'onPopInvoked',
+    },
+    slots: { child: 'child' },
+  },
+  ListBody: {
+    component: 'ListBody',
+    props: { mainAxis: 'mainAxis', reverse: 'reverse' },
+    enums: { mainAxis: AXIS },
+  },
+  OverflowBar: {
+    component: 'OverflowBar',
+    props: { spacing: 'spacing', overflowSpacing: 'overflowSpacing', alignment: 'alignment' },
+    enums: { alignment: AXIS_ALIGNMENT },
+  },
   SafeArea: {
     component: 'SafeArea',
     props: { top: 'top', bottom: 'bottom', left: 'left', right: 'right' },
