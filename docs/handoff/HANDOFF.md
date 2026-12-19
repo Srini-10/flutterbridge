@@ -143,6 +143,12 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-7-router-matching-and-params` (local only, built atop `main`, not pushed):
+  implemented `P2-7` runtime routing primitives: added `query` and `extra` fields on `Destination` and
+  `RouteEntry`, `matchPath` (`PathMatch`), `goLocation`, `pushLocation`, `pushForResult<T>`, and
+  `pop(result?)` in `packages/runtimes/react/src/internal/nav/router.ts`, exported `matchPath` from
+  `@flutterbridge/runtime-react`, and registered `'matchPath'` in `GENERATED_NAMES` (`module.ts`). Verified
+  with `packages/runtimes/react/tests/nav.test.ts` (`23 passed`) and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-4-stream-builder` (local only, built atop `feat/p2-3-modal-bottom-sheet-and-color`, not pushed):
   implemented `P2-4` remainder (`StreamBuilder` & `Stream<T>`): added `StreamBuilder<T>` (`async.ts`)
   subscribing to `AsyncIterable<T>` via `for await`, mapped `dart:async` `Stream<T>` → `AsyncIterable<T>` in

@@ -77,6 +77,10 @@ export type Destination =
       readonly route: string;
       /** Parameters for the route. */
       readonly params?: RouteParams;
+      /** Query string parameters (`go_router` `queryParameters`). */
+      readonly query?: RouteParams;
+      /** Arbitrary in-memory payload (`go_router` `extra`). Never serialized into the URL. */
+      readonly extra?: unknown;
     }
   | {
       /**
@@ -89,6 +93,10 @@ export type Destination =
       readonly component: string;
       /** Arguments passed to it, as `RouteArgument`s would carry. */
       readonly params?: RouteParams;
+      /** Query string parameters (`go_router` `queryParameters`). */
+      readonly query?: RouteParams;
+      /** Arbitrary in-memory payload (`go_router` `extra`). Never serialized into the URL. */
+      readonly extra?: unknown;
       /**
        * Live values the push hands the component — its constructor arguments, as the Dart call evaluated them:
        * the caller's own parameters, locals, closures, objects.
@@ -113,6 +121,72 @@ export interface RouteEntry {
   readonly path: string | undefined;
   /** The parameters in force for this entry. */
   readonly params: RouteParams;
+  /** The query string parameters in force for this entry (`go_router` `queryParameters`). */
+  readonly query: RouteParams;
+  /** Arbitrary in-memory payload passed with this navigation (`go_router` `extra`). */
+  readonly extra: unknown;
+}
+
+/** Result of matching a runtime URL location against a route table. */
+export interface PathMatch {
+  /** The matched route descriptor. */
+  readonly route: RouteDescriptor;
+  /** Decoded `:param` values captured from the path. */
+  readonly params: RouteParams;
+  /** Decoded query string parameters. */
+  readonly query: RouteParams;
+}
+
+/**
+ * Matches a runtime location string (e.g. `'/product/42?tab=reviews'`) against [routes].
+ *
+ * Returns `undefined` when no declared route matches the path segments.
+ */
+export function matchPath(routes: readonly RouteDescriptor[], location: string): PathMatch | undefined {
+  const hashIndex = location.indexOf('#');
+  const withoutHash = hashIndex === -1 ? location : location.slice(0, hashIndex);
+  const qIndex = withoutHash.indexOf('?');
+  const rawPath = qIndex === -1 ? withoutHash : withoutHash.slice(0, qIndex);
+  const rawQuery = qIndex === -1 ? '' : withoutHash.slice(qIndex + 1);
+
+  const query: Record<string, string> = {};
+  if (rawQuery !== '') {
+    const search = new URLSearchParams(rawQuery);
+    for (const [key, value] of search.entries()) {
+      query[key] = value;
+    }
+  }
+
+  const normalize = (p: string): string[] => {
+    const trimmed = p.replace(/^\/+|\/+$/g, '');
+    return trimmed === '' ? [] : trimmed.split('/');
+  };
+
+  const targetSegments = normalize(rawPath);
+
+  for (const route of routes) {
+    const patternSegments = normalize(route.path);
+    if (patternSegments.length !== targetSegments.length) continue;
+
+    const params: Record<string, string> = {};
+    let matched = true;
+    for (let i = 0; i < patternSegments.length; i++) {
+      const pattern = patternSegments[i] as string;
+      const actual = targetSegments[i] as string;
+      if (pattern.startsWith(':')) {
+        params[pattern.slice(1)] = decodeURIComponent(actual);
+      } else if (pattern !== actual) {
+        matched = false;
+        break;
+      }
+    }
+
+    if (matched) {
+      return { route, params, query };
+    }
+  }
+
+  return undefined;
 }
 
 /** The live router. Created per provider, like a store (ADR-15). */
@@ -125,6 +199,10 @@ export interface RouterInstance {
   readonly canPop: ReadableSignal<boolean>;
   /** Pushes a destination onto the stack. */
   push(destination: Destination): void;
+  /** Pushes a destination onto the stack and resolves when popped via `pop(result)`. */
+  pushForResult<T = unknown>(destination: Destination): Promise<T | undefined>;
+  /** Matches a runtime location string and pushes it (`go_router` `context.push('/path?q=1')`). */
+  pushLocation(location: string, options?: { readonly extra?: unknown }): void;
   /** Replaces the current entry, leaving the rest of the stack alone. `pushReplacement`. */
   replace(destination: Destination): void;
   /**
@@ -132,18 +210,21 @@ export interface RouterInstance {
    * replaces the stack rather than adding to it, so a `pop` afterwards has nothing to return to.
    */
   go(destination: Destination): void;
+  /** Matches a runtime location string and replaces the stack (`go_router` `context.go('/path?q=1')`). */
+  goLocation(location: string, options?: { readonly extra?: unknown }): void;
   /**
-   * Pops the top entry. `Navigator.pop()`.
+   * Pops the top entry. `Navigator.pop(result)`.
    *
+   * @param result - optional value delivered to the caller awaiting `pushForResult`.
    * @returns whether anything was popped. `false` at the root — a router with an empty stack has no state to
    * be in, so the root entry is never popped.
    */
-  pop(): boolean;
+  pop(result?: unknown): boolean;
 }
 
-/** Fills `:param` placeholders in a path. Throws if the route needs a parameter that was not given. */
-function resolvePath(route: RouteDescriptor, params: RouteParams): string {
-  return route.path
+/** Fills `:param` placeholders in a path and appends query parameters if present. */
+function resolvePath(route: RouteDescriptor, params: RouteParams, query: RouteParams): string {
+  const base = route.path
     .split('/')
     .map((segment) => {
       if (!segment.startsWith(':')) return segment;
@@ -160,6 +241,10 @@ function resolvePath(route: RouteDescriptor, params: RouteParams): string {
       return encodeURIComponent(value);
     })
     .join('/');
+  const entries = Object.entries(query);
+  if (entries.length === 0) return base;
+  const search = new URLSearchParams(entries);
+  return `${base}?${search.toString()}`;
 }
 
 /**
@@ -189,10 +274,12 @@ export function createRouter(descriptor: RouterDescriptor): RouterInstance {
 
   const entryOf = (destination: Destination): RouteEntry => {
     const params = destination.params ?? {};
+    const query = destination.query ?? {};
+    const extra = destination.extra;
     if (destination.kind === 'component') {
       // No path, by construction. §A17.6: which URL an inline push becomes is the generator's decision, made
       // where the target is known — not guessed at here.
-      return { destination, path: undefined, params };
+      return { destination, path: undefined, params, query, extra };
     }
     const route = byName.get(destination.route);
     if (route === undefined) {
@@ -202,7 +289,25 @@ export function createRouter(descriptor: RouterDescriptor): RouterInstance {
         [destination.route],
       );
     }
-    return { destination, path: resolvePath(route, params), params };
+    return { destination, path: resolvePath(route, params, query), params, query, extra };
+  };
+
+  const matchOrThrow = (location: string, options?: { readonly extra?: unknown }): Destination => {
+    const matched = matchPath(descriptor.routes, location);
+    if (matched === undefined) {
+      throw new RuntimeError(
+        RuntimeDiagnosticCode.UnknownRoute,
+        `no route matched location '${location}'. Declared: ${[...byName.values()].map((r) => r.path).join(', ') || '(none)'}`,
+        [location],
+      );
+    }
+    return {
+      kind: 'route',
+      route: matched.route.name,
+      params: matched.params,
+      ...(Object.keys(matched.query).length > 0 ? { query: matched.query } : {}),
+      ...(options?.extra !== undefined ? { extra: options.extra } : {}),
+    };
   };
 
   const initial = entryOf({
@@ -212,6 +317,7 @@ export function createRouter(descriptor: RouterDescriptor): RouterInstance {
   });
 
   const stack = signal<readonly RouteEntry[]>(Object.freeze([initial]));
+  const waiters = new Map<RouteEntry, (result: unknown) => void>();
 
   return {
     stack,
@@ -224,17 +330,53 @@ export function createRouter(descriptor: RouterDescriptor): RouterInstance {
       const entry = entryOf(destination);
       batch(() => stack.update((current) => Object.freeze([...current, entry])));
     },
+    pushForResult<T = unknown>(destination: Destination): Promise<T | undefined> {
+      const entry = entryOf(destination);
+      return new Promise<T | undefined>((resolve) => {
+        waiters.set(entry, resolve as (result: unknown) => void);
+        batch(() => stack.update((current) => Object.freeze([...current, entry])));
+      });
+    },
+    pushLocation(location, options) {
+      const entry = entryOf(matchOrThrow(location, options));
+      batch(() => stack.update((current) => Object.freeze([...current, entry])));
+    },
     replace(destination) {
       const entry = entryOf(destination);
+      const previous = stack.peek().at(-1);
+      if (previous !== undefined) {
+        const resolve = waiters.get(previous);
+        if (resolve !== undefined) {
+          waiters.delete(previous);
+          resolve(undefined);
+        }
+      }
       batch(() => stack.update((current) => Object.freeze([...current.slice(0, -1), entry])));
     },
     go(destination) {
       const entry = entryOf(destination);
+      for (const resolve of waiters.values()) resolve(undefined);
+      waiters.clear();
       batch(() => stack.set(Object.freeze([entry])));
     },
-    pop() {
-      if (stack.peek().length <= 1) return false;
-      batch(() => stack.update((current) => Object.freeze(current.slice(0, -1))));
+    goLocation(location, options) {
+      const entry = entryOf(matchOrThrow(location, options));
+      for (const resolve of waiters.values()) resolve(undefined);
+      waiters.clear();
+      batch(() => stack.set(Object.freeze([entry])));
+    },
+    pop(result?: unknown) {
+      const current = stack.peek();
+      if (current.length <= 1) return false;
+      const popped = current.at(-1);
+      batch(() => stack.update((entries) => Object.freeze(entries.slice(0, -1))));
+      if (popped !== undefined) {
+        const resolve = waiters.get(popped);
+        if (resolve !== undefined) {
+          waiters.delete(popped);
+          resolve(result);
+        }
+      }
       return true;
     },
   };

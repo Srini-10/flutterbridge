@@ -305,7 +305,9 @@ export {
 // ── Navigation (Spec v2.4 §A17) ───────────────────────────────────────────────────────────────────
 export {
   createRouter,
+  matchPath,
   type Destination,
+  type PathMatch,
   type RouteDescriptor,
   type RouteEntry,
   type RouteParams,

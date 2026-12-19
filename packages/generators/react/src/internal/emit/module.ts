@@ -77,7 +77,7 @@ const GENERATED_NAMES: ReadonlySet<string> = new Set([
   'createThemeSurface', 'cssColor', 'decorationStyle', 'defineStore', 'delay', 'derived', 'dartToString', 'dartDebugPrint', 'widgetNodes', 'applyFormatters', 'dioFromJson', 'dioToJson', 'dartIndex', 'dartToStringDynamic', 'doubleToString',
   'edgeInsetsStyle', 'effect', 'elevationOverlay', 'extent', 'flexDirection', 'formatColor', 'fractionStyle',
   'instantiateStore', 'intrinsicStyle', 'isRepresentableAlignment', 'justifyContent', 'mainAxisExtent',
-  'mergeStyles', 'objectFit', 'overflowBoxStyle', 'parseColor', 'resolveImage', 'safeAreaStyle', 'shadowStyle',
+  'mergeStyles', 'matchPath', 'objectFit', 'overflowBoxStyle', 'parseColor', 'resolveImage', 'safeAreaStyle', 'shadowStyle',
   'signal', 'sizeStyle', 'stateLayer', 'subscribe', 'surfaceTintOpacity', 'textAlign', 'transitionStyle',
   'typographyIfDefined', 'untracked', 'useAssetManifest', 'useDerived', 'useLocalStore', 'useMountEffect',
   'useMounted', 'useRouter', 'useSignal', 'useSignalEffect', 'useSnackbarHost', 'useStore', 'useTheme',

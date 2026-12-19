@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createRouter, effect, RuntimeError, type RouterDescriptor } from '../src/index.js';
+import { createRouter, effect, matchPath, RuntimeError, type RouterDescriptor } from '../src/index.js';
 
 // The navigation runtime (M3-A), against Spec v2.4 §A17.
 //
@@ -229,5 +229,49 @@ describe('routing state is reactive, like any other state', () => {
 
     expect(first.current.get().path).toBe('/product/1');
     expect(second.current.get().path).toBe('/');
+  });
+});
+
+describe('P2-7 runtime path matching, queryParameters, extra, and push results', () => {
+  it('matches runtime paths with path params and query strings', () => {
+    const matched = matchPath(routes.routes, '/product/42%20pro?tab=reviews&page=2#top');
+    expect(matched).toEqual({
+      route: { name: 'product', path: '/product/:id' },
+      params: { id: '42 pro' },
+      query: { tab: 'reviews', page: '2' },
+    });
+    expect(matchPath(routes.routes, '/missing/path')).toBeUndefined();
+  });
+
+  it('supports goLocation and pushLocation with query and extra', () => {
+    const router = createRouter(routes);
+    const payload = { from: 'banner' };
+
+    router.pushLocation('/product/7?ref=home', { extra: payload });
+    expect(router.current.get().path).toBe('/product/7?ref=home');
+    expect(router.current.get().params).toEqual({ id: '7' });
+    expect(router.current.get().query).toEqual({ ref: 'home' });
+    expect(router.current.get().extra).toBe(payload);
+
+    router.goLocation('/product/9?sort=asc');
+    expect(router.stack.get()).toHaveLength(1);
+    expect(router.current.get().path).toBe('/product/9?sort=asc');
+    expect(router.current.get().extra).toBeUndefined();
+  });
+
+  it('resolves pushForResult when popped with a value', async () => {
+    const router = createRouter(routes);
+    const pending = router.pushForResult<string>({ kind: 'route', route: 'product', params: { id: '5' } });
+    expect(router.current.get().path).toBe('/product/5');
+
+    expect(router.pop('selected')).toBe(true);
+    await expect(pending).resolves.toBe('selected');
+  });
+
+  it('resolves pending pushForResult with undefined on go()', async () => {
+    const router = createRouter(routes);
+    const pending = router.pushForResult<string>({ kind: 'route', route: 'product', params: { id: '5' } });
+    router.go({ kind: 'route', route: 'home' });
+    await expect(pending).resolves.toBeUndefined();
   });
 });
