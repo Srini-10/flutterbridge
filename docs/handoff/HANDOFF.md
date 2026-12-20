@@ -143,6 +143,16 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-3-cached-network-image` (local only, built atop `feat/p2-9-slivergap-multisliver`, not pushed):
+  implemented `P2-3` `cached_network_image` package adapter following ADR-18 (`gap` precedent): added
+  `catalog/widgets/cached_network_image.json`, fixed `snake_case` → `UpperCamelCase` in
+  `tools/catalog-codegen/src/dart.ts` (`title()`), generated `cached_network_image_catalog.dart` and
+  `cached_network_image_catalog.ts`, added `CachedNetworkImageWidgetAdapter` and registered it in
+  `AdapterRegistry.production()`, added `CachedNetworkImage` (`image.ts`) backed by a native `<img>`,
+  exported it from `@flutterbridge/runtime-react`, mapped it in `WIDGET_MAP`, removed it from
+  `unsupported.ts`, and regenerated `docs/guide/supported-widgets.md` (`138 supported, 17 recognised-only`).
+  Verified with `cached_network_image.test.ts` (`2 passed`), `cached_network_image_build.test.ts`
+  (`1 passed`), `dart analyze --fatal-infos` (`No issues found!`), and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-9-slivergap-multisliver` (local only, built atop `feat/p2-9-buttonbar-toggle-fadein`, not pushed):
   implemented `P2-9` batch 3 widgets: added `SliverGap` (`gap.ts`, delegating to `Gap`) and
   `MultiSliver` (`scroll.ts`, vertical stretch flex group), exported both from `@flutterbridge/runtime-react`,

@@ -450,11 +450,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
     owner: 'adr',
     workaround: 'an `Image` renders a raster asset',
   },
-  CachedNetworkImage: {
-    capability: 'a catalog for cached_network_image',
-    owner: 'adr',
-    workaround: '`Image.network` renders the same URL; the browser does the caching',
-  },
   GoogleMap: { capability: 'a catalog for google_maps_flutter', owner: 'adr' },
 };
 

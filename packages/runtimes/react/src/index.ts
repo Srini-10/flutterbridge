@@ -437,10 +437,12 @@ export {
 } from './internal/widgets/basic.js';
 
 export {
+  CachedNetworkImage,
   FadeInImage,
   Icon,
   IconData,
   Image,
+  type CachedNetworkImageProps,
   type FadeInImageProps,
   type IconProps,
   type ImageProps,

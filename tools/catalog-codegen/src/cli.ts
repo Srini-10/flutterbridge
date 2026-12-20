@@ -31,6 +31,11 @@ const TARGETS = [
     dart: 'dart/bridge_analyzer/lib/src/session/adapters/widget/generated/gap_catalog.dart',
     typescript: 'packages/adapters/widgets-material/src/generated/gap_catalog.ts',
   },
+  {
+    source: 'catalog/widgets/cached_network_image.json',
+    dart: 'dart/bridge_analyzer/lib/src/session/adapters/widget/generated/cached_network_image_catalog.dart',
+    typescript: 'packages/adapters/widgets-material/src/generated/cached_network_image_catalog.ts',
+  },
 ];
 
 /**

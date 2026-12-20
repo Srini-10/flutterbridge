@@ -320,5 +320,9 @@ ${material3BaselineDark}
 }
 
 function title(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  return s
+    .split('_')
+    .filter((part) => part.length > 0)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join('');
 }

@@ -1,0 +1,12 @@
+{
+  "$comment": "The `cached_network_image` package — https://pub.dev/packages/cached_network_image. Following ADR-18 and the `gap` precedent: one catalog, one Dart adapter, one line in AdapterRegistry.production(). The browser already caches HTTP image responses natively, so `CachedNetworkImage` renders an `<img>` with optional placeholder and error fallback.",
+  "catalog": "cached_network_image",
+  "priority": 31,
+  "library": "package:cached_network_image/",
+  "widgets": [
+    {
+      "$comment": "`CachedNetworkImage(imageUrl: ...)` — displays a network image with optional `placeholder` and `errorWidget` builders. Builders are not slots because they are functions taking `(context, url)`.",
+      "name": "CachedNetworkImage"
+    }
+  ]
+}

@@ -239,3 +239,33 @@ export function FadeInImage(props: FadeInImageProps): ReactElement {
     }),
   );
 }
+
+/** Props for {@link CachedNetworkImage}. */
+export interface CachedNetworkImageProps {
+  /** The remote image URL (`imageUrl:` in `package:cached_network_image`). */
+  readonly imageUrl: string;
+  /** The width, in logical pixels. */
+  readonly width?: number;
+  /** The height, in logical pixels. */
+  readonly height?: number;
+  /** How the image fills its box. Defaults to `contain`. */
+  readonly fit?: BoxFit;
+  /** Optional accessible label. */
+  readonly semanticLabel?: string;
+}
+
+/**
+ * `package:cached_network_image`'s `CachedNetworkImage`, backed by a browser `<img>`.
+ *
+ * The browser's native HTTP cache handles caching without an invented JavaScript cache store.
+ */
+export function CachedNetworkImage(props: CachedNetworkImageProps): ReactElement {
+  return createElement('img', {
+    src: props.imageUrl,
+    alt: props.semanticLabel ?? '',
+    style: {
+      ...sizeStyle(props.width, props.height),
+      objectFit: objectFit(props.fit),
+    },
+  });
+}

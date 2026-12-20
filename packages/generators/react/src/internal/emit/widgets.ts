@@ -1253,6 +1253,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   Gap: { component: 'Gap', props: { mainAxisExtent: 'mainAxisExtent' } },
   MaxGap: { component: 'MaxGap', props: { mainAxisExtent: 'mainAxisExtent' } },
   SliverGap: { component: 'SliverGap', props: { mainAxisExtent: 'mainAxisExtent' } },
+  CachedNetworkImage: {
+    component: 'CachedNetworkImage',
+    props: { imageUrl: 'imageUrl', width: 'width', height: 'height', fit: 'fit', semanticLabel: 'semanticLabel' },
+    enums: { fit: BOX_FIT },
+  },
 
   // ── M4-H: the implicit-animation family ──
   //
