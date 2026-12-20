@@ -148,6 +148,49 @@ describe('Task 1 remainder: Slivers in @flutterbridge/gen-react', () => {
                 },
               ],
             },
+            {
+              kind: 'ui.Element',
+              id: 'el-sgap',
+              span: span('lib/main.dart', 10),
+              component: {
+                name: 'SliverGap',
+                library: 'package:gap/gap.dart',
+                userDefined: false,
+              },
+              props: {
+                mainAxisExtent: { kind: 'bind.Const', id: 'c-gap', span: span(), value: 24 },
+              },
+            },
+            {
+              kind: 'ui.Element',
+              id: 'el-multi',
+              span: span('lib/main.dart', 11),
+              component: {
+                name: 'MultiSliver',
+                library: 'package:flutter/src/widgets/sliver.dart',
+                userDefined: false,
+              },
+              children: [
+                {
+                  kind: 'ui.Element',
+                  id: 'el-m1',
+                  span: span('lib/main.dart', 12),
+                  component: {
+                    name: 'SliverToBoxAdapter',
+                    library: 'package:flutter/src/widgets/basic.dart',
+                    userDefined: false,
+                  },
+                  slots: {
+                    child: {
+                      kind: 'ui.Text',
+                      id: 'txt-m1',
+                      span: span('lib/main.dart', 13),
+                      value: { kind: 'bind.Const', id: 'c-m1', span: span(), value: 'Grouped' },
+                    },
+                  },
+                },
+              ],
+            },
           ],
         },
       } as unknown as AnyUirNode,
@@ -164,6 +207,8 @@ describe('Task 1 remainder: Slivers in @flutterbridge/gen-react', () => {
     expect(component).toContain('SliverToBoxAdapter');
     expect(component).toContain('SliverList');
     expect(component).toContain('SliverGrid');
+    expect(component).toContain('SliverGap');
+    expect(component).toContain('MultiSliver');
 
     typecheckEmitted(files);
   }, 20_000);

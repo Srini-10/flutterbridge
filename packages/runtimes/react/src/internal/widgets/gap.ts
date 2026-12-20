@@ -79,3 +79,16 @@ export function MaxGap(props: MaxGapProps): ReactElement {
   };
   return createElement('div', { style });
 }
+
+/** Props for {@link SliverGap}. */
+export type SliverGapProps = GapProps;
+
+/**
+ * The `gap` package's `SliverGap` — a fixed extent along the enclosing `CustomScrollView`'s main axis.
+ *
+ * Inside this kit's flex-based `CustomScrollView`, `flex-basis` with `flex-shrink: 0` behaves identically
+ * to {@link Gap}.
+ */
+export function SliverGap(props: SliverGapProps): ReactElement {
+  return Gap(props);
+}

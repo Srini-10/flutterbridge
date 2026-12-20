@@ -6,7 +6,9 @@ import {
   Axis,
   CustomScrollView,
   EdgeInsets,
+  MultiSliver,
   SliverAppBar,
+  SliverGap,
   SliverGrid,
   SliverList,
   SliverPadding,
@@ -55,6 +57,19 @@ describe('Slivers in @flutterbridge/runtime-react', () => {
               createElement(Text, { key: 'g1', children: 'Tile 1' }),
               createElement(Text, { key: 'g2', children: 'Tile 2' }),
             ),
+            createElement(SliverGap, { key: 'sgap', mainAxisExtent: 24 }),
+            createElement(
+              MultiSliver,
+              { key: 'multi' },
+              createElement(SliverToBoxAdapter, {
+                key: 'm1',
+                child: createElement(Text, { children: 'Grouped 1' }),
+              }),
+              createElement(SliverToBoxAdapter, {
+                key: 'm2',
+                child: createElement(Text, { children: 'Grouped 2' }),
+              }),
+            ),
           ),
         },
       ),
@@ -70,5 +85,8 @@ describe('Slivers in @flutterbridge/runtime-react', () => {
     expect(html).toContain('repeat(2, 1fr)');
     expect(html).toContain('Tile 1');
     expect(html).toContain('Tile 2');
+    expect(html).toContain('flex-basis:24px');
+    expect(html).toContain('Grouped 1');
+    expect(html).toContain('Grouped 2');
   });
 });

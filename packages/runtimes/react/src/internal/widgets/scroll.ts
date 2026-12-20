@@ -557,3 +557,20 @@ export function SliverGrid(props: SliverGridProps): ReactElement {
 
   return createElement('div', { style }, cells);
 }
+
+/** Props for {@link MultiSliver}. */
+export interface MultiSliverProps {
+  /** The sliver children rendered sequentially in the scroll view. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `MultiSliver`, grouping multiple slivers into a single sliver slot. */
+export function MultiSliver(props: MultiSliverProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexShrink: 0,
+  };
+  return createElement('div', { style }, props.children);
+}

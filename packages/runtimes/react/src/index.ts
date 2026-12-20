@@ -470,6 +470,8 @@ export {
   type SliverToBoxAdapterProps,
   SliverList,
   type SliverListProps,
+  MultiSliver,
+  type MultiSliverProps,
   SliverGrid,
   type SliverGridProps,
 } from './internal/widgets/scroll.js';
@@ -561,7 +563,14 @@ export {
 // Not a framework widget. `Gap` is the most-used widget the compiler could not render — 115 uses in the M0
 // corpus, more than `Container` — and it went unseen through six milestones because every triage list was a
 // list of *Flutter* widgets. ADR-18's package-catalog path is what carries it.
-export { Gap, MaxGap, type GapProps, type MaxGapProps } from './internal/widgets/gap.js';
+export {
+  Gap,
+  MaxGap,
+  SliverGap,
+  type GapProps,
+  type MaxGapProps,
+  type SliverGapProps,
+} from './internal/widgets/gap.js';
 
 // ── M4-I: expansion, tabs and the selectable chips ────────────────────────────────────────────────
 //

@@ -143,6 +143,12 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-9-slivergap-multisliver` (local only, built atop `feat/p2-9-buttonbar-toggle-fadein`, not pushed):
+  implemented `P2-9` batch 3 widgets: added `SliverGap` (`gap.ts`, delegating to `Gap`) and
+  `MultiSliver` (`scroll.ts`, vertical stretch flex group), exported both from `@flutterbridge/runtime-react`,
+  mapped both in `WIDGET_MAP`, and regenerated `docs/guide/supported-widgets.md` (`137 supported, 17
+  recognised-only`). Verified with `slivers.test.ts` (`1 passed`), `slivers_build.test.ts` (`1 passed`),
+  and `just ci && just e2e` (`704` Dart tests, `109` Playwright E2E tests passed).
 - Branch `feat/p2-9-buttonbar-toggle-fadein` (local only, built atop `main`, not pushed):
   implemented `P2-9` batch 2 widgets: added `ButtonBar` (`flex.ts`, delegating to `OverflowBar`),
   `ToggleButtons` (`selection.ts`, styled with catalog M3 roles), and `FadeInImage` (`image.ts`, stacked

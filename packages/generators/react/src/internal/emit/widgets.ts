@@ -595,6 +595,9 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   SliverList: {
     component: 'SliverList',
   },
+  MultiSliver: {
+    component: 'MultiSliver',
+  },
   SliverGrid: {
     component: 'SliverGrid',
     props: {
@@ -1249,6 +1252,7 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
   // extractor, pass or emitter changed.
   Gap: { component: 'Gap', props: { mainAxisExtent: 'mainAxisExtent' } },
   MaxGap: { component: 'MaxGap', props: { mainAxisExtent: 'mainAxisExtent' } },
+  SliverGap: { component: 'SliverGap', props: { mainAxisExtent: 'mainAxisExtent' } },
 
   // ── M4-H: the implicit-animation family ──
   //
