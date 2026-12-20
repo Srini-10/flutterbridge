@@ -24,7 +24,7 @@
 // Every colour is a token and every dimension comes from `generated/material_metadata.ts` — the catalog's
 // transcription of Flutter's own defaults classes.
 
-import { createContext, createElement, useContext, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Children, createContext, createElement, useContext, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { componentDefault } from '../generated/material_metadata.js';
 import { useThemeSurface } from '../react/theme.js';
@@ -385,4 +385,69 @@ export function Slider(props: SliderProps): ReactElement {
     onChange: (event: { target: { value: string } }): void =>
       props.onChanged?.(Number(event.target.value)),
   });
+}
+
+/** Props for {@link ToggleButtons}. */
+export interface ToggleButtonsProps {
+  /** Whether each button at the matching index is selected. */
+  readonly isSelected: readonly boolean[];
+  /** Called with the pressed button's index. `undefined`/`null` disables all buttons. */
+  readonly onPressed?: ((index: number) => void) | null | undefined;
+  /** The button children. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `ToggleButtons` — a row of toggleable buttons styled with catalog M3 roles. */
+export function ToggleButtons(props: ToggleButtonsProps): ReactElement {
+  const theme = useThemeSurface();
+  const radius = num('ToggleButtons', 'borderRadius');
+  const borderWidth = num('ToggleButtons', 'borderWidth');
+  const minHeight = num('ToggleButtons', 'minHeight');
+  const outline = theme.color(role('ToggleButtons', 'outlineColorRole'));
+  const fg = theme.color(role('ToggleButtons', 'colorRole'));
+  const selectedBg = theme.color(role('ToggleButtons', 'selectedContainerColorRole'));
+  const selectedFg = theme.color(role('ToggleButtons', 'selectedColorRole'));
+  const disabled = props.onPressed === undefined || props.onPressed === null;
+  const items = Children.toArray(props.children);
+
+  return createElement(
+    'div',
+    {
+      role: 'group',
+      style: {
+        display: 'inline-flex',
+        flexDirection: 'row',
+        alignItems: 'stretch',
+        borderRadius: radius,
+        border: `${borderWidth}px solid ${outline}`,
+        overflow: 'hidden',
+      } satisfies CSSProperties,
+    },
+    items.map((child, index) => {
+      const selected = props.isSelected[index] === true;
+      return createElement(
+        'button',
+        {
+          key: index,
+          type: 'button',
+          disabled,
+          'aria-pressed': selected,
+          onClick: disabled ? undefined : (): void => props.onPressed?.(index),
+          style: {
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight,
+            padding: '0 12px',
+            border: 'none',
+            borderLeft: index === 0 ? 'none' : `${borderWidth}px solid ${outline}`,
+            backgroundColor: selected ? selectedBg : 'transparent',
+            color: selected ? selectedFg : fg,
+            cursor: disabled ? 'default' : 'pointer',
+          } satisfies CSSProperties,
+        },
+        child,
+      );
+    }),
+  );
 }

@@ -143,6 +143,14 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-9-buttonbar-toggle-fadein` (local only, built atop `main`, not pushed):
+  implemented `P2-9` batch 2 widgets: added `ButtonBar` (`flex.ts`, delegating to `OverflowBar`),
+  `ToggleButtons` (`selection.ts`, styled with catalog M3 roles), and `FadeInImage` (`image.ts`, stacked
+  placeholder and image with CSS opacity fade via `resolveImage(...).src`), exported all three from
+  `@flutterbridge/runtime-react`, mapped them in `WIDGET_MAP`, removed `ToggleButtons` and `FadeInImage`
+  from `unsupported.ts`, and regenerated `docs/guide/supported-widgets.md` (`135 supported, 19
+  recognised-only`). Verified with `buttonbar_toggle_fadein.test.ts` (`4 passed`),
+  `buttonbar_toggle_fadein_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-7-router-matching-and-params` (local only, built atop `main`, not pushed):
   implemented `P2-7` runtime routing primitives: added `query` and `extra` fields on `Destination` and
   `RouteEntry`, `matchPath` (`PathMatch`), `goLocation`, `pushLocation`, `pushForResult<T>`, and

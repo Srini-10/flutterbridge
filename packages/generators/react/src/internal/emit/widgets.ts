@@ -437,6 +437,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { spacing: 'spacing', overflowSpacing: 'overflowSpacing', alignment: 'alignment' },
     enums: { alignment: AXIS_ALIGNMENT },
   },
+  ButtonBar: {
+    component: 'ButtonBar',
+    props: { alignment: 'alignment' },
+    enums: { alignment: AXIS_ALIGNMENT },
+  },
   SafeArea: {
     component: 'SafeArea',
     props: { top: 'top', bottom: 'bottom', left: 'left', right: 'right' },
@@ -489,6 +494,17 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     },
     enums: { fit: BOX_FIT },
     assetProps: ['name'],
+  },
+  FadeInImage: {
+    component: 'FadeInImage',
+    props: {
+      image: 'image',
+      placeholder: 'placeholder',
+      width: 'width',
+      height: 'height',
+      fit: 'fit',
+    },
+    enums: { fit: BOX_FIT },
   },
   Icon: {
     component: 'Icon',
@@ -1196,6 +1212,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     component: 'ButtonSegment',
     props: { value: 'value', enabled: 'enabled', tooltip: 'tooltip' },
     slots: { label: 'label', icon: 'icon' },
+  },
+  ToggleButtons: {
+    component: 'ToggleButtons',
+    props: { isSelected: 'isSelected', onPressed: 'onPressed' },
+    roles: ['outline', 'onSurface', 'secondaryContainer', 'onSecondaryContainer'],
   },
 
   // ── M5-A: found by running real applications ──

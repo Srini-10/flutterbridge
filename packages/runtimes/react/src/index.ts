@@ -292,6 +292,7 @@ export {
   RadioListTile,
   Slider,
   Switch,
+  ToggleButtons,
   type CheckboxListTileProps,
   type CheckboxProps,
   type ListTileControlAffinity,
@@ -300,6 +301,7 @@ export {
   type RadioProps,
   type SliderProps,
   type SwitchProps,
+  type ToggleButtonsProps,
 } from './internal/widgets/selection.js';
 
 // ── Navigation (Spec v2.4 §A17) ───────────────────────────────────────────────────────────────────
@@ -357,6 +359,7 @@ export type { ResolvedProps } from './internal/react/lifecycle.js';
 export { EdgeInsets } from './internal/layout/edge_insets.js';
 
 export {
+  ButtonBar,
   Column,
   Expanded,
   Flexible,
@@ -365,6 +368,7 @@ export {
   Row,
   Spacer,
   Wrap,
+  type ButtonBarProps,
   type ColumnProps,
   type ExpandedProps,
   type FlexFit,
@@ -433,9 +437,11 @@ export {
 } from './internal/widgets/basic.js';
 
 export {
+  FadeInImage,
   Icon,
   IconData,
   Image,
+  type FadeInImageProps,
   type IconProps,
   type ImageProps,
 } from './internal/widgets/image.js';

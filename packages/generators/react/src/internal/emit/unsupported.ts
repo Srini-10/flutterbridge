@@ -438,20 +438,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
     owner: 'runtime',
     workaround: 'a `ListView` renders the same items; only the reordering affordance is missing',
   },
-  ToggleButtons: {
-    capability:
-      'a mapping — it is a row of buttons whose pressed-ness is `isSelected[i]`, and M3 supersedes it with ' +
-      '`SegmentedButton`. The catalog and the SDK metrics are in place; only the component is not',
-    owner: 'generator',
-    workaround: 'a `Row` of `FilterChip`s expresses the same multi-selection and renders today',
-  },
-  FadeInImage: {
-    capability:
-      'a placeholder that cross-fades to the loaded image — which is the exit transition `AnimatedSwitcher` ' +
-      'is refused for, applied to a load event the kit does not observe',
-    owner: 'runtime',
-    workaround: '`Image.network` renders the same image without the fade',
-  },
 
   // ── Third-party packages: a second catalog under ADR-18 ──
   // `Gap` used to be the headline entry here — 115 uses, the most of any unsupported widget in the corpus.

@@ -364,3 +364,21 @@ export function OverflowBar(props: OverflowBarProps): ReactElement {
   };
   return createElement('div', { style }, props.children);
 }
+
+/** Props for {@link ButtonBar}. Deprecated in Flutter in favor of {@link OverflowBar}. */
+export interface ButtonBarProps {
+  /** Horizontal alignment of buttons. */
+  readonly alignment?: MainAxisAlignment;
+  /** The buttons. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `ButtonBar`, rendered via {@link OverflowBar}. */
+export function ButtonBar(props: ButtonBarProps): ReactElement {
+  return OverflowBar({
+    spacing: 8,
+    overflowSpacing: 8,
+    ...(props.alignment === undefined ? {} : { alignment: props.alignment }),
+    children: props.children,
+  });
+}

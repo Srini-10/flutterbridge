@@ -22,7 +22,7 @@
 // `Icons.star` to `IconData(0xe5f9, fontFamily: 'MaterialIcons')` (ADR-0023): the kit carries no icon table,
 // and could not — Flutter's `Icons` has some two thousand entries.
 
-import { createElement, type CSSProperties, type ReactElement } from 'react';
+import { createElement, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { ICON_DEFAULTS } from '../generated/material_metadata.js';
 import { objectFit, sizeStyle, type BoxFit } from '../layout/constraints.js';
@@ -188,5 +188,54 @@ export function Icon(props: IconProps): ReactElement {
       role: props.semanticLabel === undefined ? undefined : 'img',
     },
     props.icon === undefined ? null : String.fromCodePoint(props.icon.codePoint),
+  );
+}
+
+/** Props for {@link FadeInImage}. */
+export interface FadeInImageProps {
+  /** The target image provider. */
+  readonly image: ImageSource;
+  /** The placeholder image provider shown until {@link image} loads. */
+  readonly placeholder: ImageSource;
+  /** The width, in logical pixels. */
+  readonly width?: number;
+  /** The height, in logical pixels. */
+  readonly height?: number;
+  /** How the images fill their box. Defaults to `contain`. */
+  readonly fit?: BoxFit;
+}
+
+/** Flutter's `FadeInImage` — shows `placeholder` until `image` loads, then fades in via CSS opacity. */
+export function FadeInImage(props: FadeInImageProps): ReactElement {
+  const manifest = useAssetManifest();
+  const [loaded, setLoaded] = useState(false);
+  const fit = objectFit(props.fit);
+  const containerStyle: CSSProperties = {
+    position: 'relative',
+    display: 'inline-block',
+    overflow: 'hidden',
+    ...sizeStyle(props.width, props.height),
+  };
+  const layerStyle: CSSProperties = {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: fit,
+  };
+  return createElement(
+    'div',
+    { style: containerStyle },
+    createElement('img', {
+      src: resolveImage(props.placeholder, manifest).src,
+      alt: '',
+      style: { ...layerStyle, opacity: loaded ? 0 : 1, transition: 'opacity 300ms ease-in' },
+    }),
+    createElement('img', {
+      src: resolveImage(props.image, manifest).src,
+      alt: '',
+      onLoad: (): void => setLoaded(true),
+      style: { ...layerStyle, opacity: loaded ? 1 : 0, transition: 'opacity 300ms ease-in' },
+    }),
   );
 }
