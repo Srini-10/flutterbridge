@@ -143,6 +143,13 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-3-google-fonts` (local only, built atop `main` `e819072`, not pushed):
+  implemented `P2-3` `google_fonts` package adapter: added `fontFamily?: string` on `TextStyleOptions`
+  and `TextStyle` (`theme_data.ts`, preserved in `copyWith`), added `GoogleFonts` (`google_fonts.ts`,
+  `getFont` + `Proxy` converting camelCase font names to CSS families without injecting network requests),
+  exported it from `@flutterbridge/runtime-react`, registered `google_fonts` in `package_kit.ts`, and
+  lowered `GoogleFonts.<member>` refs in `expression.ts`. Verified with `google_fonts.test.ts`
+  (`3 passed`), `google_fonts_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
 - Branch `fix/indexed-widget-expression` (local only, built atop `main` `4715bd7`, not pushed):
   allowed `IndexExpression` (`list[index]`) in `widget_extractor.dart` to extract via `_nodes` as `ui.Nodes`.
   Verified with `indexed_widget_expression_test.dart` (`1 passed`), `just ci && just e2e` (`109 passed`),

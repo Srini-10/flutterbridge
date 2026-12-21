@@ -6,6 +6,7 @@ import type { Brightness, ThemeInstance } from './theme.js';
 /** Options for {@link TextStyle}. */
 export interface TextStyleOptions {
   readonly color?: ColorToken;
+  readonly fontFamily?: string;
   readonly fontSize?: number;
   readonly fontWeight?: number;
   readonly letterSpacing?: number;
@@ -15,6 +16,7 @@ export interface TextStyleOptions {
 /** Flutter's `TextStyle` — typography styling for text widgets. */
 export class TextStyle implements TextStyleOptions {
   public readonly color?: ColorToken;
+  public readonly fontFamily?: string;
   public readonly fontSize?: number;
   public readonly fontWeight?: number;
   public readonly letterSpacing?: number;
@@ -22,6 +24,7 @@ export class TextStyle implements TextStyleOptions {
 
   public constructor(options: TextStyleOptions = {}) {
     if (options.color !== undefined) this.color = options.color;
+    if (options.fontFamily !== undefined) this.fontFamily = options.fontFamily;
     if (options.fontSize !== undefined) this.fontSize = options.fontSize;
     if (options.fontWeight !== undefined) this.fontWeight = options.fontWeight;
     if (options.letterSpacing !== undefined) this.letterSpacing = options.letterSpacing;
@@ -31,6 +34,11 @@ export class TextStyle implements TextStyleOptions {
   public copyWith(options: TextStyleOptions = {}): TextStyle {
     return new TextStyle({
       ...(options.color !== undefined ? { color: options.color } : this.color !== undefined ? { color: this.color } : {}),
+      ...(options.fontFamily !== undefined
+        ? { fontFamily: options.fontFamily }
+        : this.fontFamily !== undefined
+          ? { fontFamily: this.fontFamily }
+          : {}),
       ...(options.fontSize !== undefined
         ? { fontSize: options.fontSize }
         : this.fontSize !== undefined

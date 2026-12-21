@@ -2058,6 +2058,12 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         if (lib.startsWith('package:shared_preferences/') && name === 'SharedPreferences.getInstance') {
           return `${scope.module.use(RUNTIME, 'SharedPreferences')}.getInstance`;
         }
+        if (lib.startsWith('package:google_fonts/') && name.startsWith('GoogleFonts.')) {
+          const member = name.slice('GoogleFonts.'.length);
+          if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(member)) {
+            return `${scope.module.use(RUNTIME, 'GoogleFonts')}.${member}`;
+          }
+        }
       }
 
       // A `ConsumerWidget`/`ConsumerState`'s own `ref` — a build-method parameter (`build(context, ref)`) or an

@@ -858,6 +858,7 @@ export { HttpClient, HttpResponse, httpDelete, httpGet, httpPatch, httpPost, htt
 export { SharedPreferences } from './internal/packages/shared_preferences.js';
 export { canLaunchUrl, launchUrl } from './internal/packages/url_launcher.js';
 export { DateFormat, NumberFormat } from './internal/packages/intl.js';
+export { GoogleFonts } from './internal/packages/google_fonts.js';
 export {
   ChangeNotifier,
   ChangeNotifierProvider,

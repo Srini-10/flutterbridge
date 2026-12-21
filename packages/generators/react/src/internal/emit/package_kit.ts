@@ -84,6 +84,9 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
   provider: {
     ChangeNotifier: 'ChangeNotifier',
   },
+  google_fonts: {
+    GoogleFonts: 'GoogleFonts',
+  },
 };
 
 /** The runtime export mirroring `name` from `library`, if the kit provides it. */
