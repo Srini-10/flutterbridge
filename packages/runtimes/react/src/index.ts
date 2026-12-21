@@ -860,6 +860,17 @@ export { canLaunchUrl, launchUrl } from './internal/packages/url_launcher.js';
 export { DateFormat, NumberFormat } from './internal/packages/intl.js';
 export { GoogleFonts } from './internal/packages/google_fonts.js';
 export {
+  Bloc,
+  BlocBuilder,
+  BlocListener,
+  BlocProvider,
+  Cubit,
+  type BlocBuilderProps,
+  type BlocListenerProps,
+  type BlocProviderProps,
+  type EventHandler,
+} from './internal/packages/flutter_bloc.js';
+export {
   ChangeNotifier,
   ChangeNotifierProvider,
   Consumer,

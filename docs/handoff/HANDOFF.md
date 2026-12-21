@@ -143,6 +143,15 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-3-flutter-bloc` (local only, built atop `main` `f5729a6`, not pushed):
+  implemented `P2-3` `flutter_bloc` / `bloc` package adapter: added `Cubit<State>`,
+  `Bloc<Event, State>`, `BlocProvider`, `BlocBuilder`, and `BlocListener` in
+  `packages/runtimes/react/src/internal/packages/flutter_bloc.ts` (backed by reactive signals),
+  exported all five from `@flutterbridge/runtime-react`, registered `bloc`/`flutter_bloc` and
+  `KIT_SUPERCLASS_MEMBERS` in `package_kit.ts`, mapped `BlocProvider`/`BlocBuilder`/`BlocListener`
+  in `WIDGET_MAP`, and regenerated `docs/guide/supported-widgets.md` (`146 supported, 15
+  recognised-only`). Verified with `flutter_bloc.test.ts` (`4 passed`), `flutter_bloc_build.test.ts`
+  (`1 passed`), and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-3-google-fonts` (local only, built atop `main` `e819072`, not pushed):
   implemented `P2-3` `google_fonts` package adapter: added `fontFamily?: string` on `TextStyleOptions`
   and `TextStyle` (`theme_data.ts`, preserved in `copyWith`), added `GoogleFonts` (`google_fonts.ts`,

@@ -87,6 +87,14 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
   google_fonts: {
     GoogleFonts: 'GoogleFonts',
   },
+  bloc: {
+    Cubit: 'Cubit',
+    Bloc: 'Bloc',
+  },
+  flutter_bloc: {
+    Cubit: 'Cubit',
+    Bloc: 'Bloc',
+  },
 };
 
 /** The runtime export mirroring `name` from `library`, if the kit provides it. */
@@ -121,6 +129,8 @@ export const KIT_SUPERCLASS_MEMBERS: Readonly<Record<string, readonly string[]>>
   Notifier: ['ref', 'state', 'mounted'],
   AutoDisposeNotifier: ['ref', 'state', 'mounted'],
   ChangeNotifier: ['notifyListeners', 'dispose'],
+  Cubit: ['state', 'emit', 'isClosed', 'close'],
+  Bloc: ['state', 'emit', 'on', 'add', 'isClosed', 'close'],
 };
 
 /** The instance members {@link KIT_SUPERCLASS_MEMBERS} lists for the kit class `runtimeName` names, or none. */

@@ -1168,6 +1168,20 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { builder: 'builder' },
     slots: { child: 'child' },
   },
+  BlocProvider: {
+    component: 'BlocProvider',
+    props: { create: 'create' },
+    slots: { child: 'child' },
+  },
+  BlocBuilder: {
+    component: 'BlocBuilder',
+    props: { bloc: 'bloc', builder: 'builder' },
+  },
+  BlocListener: {
+    component: 'BlocListener',
+    props: { bloc: 'bloc', listener: 'listener' },
+    slots: { child: 'child' },
+  },
 
   // ── M4-I: expansion, tabs and the selectable chips ──
   //
