@@ -344,12 +344,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
     owner: 'runtime',
     workaround: 'a `Row` with `CrossAxisAlignment.baseline` aligns siblings without needing the distance',
   },
-  Transform: {
-    capability: 'the Matrix4 value type',
-    owner: 'runtime',
-    workaround: 'none — `Transform.scale`/`.translate` need the matrix vocabulary',
-  },
-
   // ── Tabs: a controller, and a transition ──
   //
   // In the catalog since M4-G so their structure survives extraction, and refused here: a `TabBar` and its

@@ -740,3 +740,42 @@ export function PopScope(props: PopScopeProps): ReactElement {
 
   return createElement(Fragment, null, props.child);
 }
+
+/** Props for {@link Transform}. Supports `Transform.translate`, `Transform.rotate`, and `Transform.scale`. */
+export interface TransformProps {
+  /** Translation offset in logical pixels (`Transform.translate(offset:)`). */
+  readonly offset?: Offset;
+  /** Rotation angle in radians (`Transform.rotate(angle:)`). */
+  readonly angle?: number;
+  /** Uniform scale factor (`Transform.scale(scale:)`). */
+  readonly scale?: number;
+  /** Horizontal scale factor (`Transform.scale(scaleX:)`). */
+  readonly scaleX?: number;
+  /** Vertical scale factor (`Transform.scale(scaleY:)`). */
+  readonly scaleY?: number;
+  /** The child subtree. */
+  readonly child?: ReactNode;
+}
+
+/**
+ * Flutter's `Transform` (translate / rotate / scale convenience constructors).
+ *
+ * Maps directly onto CSS `transform` (`translate`, `rotate`, `scale`). Arbitrary `Matrix4` values remain
+ * unmapped until a `Matrix4` runtime type is added.
+ */
+export function Transform(props: TransformProps): ReactElement {
+  const parts: string[] = [];
+  if (props.offset !== undefined) {
+    parts.push(`translate(${props.offset.dx}px, ${props.offset.dy}px)`);
+  }
+  if (props.angle !== undefined) {
+    parts.push(`rotate(${props.angle}rad)`);
+  }
+  if (props.scale !== undefined || props.scaleX !== undefined || props.scaleY !== undefined) {
+    const sx = props.scaleX ?? props.scale ?? 1;
+    const sy = props.scaleY ?? props.scale ?? 1;
+    parts.push(sx === sy ? `scale(${sx})` : `scale(${sx}, ${sy})`);
+  }
+  const style: CSSProperties | undefined = parts.length === 0 ? undefined : { transform: parts.join(' ') };
+  return createElement('div', { style }, props.child);
+}

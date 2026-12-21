@@ -411,6 +411,7 @@ export {
   SafeArea,
   Semantics,
   SizedBox,
+  Transform,
   type AlignProps,
   type AspectRatioProps,
   type BridgePreviewPlaceholderProps,
@@ -434,6 +435,7 @@ export {
   type SafeAreaProps,
   type SemanticsProps,
   type SizedBoxProps,
+  type TransformProps,
 } from './internal/widgets/basic.js';
 
 export {

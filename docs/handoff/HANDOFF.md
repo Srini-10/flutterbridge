@@ -143,6 +143,14 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-9-transform` (local only, built atop `feat/p2-3-flutter-svg`, not pushed):
+  implemented `P2-9` `Transform` widget (`translate` / `rotate` / `scale`): added `Transform` and
+  `TransformProps` in `packages/runtimes/react/src/internal/widgets/basic.ts` (mapping `offset`, `angle`,
+  `scale`, `scaleX`, `scaleY` onto CSS `transform`), exported both from `@flutterbridge/runtime-react`,
+  mapped `Transform` in `WIDGET_MAP`, removed `Transform` from `unsupported.ts`, and regenerated
+  `docs/guide/supported-widgets.md` (`140 supported, 16 recognised-only`). Verified with
+  `transform.test.ts` (`3 passed`), `transform_build.test.ts` (`1 passed`), and `just ci && just e2e`
+  (`109 passed`).
 - Branch `feat/p2-3-flutter-svg` (local only, built atop `feat/p2-3-cached-network-image`, not pushed):
   implemented `P2-3` `flutter_svg` package adapter following ADR-18 (`gap`/`cached_network_image` precedent):
   added `catalog/widgets/flutter_svg.json` (`asset` → `name`, `network` → `src`), generated

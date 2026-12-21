@@ -469,6 +469,17 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     colorProps: ['color'],
   },
   Opacity: { component: 'Opacity', props: { opacity: 'opacity' }, slots: { child: 'child' } },
+  Transform: {
+    component: 'Transform',
+    props: {
+      offset: 'offset',
+      angle: 'angle',
+      scale: 'scale',
+      scaleX: 'scaleX',
+      scaleY: 'scaleY',
+    },
+    slots: { child: 'child' },
+  },
   Card: {
     component: 'Card',
     props: { elevation: 'elevation' },
