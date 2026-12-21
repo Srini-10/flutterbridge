@@ -28,6 +28,7 @@ const WIDGETS: readonly WidgetSpec[] = [
   { name: "TabBarView", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "PageView", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "Table", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
+  { name: "TableRow", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "CustomScrollView", library: LIBRARY, libraries: LIBRARIES, childrenProp: "slivers" },
   { name: "SliverList", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },
   { name: "SliverGrid", library: LIBRARY, libraries: LIBRARIES, childrenProp: "children" },

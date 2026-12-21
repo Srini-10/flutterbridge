@@ -120,6 +120,7 @@ abstract final class MaterialCatalog {
   'TabBarView': WidgetEntry(name: 'TabBarView', childrenProp: 'children'),
   'PageView': WidgetEntry(name: 'PageView', childrenProp: 'children'),
   'Table': WidgetEntry(name: 'Table', childrenProp: 'children'),
+  'TableRow': WidgetEntry(name: 'TableRow', childrenProp: 'children'),
   'CustomScrollView': WidgetEntry(name: 'CustomScrollView', childrenProp: 'slivers'),
   'SliverList': WidgetEntry(name: 'SliverList', childrenProp: 'children'),
   'SliverGrid': WidgetEntry(name: 'SliverGrid', childrenProp: 'children'),

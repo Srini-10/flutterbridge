@@ -367,6 +367,8 @@ export {
   OverflowBar,
   Row,
   Spacer,
+  Table,
+  TableRow,
   Wrap,
   type ButtonBarProps,
   type ColumnProps,
@@ -377,6 +379,8 @@ export {
   type OverflowBarProps,
   type RowProps,
   type SpacerProps,
+  type TableProps,
+  type TableRowProps,
   type WrapProps,
 } from './internal/widgets/flex.js';
 

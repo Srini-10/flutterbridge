@@ -39,7 +39,7 @@
 // papered over, because a kit that guessed at the ancestor would be wrong silently and ADR-12 exists because
 // silently wrong output is the failure this project cannot see.
 
-import { createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { Children, createElement, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import {
   alignItems,
@@ -381,4 +381,35 @@ export function ButtonBar(props: ButtonBarProps): ReactElement {
     ...(props.alignment === undefined ? {} : { alignment: props.alignment }),
     children: props.children,
   });
+}
+
+/** Props for {@link Table}. */
+export interface TableProps {
+  /** The rows (`TableRow` elements). */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `Table`, rendered as an HTML `<table>` with a `<tbody>`. */
+export function Table(props: TableProps): ReactElement {
+  return createElement(
+    'table',
+    { style: { borderCollapse: 'collapse', width: '100%' } satisfies CSSProperties },
+    createElement('tbody', null, props.children),
+  );
+}
+
+/** Props for {@link TableRow}. */
+export interface TableRowProps {
+  /** The cells for this row. */
+  readonly children?: ReactNode;
+}
+
+/** Flutter's `TableRow`, wrapping each child in a `<td>` inside a `<tr>`. */
+export function TableRow(props: TableRowProps): ReactElement {
+  const cells = Children.toArray(props.children);
+  return createElement(
+    'tr',
+    null,
+    cells.map((cell, index) => createElement('td', { key: index }, cell)),
+  );
 }

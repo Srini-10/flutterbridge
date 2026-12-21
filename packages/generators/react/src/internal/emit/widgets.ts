@@ -442,6 +442,12 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { alignment: 'alignment' },
     enums: { alignment: AXIS_ALIGNMENT },
   },
+  Table: {
+    component: 'Table',
+  },
+  TableRow: {
+    component: 'TableRow',
+  },
   SafeArea: {
     component: 'SafeArea',
     props: { top: 'top', bottom: 'bottom', left: 'left', right: 'right' },

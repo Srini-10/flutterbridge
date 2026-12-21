@@ -143,6 +143,13 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-9-table` (local only, built atop `feat/p2-9-transform`, not pushed):
+  implemented `P2-9` `Table` and `TableRow` widgets: added `TableRow` (`childrenProp: "children"`) to
+  `catalog/widgets/material.json`, added `Table` (`<table><tbody>`) and `TableRow` (`<tr><td>`) in
+  `packages/runtimes/react/src/internal/widgets/flex.ts`, exported both from `@flutterbridge/runtime-react`,
+  mapped both in `WIDGET_MAP`, and regenerated catalogs and `docs/guide/supported-widgets.md` (`142
+  supported, 15 recognised-only`). Verified with `table.test.ts` (`1 passed`), `table_build.test.ts`
+  (`1 passed`), and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-9-transform` (local only, built atop `feat/p2-3-flutter-svg`, not pushed):
   implemented `P2-9` `Transform` widget (`translate` / `rotate` / `scale`): added `Transform` and
   `TransformProps` in `packages/runtimes/react/src/internal/widgets/basic.ts` (mapping `offset`, `angle`,

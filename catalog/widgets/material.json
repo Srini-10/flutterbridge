@@ -377,6 +377,10 @@
       "childrenProp": "children"
     },
     {
+      "name": "TableRow",
+      "childrenProp": "children"
+    },
+    {
       "$comment": "The reason this migration exists. `slivers` is an ordered child list under a name that is not `children` — and extraction, which hardcoded the literal string `children`, buried it in props as an opaque expression. CustomScrollView is the backbone of every scrolling Flutter screen.",
       "name": "CustomScrollView",
       "childrenProp": "slivers"
