@@ -445,11 +445,6 @@ export const MISSING_CAPABILITIES: Readonly<Record<string, MissingCapability>> =
   // package costs one JSON file, one adapter and one line in `AdapterRegistry.production()`. The entries
   // below are the ones nobody has written that file for yet, which is a different and much smaller problem
   // than the one this section used to describe.
-  SvgPicture: {
-    capability: 'an SVG image provider, and a catalog for flutter_svg',
-    owner: 'adr',
-    workaround: 'an `Image` renders a raster asset',
-  },
   GoogleMap: { capability: 'a catalog for google_maps_flutter', owner: 'adr' },
 };
 

@@ -1258,6 +1258,19 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     props: { imageUrl: 'imageUrl', width: 'width', height: 'height', fit: 'fit', semanticLabel: 'semanticLabel' },
     enums: { fit: BOX_FIT },
   },
+  SvgPicture: {
+    component: 'SvgPicture',
+    props: {
+      name: 'name',
+      src: 'src',
+      width: 'width',
+      height: 'height',
+      fit: 'fit',
+      semanticsLabel: 'semanticLabel',
+    },
+    enums: { fit: BOX_FIT },
+    assetProps: ['name'],
+  },
 
   // ── M4-H: the implicit-animation family ──
   //

@@ -36,6 +36,11 @@ const TARGETS = [
     dart: 'dart/bridge_analyzer/lib/src/session/adapters/widget/generated/cached_network_image_catalog.dart',
     typescript: 'packages/adapters/widgets-material/src/generated/cached_network_image_catalog.ts',
   },
+  {
+    source: 'catalog/widgets/flutter_svg.json',
+    dart: 'dart/bridge_analyzer/lib/src/session/adapters/widget/generated/flutter_svg_catalog.dart',
+    typescript: 'packages/adapters/widgets-material/src/generated/flutter_svg_catalog.ts',
+  },
 ];
 
 /**

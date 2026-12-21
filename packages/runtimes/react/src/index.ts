@@ -442,10 +442,12 @@ export {
   Icon,
   IconData,
   Image,
+  SvgPicture,
   type CachedNetworkImageProps,
   type FadeInImageProps,
   type IconProps,
   type ImageProps,
+  type SvgPictureProps,
 } from './internal/widgets/image.js';
 
 // ── Scrolling (M4-D) ──────────────────────────────────────────────────────────────────────────────

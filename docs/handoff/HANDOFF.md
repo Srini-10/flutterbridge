@@ -143,6 +143,15 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/p2-3-flutter-svg` (local only, built atop `feat/p2-3-cached-network-image`, not pushed):
+  implemented `P2-3` `flutter_svg` package adapter following ADR-18 (`gap`/`cached_network_image` precedent):
+  added `catalog/widgets/flutter_svg.json` (`asset` → `name`, `network` → `src`), generated
+  `flutter_svg_catalog.dart` and `flutter_svg_catalog.ts`, added `FlutterSvgWidgetAdapter` and registered
+  it in `AdapterRegistry.production()`, added `SvgPicture` (`image.ts`, delegating to `Image`), exported it
+  from `@flutterbridge/runtime-react`, mapped it in `WIDGET_MAP` (`assetProps: ['name']`), removed it from
+  `unsupported.ts`, and regenerated `docs/guide/supported-widgets.md` (`139 supported, 17 recognised-only`).
+  Verified with `flutter_svg.test.ts` (`2 passed`), `flutter_svg_build.test.ts` (`1 passed`),
+  `dart analyze --fatal-infos` (`No issues found!`), and `just ci && just e2e` (`109 passed`).
 - Branch `feat/p2-3-cached-network-image` (local only, built atop `feat/p2-9-slivergap-multisliver`, not pushed):
   implemented `P2-3` `cached_network_image` package adapter following ADR-18 (`gap` precedent): added
   `catalog/widgets/cached_network_image.json`, fixed `snake_case` → `UpperCamelCase` in

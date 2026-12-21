@@ -1,0 +1,20 @@
+{
+  "$comment": "The `flutter_svg` package — https://pub.dev/packages/flutter_svg. Following ADR-18 and the `gap`/`cached_network_image` precedent: one catalog, one Dart adapter, one line in AdapterRegistry.production(). Browsers render SVG images directly via `<img>`, so `SvgPicture.asset` and `SvgPicture.network` map onto the existing asset manifest and image component.",
+  "catalog": "flutter_svg",
+  "priority": 32,
+  "library": "package:flutter_svg/",
+  "widgets": [
+    {
+      "$comment": "Follows the `Image` precedent: `SvgPicture.asset(String assetName)` maps positional 0 to `name` so asset manifest emission handles it directly, and `SvgPicture.network(String url)` maps positional 0 to `src`.",
+      "name": "SvgPicture",
+      "positionalProps": {
+        "asset": [
+          "name"
+        ],
+        "network": [
+          "src"
+        ]
+      }
+    }
+  ]
+}

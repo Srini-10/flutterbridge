@@ -269,3 +269,15 @@ export function CachedNetworkImage(props: CachedNetworkImageProps): ReactElement
     },
   });
 }
+
+/** Props for {@link SvgPicture}. */
+export type SvgPictureProps = ImageProps;
+
+/**
+ * `package:flutter_svg`'s `SvgPicture`, backed by {@link Image}.
+ *
+ * Browsers decode and render SVG directly inside `<img>`, reusing the same asset manifest and sizing rules.
+ */
+export function SvgPicture(props: SvgPictureProps): ReactElement {
+  return Image(props);
+}

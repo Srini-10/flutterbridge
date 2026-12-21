@@ -29,6 +29,7 @@ import 'package:bridge_analyzer/src/session/adapters/route/gorouter_adapter.dart
 import 'package:bridge_analyzer/src/session/adapters/route/material_adapter.dart';
 import 'package:bridge_analyzer/src/session/adapters/widget/cached_network_image_adapter.dart';
 import 'package:bridge_analyzer/src/session/adapters/widget/flutter_adapter.dart';
+import 'package:bridge_analyzer/src/session/adapters/widget/flutter_svg_adapter.dart';
 import 'package:bridge_analyzer/src/session/adapters/widget/gap_adapter.dart';
 
 /// The adapters this build understands.
@@ -53,6 +54,7 @@ final class AdapterRegistry {
     // The first package adapter, and the test of this doc comment's own claim. See `gap_adapter.dart`.
     const GapWidgetAdapter(),
     const CachedNetworkImageWidgetAdapter(),
+    const FlutterSvgWidgetAdapter(),
     const DefaultAnnotationAdapter(),
   ]);
 
