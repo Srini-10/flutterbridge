@@ -164,8 +164,9 @@ final class WidgetExtractor {
         final Binding inlined = scope.lookup(node.name)!;
         return extract(inlined.inlineValue!, inlined.inlineScope ?? scope, index: index, slot: slot);
 
-      // A widget or a list of widgets held in a value — a `Widget` parameter, a `List<Widget>` local (M12, ADR-0062).
-      case SimpleIdentifier() || PrefixedIdentifier() || PropertyAccess():
+      // A widget or a list of widgets held in a value — a `Widget` parameter, a `List<Widget>` local,
+      // or an indexed element `widgets[index]` (M12, ADR-0062).
+      case SimpleIdentifier() || PrefixedIdentifier() || PropertyAccess() || IndexExpression():
         return _nodes(node, scope, index: index, slot: slot);
 
       // `title!` — a nullable widget held in a value, asserted non-null: still a widget value rendered where it is.
