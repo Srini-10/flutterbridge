@@ -474,6 +474,15 @@ final class ComponentExtractor {
       if (statement is IfStatement && finder.found) {
         continue;
       }
+      if (statement is FunctionDeclarationStatement) {
+        final FunctionDeclaration fn = statement.functionDeclaration;
+        final FunctionBody fnBody = fn.functionExpression.body;
+        if (!fnBody.isAsynchronous &&
+            !fnBody.isGenerator &&
+            fn.functionExpression.typeParameters == null) {
+          continue;
+        }
+      }
       if (finder.found ||
           statement is! VariableDeclarationStatement ||
           statement.variables.variables.length != 1 ||
@@ -536,6 +545,23 @@ final class ComponentExtractor {
     final List<Element> declared = <Element>[];
     while (i < statements.length) {
       final Statement statement = statements[i];
+      if (statement is FunctionDeclarationStatement) {
+        final FunctionDeclaration fn = statement.functionDeclaration;
+        final FunctionBody fnBody = fn.functionExpression.body;
+        if (fnBody.isAsynchronous || fnBody.isGenerator || fn.functionExpression.typeParameters != null) {
+          break;
+        }
+        withLocals = withLocals.withBinding(
+          Binding(
+            name: fn.name.lexeme,
+            binds: Binds.local,
+            localFunction: fn,
+            inlineScope: withLocals,
+          ),
+        );
+        i++;
+        continue;
+      }
       if (statement is! VariableDeclarationStatement) {
         break;
       }

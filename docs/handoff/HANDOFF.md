@@ -143,6 +143,14 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `fix/local-widget-helpers` (local only, built atop `main` `4f3ead8`, not pushed):
+  supported local widget-returning helper functions inside `build()` by adding optional `localFunction`
+  on `Binding` (`scope.dart`), letting non-async/non-generator/non-generic `FunctionDeclarationStatement`s
+  pass through `_preludeShape` into `_structuredBody` (`component_extractor.dart`), and extending
+  `_inlineHelper` (`widget_extractor.dart`) to inline `LocalFunctionElement` calls in their lexical
+  declaration scope. Verified with `local_widget_helpers_test.dart` (`1 passed`), `just ci && just e2e`
+  (`109 passed`), and re-ran the `material_3_demo` viability test (**52 → 49 generator errors**, `0`
+  normalizer errors, `13` root causes; `BRG3004` dropped **11 → 3**).
 - Branch `fix/sliver-fill-remaining` (local only, built atop `main` `a0da63a`, not pushed):
   added `SliverFillRemaining` (`child` slot in `catalog/widgets/material.json`, runtime component in
   `packages/runtimes/react/src/internal/widgets/scroll.ts`, export in `index.ts`, mapping in `WIDGET_MAP`),
@@ -237,8 +245,10 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
   (`fix/task1-popup-menu-anchor`) → 103 errors (`fix/task1-search-anchor-controller`) → 101 errors
   (`fix/task1-carousel-view`) → 57 errors, 13 root causes (`fix/task4-runtime-theme`: `Theme.of`,
   `Brightness`, `displayColor`, `MaterialApp.themeMode` cleared — 44 errors dropped) → 54 errors, 13 root
-  causes (`feat/task7-rename-flutterbridge`, normalizer `0`, after `url_launcher` + slivers) → **52 errors,
-  13 root causes** (`fix/sliver-fill-remaining`, normalizer `0`, cleared 2 `SliverFillRemaining` `BRG3001`s).
+  causes (`feat/task7-rename-flutterbridge`, normalizer `0`, after `url_launcher` + slivers) → 52 errors,
+  13 root causes (`fix/sliver-fill-remaining`, normalizer `0`, cleared 2 `SliverFillRemaining` `BRG3001`s)
+  → **49 errors, 13 root causes** (`fix/local-widget-helpers`, normalizer `0`, cleared all 8 local-helper
+  `BRG3004`s).
   Continue only if counts fall without a similarly large set of new causes appearing.
 
 ## 7. Next tasks, in this order

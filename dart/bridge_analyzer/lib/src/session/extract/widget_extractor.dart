@@ -324,13 +324,22 @@ final class WidgetExtractor {
   /// helper whose free names would be captured by a build local of the same name.
   RawNode? _inlineHelper(MethodInvocation node, Scope scope, {int? index, String? slot}) {
     final Element? element = node.methodName.element;
-    if (element is! ExecutableElement || (element is! MethodElement && element is! TopLevelFunctionElement)) {
+    if (element is! ExecutableElement) {
       return null;
     }
-    if (element is MethodElement && (element.isStatic || node.realTarget != null && node.realTarget is! ThisExpression)) {
+    final Binding? localBinding =
+        node.realTarget == null ? scope.lookup(node.methodName.name) : null;
+    final FunctionDeclaration? localFn = localBinding?.localFunction;
+    final bool isLocal = localFn != null && element is LocalFunctionElement;
+    if (!isLocal && element is! MethodElement && element is! TopLevelFunctionElement) {
       return null;
     }
-    final AstNode? declaration = _declarationOf(element);
+    if (!isLocal &&
+        element is MethodElement &&
+        (element.isStatic || node.realTarget != null && node.realTarget is! ThisExpression)) {
+      return null;
+    }
+    final AstNode? declaration = isLocal ? localFn : _declarationOf(element);
     final FormalParameterList? parameters = switch (declaration) {
       final MethodDeclaration d => d.parameters,
       final FunctionDeclaration d => d.functionExpression.parameters,
@@ -379,16 +388,18 @@ final class WidgetExtractor {
       bindings.add(Binding(name: name, binds: Binds.local, inlineValue: value, inlineScope: scope));
     }
 
-    // The helper's own free names must not be captured by a build local of the same name.
-    final Set<String> buildLocals = <String>{
-      for (final String candidate in _identifiersIn(body))
-        if (scope.lookup(candidate)?.inlineValue != null && !bindings.any((Binding b) => b.name == candidate)) candidate,
-    };
-    if (buildLocals.isNotEmpty) {
-      return null;
+    if (!isLocal) {
+      // The helper's own free names must not be captured by a build local of the same name.
+      final Set<String> buildLocals = <String>{
+        for (final String candidate in _identifiersIn(body))
+          if (scope.lookup(candidate)?.inlineValue != null && !bindings.any((Binding b) => b.name == candidate)) candidate,
+      };
+      if (buildLocals.isNotEmpty) {
+        return null;
+      }
     }
 
-    Scope inner = scope.child(bindings);
+    Scope inner = (isLocal ? (localBinding?.inlineScope ?? scope) : scope).child(bindings);
     Expression returned;
     switch (body) {
       case ExpressionFunctionBody():

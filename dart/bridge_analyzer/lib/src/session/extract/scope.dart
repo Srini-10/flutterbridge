@@ -52,7 +52,14 @@ enum Binds {
 @immutable
 final class Binding {
   /// Creates a binding of [name].
-  const Binding({required this.name, required this.binds, this.symbol, this.inlineValue, this.inlineScope});
+  const Binding({
+    required this.name,
+    required this.binds,
+    this.symbol,
+    this.inlineValue,
+    this.inlineScope,
+    this.localFunction,
+  });
 
   /// The name as written.
   final String name;
@@ -85,6 +92,9 @@ final class Binding {
   /// The scope [inlineValue] is evaluated in, when it is not the scope the name is read in: an argument inlined into a widget-returning
   /// helper (M12) is written in the *caller*, so its own names must not resolve against the helper's parameters.
   final Scope? inlineScope;
+
+  /// A local widget-returning helper function declared inside `build()`, inlined at call sites.
+  final FunctionDeclaration? localFunction;
 }
 
 /// Every ordinary local declaration's ordinal, within one owning body (ADR-28).
