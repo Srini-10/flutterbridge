@@ -499,6 +499,26 @@ export function SliverToBoxAdapter(props: SliverToBoxAdapterProps): ReactElement
   return createElement('div', { style }, props.child);
 }
 
+/** Props for {@link SliverFillRemaining}. */
+export interface SliverFillRemainingProps {
+  /** Whether the child scrolls if it overflows the remaining viewport space. */
+  readonly hasScrollBody?: boolean;
+  /** The child widget filling the remaining viewport space. */
+  readonly child?: ReactNode;
+}
+
+/** Flutter's `SliverFillRemaining`, expanding to fill remaining space in a `CustomScrollView`. */
+export function SliverFillRemaining(props: SliverFillRemainingProps): ReactElement {
+  const style: CSSProperties = {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    flexGrow: 1,
+    flexShrink: props.hasScrollBody === false ? 0 : 1,
+  };
+  return createElement('div', { style }, props.child);
+}
+
 /** Props for {@link SliverList}. */
 export interface SliverListProps {
   /** The sliver's box children. */

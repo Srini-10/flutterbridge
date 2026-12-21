@@ -191,6 +191,27 @@ describe('Task 1 remainder: Slivers in @flutterbridge/gen-react', () => {
                 },
               ],
             },
+            {
+              kind: 'ui.Element',
+              id: 'el-sfr',
+              span: span('lib/main.dart', 14),
+              component: {
+                name: 'SliverFillRemaining',
+                library: 'package:flutter/src/widgets/sliver_fill.dart',
+                userDefined: false,
+              },
+              props: {
+                hasScrollBody: { kind: 'bind.Const', id: 'c-hsb', span: span(), value: false },
+              },
+              slots: {
+                child: {
+                  kind: 'ui.Text',
+                  id: 'txt-sfr',
+                  span: span('lib/main.dart', 15),
+                  value: { kind: 'bind.Const', id: 'c-sfr', span: span(), value: 'Remaining' },
+                },
+              },
+            },
           ],
         },
       } as unknown as AnyUirNode,
@@ -209,6 +230,7 @@ describe('Task 1 remainder: Slivers in @flutterbridge/gen-react', () => {
     expect(component).toContain('SliverGrid');
     expect(component).toContain('SliverGap');
     expect(component).toContain('MultiSliver');
+    expect(component).toContain('SliverFillRemaining');
 
     typecheckEmitted(files);
   }, 20_000);

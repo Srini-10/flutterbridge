@@ -8,6 +8,7 @@ import {
   EdgeInsets,
   MultiSliver,
   SliverAppBar,
+  SliverFillRemaining,
   SliverGap,
   SliverGrid,
   SliverList,
@@ -70,6 +71,11 @@ describe('Slivers in @flutterbridge/runtime-react', () => {
                 child: createElement(Text, { children: 'Grouped 2' }),
               }),
             ),
+            createElement(SliverFillRemaining, {
+              key: 'fill',
+              hasScrollBody: false,
+              child: createElement(Text, { children: 'Footer Fill' }),
+            }),
           ),
         },
       ),
@@ -88,5 +94,7 @@ describe('Slivers in @flutterbridge/runtime-react', () => {
     expect(html).toContain('flex-basis:24px');
     expect(html).toContain('Grouped 1');
     expect(html).toContain('Grouped 2');
+    expect(html).toContain('flex-grow:1');
+    expect(html).toContain('Footer Fill');
   });
 });

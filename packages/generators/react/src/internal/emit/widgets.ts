@@ -609,6 +609,11 @@ export const WIDGET_MAP: Readonly<Record<string, WidgetMapping>> = {
     component: 'SliverToBoxAdapter',
     slots: { child: 'child' },
   },
+  SliverFillRemaining: {
+    component: 'SliverFillRemaining',
+    props: { hasScrollBody: 'hasScrollBody' },
+    slots: { child: 'child' },
+  },
   SliverList: {
     component: 'SliverList',
   },

@@ -126,6 +126,7 @@ abstract final class MaterialCatalog {
   'SliverGrid': WidgetEntry(name: 'SliverGrid', childrenProp: 'children'),
   'SliverPadding': WidgetEntry(name: 'SliverPadding', slots: <String>{'sliver'}),
   'SliverToBoxAdapter': WidgetEntry(name: 'SliverToBoxAdapter', slots: <String>{'child'}),
+  'SliverFillRemaining': WidgetEntry(name: 'SliverFillRemaining', slots: <String>{'child'}),
   'MultiSliver': WidgetEntry(name: 'MultiSliver', childrenProp: 'children'),
   'DefaultTextStyle': WidgetEntry(name: 'DefaultTextStyle', slots: <String>{'child'}),
   'BackButton': WidgetEntry(name: 'BackButton'),

@@ -480,6 +480,8 @@ export {
   type SliverToBoxAdapterProps,
   SliverList,
   type SliverListProps,
+  SliverFillRemaining,
+  type SliverFillRemainingProps,
   MultiSliver,
   type MultiSliverProps,
   SliverGrid,

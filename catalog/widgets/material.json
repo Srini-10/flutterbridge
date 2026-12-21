@@ -406,6 +406,12 @@
       ]
     },
     {
+      "name": "SliverFillRemaining",
+      "slots": [
+        "child"
+      ]
+    },
+    {
       "name": "MultiSliver",
       "childrenProp": "children"
     },
