@@ -44,7 +44,7 @@ Honest numbers, measured directly:
 
 | | |
 | --- | --- |
-| Supported widgets & adapters | **146** Flutter/Material widgets (including `package:material_ui` and slivers) plus adapters for `provider`, `flutter_bloc`/`bloc`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio`, `go_router`, `gap`, `cached_network_image`, `flutter_svg`, `google_fonts`, and a Riverpod subset |
+| Supported widgets & adapters | **146** Flutter/Material widgets (66.8% of instantiations in the real-app corpus; includes `package:material_ui` and slivers) plus adapters for `provider`, `flutter_bloc`/`bloc`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio`, `go_router`, `gap`, `cached_network_image`, `flutter_svg`, `google_fonts`, and a Riverpod subset |
 | Semantic claims checked against real Dart / Flutter | integers (3 477 cases), collections (361), strings (1 824), and 75+ scenarios where real Flutter and generated React are driven through the same script |
 | Browser proof | generated Next.js applications built with `next build` and driven in Chromium — production and development — **109 Playwright tests** |
 | Full gate | `just ci`: **707** Dart tests, **986** `@flutterbridge/gen-react` tests, lint, codegen drift, dependency rules |

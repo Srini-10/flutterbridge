@@ -63,7 +63,7 @@ const document = `# Supported widgets
 **${supported.length} Flutter widgets** compile to React today. A widget not on this list is *refused* with
 \`BRG3001\` rather than approximated — the compiler will not draw something it cannot draw faithfully.
 
-Coverage against real applications is a different and more useful number: **56.8%** of every widget
+Coverage against real applications is a different and more useful number: **66.8%** of every widget
 instantiation across two real, unmodified Flutter apps (measured by \`tests/corpus.test.ts\`, not estimated).
 A short list covers most real code because real code repeats itself.
 
@@ -98,16 +98,16 @@ code is at fault.
 | --- | --- | --- |
 | Imperative navigation — \`Navigator.push\` / \`pushNamed\` / \`pushReplacement\` | \`BRG3013\`, \`BRG3008\` | [ADR-0025](../adr/0025-the-navigation-model.md) D2 names the construct (\`logic.Navigate\`). Proposed, not implemented |
 | \`Navigator.pop\` / \`popUntil\` / \`maybePop\` | \`BRG3013\` | same construct. A pop is *not* a route transition (Spec v2.4 §A17.3), so it carries no edge |
-| Route overlays — \`showDialog\`, \`showModalBottomSheet\`, \`showMenu\` | \`BRG3013\` | the same blocker: an overlay pushes a \`Route\`, so it is a navigation to an inline destination |
-| Messenger overlays — \`showSnackBar\`, \`ScaffoldMessenger\` | \`BRG3013\` | a *different* blocker — a snack bar is enqueued, not routed. No ADR models it yet |
+| Route overlays — \`showDialog\`, \`showMenu\` | \`BRG3013\` | the same blocker: an overlay pushes a \`Route\`, so it is a navigation to an inline destination (\`showModalBottomSheet\` / \`BottomSheet\` are supported) |
+| Messenger overlays — \`showSnackBar\`, \`ScaffoldMessenger\` | partial | inline \`SnackBar(...)\` and local \`final bar = SnackBar(...); showSnackBar(bar);\` are supported (ADR-0030); dynamic/computed snack bars are refused |
 | Route constructor arguments — \`home: Screen(id: …)\` | \`BRG3018\` | the analyzer extracts them; \`app.Route\` has no field linking a route to them ([ADR-0025](../adr/0025-the-navigation-model.md) D1) |
 | Routes computed at runtime — \`onGenerateRoute\` | \`BRG1304\` | the route table is not read from a function; the routes it builds are invisible to N11 |
 | Gestures beyond taps | \`BRG3013\` | not modelled |
-| Slivers | \`BRG3013\` | refused, never emulated |
+| Slivers beyond the core set | \`BRG3013\` | \`CustomScrollView\`, \`SliverAppBar\`, \`SliverList\`, \`SliverGrid\`, \`SliverPadding\`, \`SliverToBoxAdapter\`, \`SliverFillRemaining\`, \`SliverGap\`, and \`MultiSliver\` are supported; custom slivers are refused |
 | Custom painting (\`CustomPaint\`, \`Canvas\`) | \`BRG3013\` | not modelled |
 | Explicit animation (\`AnimationController\`) | \`BRG3013\` | not modelled; implicit animations are supported |
 | Platform channels, plugins with native code | — | out of scope |
-| \`FutureBuilder\`/\`StreamBuilder\` | \`BRG3007\` | rendering a future needs loading and error branches, and inventing either is what a generator must not do |
+| \`FutureBuilder\` / \`StreamBuilder\` (complex forms) | \`BRG3007\` | supported when the builder extracts cleanly as conditional snapshot branches; unextractable forms are refused |
 | User-defined classes as values | \`BRG3002\` | no class emission yet |
 | Lifecycle methods with behaviour — \`initState\`, \`didUpdateWidget\`, \`didChangeDependencies\`, \`dispose\` | \`BRG3013\` | no lowering: where it runs relative to the first render, development StrictMode's double invocation, and which component owns it are undecided. A \`super.\` call and a framework controller's own \`dispose()\` are fine. Put an initial value in the field's declaration |
 | \`List\` / \`Set\` / \`Map\` methods (\`add\`, \`remove\`, \`sort\`, \`contains\`, …) | \`BRG3002\` | only \`List.join\`, \`indexOf\`, \`lastIndexOf\`, \`forEach\`, \`every\` lower ([ADR-0049](../adr/0049-dart-core-value-semantics-and-state-held-collections.md)). Mutating a State-held collection in place needs a notification rule that is not yet decided; replacing it whole (\`_items = <int>[]\`) works |
