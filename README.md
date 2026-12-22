@@ -44,11 +44,11 @@ Honest numbers, measured directly:
 
 | | |
 | --- | --- |
-| Supported widgets & adapters | **125** Flutter/Material widgets (including `package:material_ui` and slivers) plus adapters for `provider`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio`, `go_router`, `gap`, and a Riverpod subset |
+| Supported widgets & adapters | **146** Flutter/Material widgets (including `package:material_ui` and slivers) plus adapters for `provider`, `flutter_bloc`/`bloc`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio`, `go_router`, `gap`, `cached_network_image`, `flutter_svg`, `google_fonts`, and a Riverpod subset |
 | Semantic claims checked against real Dart / Flutter | integers (3 477 cases), collections (361), strings (1 824), and 75+ scenarios where real Flutter and generated React are driven through the same script |
 | Browser proof | generated Next.js applications built with `next build` and driven in Chromium — production and development — **109 Playwright tests** |
-| Full gate | `just ci`: **704** Dart tests, **974** `@flutterbridge/gen-react` tests, lint, codegen drift, dependency rules |
-| Real-world sample progress | `examples/counter` compiles with zero diagnostics. `material_3_demo` currently stops at **54** generator errors across 13 root causes (down from 321) |
+| Full gate | `just ci`: **707** Dart tests, **986** `@flutterbridge/gen-react` tests, lint, codegen drift, dependency rules |
+| Real-world sample progress | `examples/counter` compiles with zero diagnostics. `material_3_demo` currently stops at **47** generator errors across 13 root causes (down from 321; 149 with seeded theme) |
 
 **The language subset that *does* compile is exact, or it is refused by name.** [`docs/guide/language-support.md`](docs/guide/language-support.md)
 lists it: `int` arithmetic within the safe-integer domain (loud beyond it), `List`/`Set`/`Map` mutated in place through

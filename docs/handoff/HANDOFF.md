@@ -143,7 +143,15 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
-- Branch `feat/snackbar-local-var` (local only, built atop `main` `472edb8`, not pushed):
+- **Published to npm (`v0.1.4` workflow, run `51080020016`)**:
+  fixed the job-level `secrets.NPM_TOKEN` condition in `.github/workflows/release.yml` (`f548586`), fixed
+  deeply nested JSON string construction in `packages/compiler/tests/identity_and_malformed.test.ts`
+  (`cd6c3c0`), and aligned `repository.url` in all publishable `package.json` files to
+  `https://github.com/Srini-10/flutterbridge.git` for Sigstore provenance (`1607678`). All 9 jobs in
+  `release.yml` passed (Linux, macOS, Windows pipelines, byte-identical check, packaged install on all
+  3 OSes, browser validation, and npm publish with provenance): `@flutterbridge/{cli,compiler,core,
+  gen-react,plugin-sdk,runtime-react,uir,widgets-material}@0.1.0`.
+- Branch `feat/snackbar-local-var` (merged to `main` `6b7e92f`):
   extended ADR-0030 so `final bar = SnackBar(...); ScaffoldMessenger.of(context).showSnackBar(bar);` works:
   added `recognizeSnackbarVariable` in `expression_extractor.dart` called from `_variable` in
   `statement_extractor.dart`, tracked `localSnackBars` across statements in `statement.ts` (omitting the
@@ -259,7 +267,6 @@ Done, on `main` (local only, not pushed):
 
 Not true yet, whatever the README implies:
 - No large real app compiles. Two real apps: 346 and 4,489 generator errors (measured before ADR-0078).
-- Not published: `npm install -g @bridge/cli` is a 404.
 - Nobody has confirmed that they want this tool.
 
 ## 6. Viability test (repeat after each task)
@@ -290,7 +297,7 @@ line from both `pubspec.yaml` files, `flutter pub get`, then run the taxonomy to
 4. **Run-time theme choice and theme helpers** (done on `fix/task4-runtime-theme`).
 5. **Adapters: provider, http, shared_preferences, url_launcher, intl** (done on `fix/task5-package-adapters`, P2-3). Riverpod remainder next if needed.
 6. `package:material_ui` support (done on `fix/task6-material-ui`, P0-5).
-7. Publish as `@flutterbridge/*` (D1 / `P0-3` rename done on `feat/task7-rename-flutterbridge`; the maintainer creates the npm org and `NPM_TOKEN`), then launch (P4).
+7. Publish as `@flutterbridge/*` (**done** — all 8 `@flutterbridge/*@0.1.0` packages published with signed Sigstore provenance via `v0.1.4`, run `51080020016`), then launch (P4).
 
 Also open: ask Flutter developers whether they need this (maintainer posts; agent can draft).
 
