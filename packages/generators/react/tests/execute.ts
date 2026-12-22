@@ -202,7 +202,12 @@ export async function loadGenerated(
         html: () => container.innerHTML,
         async wait(ms) {
           await bundle.act(async () => {
-            await new Promise<void>((resolve) => setTimeout(resolve, ms));
+            if (ms <= 0) {
+              // Flush microtasks without yielding to macrotask timers (`setTimeout`), matching Flutter's `tester.pump()`.
+              for (let i = 0; i < 16; i += 1) await Promise.resolve();
+            } else {
+              await new Promise<void>((resolve) => setTimeout(resolve, ms));
+            }
           });
           settle();
         },
