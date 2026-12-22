@@ -96,7 +96,8 @@ const run = (program, args, cwd, env = {}) =>
  * nothing to do with the code under test — or, worse, would have passed against code that no longer exists.
  */
 function kitTarball() {
-  const tarball = join(repo, 'release/flutterbridge-runtime-react-0.1.0.tgz');
+  const { version } = JSON.parse(readFileSync(join(repo, 'packages/runtimes/react/package.json'), 'utf8'));
+  const tarball = join(repo, `release/flutterbridge-runtime-react-${version}.tgz`);
   const built = join(repo, 'packages/runtimes/react/dist/index.js');
   const stale = existsSync(tarball) && existsSync(built) && statSync(built).mtimeMs > statSync(tarball).mtimeMs;
   if (!existsSync(tarball) || stale) {

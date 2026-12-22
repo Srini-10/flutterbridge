@@ -2066,6 +2066,12 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             return `${scope.module.use(RUNTIME, 'GoogleFonts')}.${member}`;
           }
         }
+        if (lib.startsWith('package:supabase_flutter/') && name.startsWith('Supabase.')) {
+          const member = name.slice('Supabase.'.length);
+          if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(member)) {
+            return `${scope.module.use(RUNTIME, 'Supabase')}.${member}`;
+          }
+        }
       }
 
       // A `ConsumerWidget`/`ConsumerState`'s own `ref` — a build-method parameter (`build(context, ref)`) or an
@@ -3082,6 +3088,19 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             if (positional.includes(REFUSED) || values.includes(REFUSED)) return REFUSED;
             return `${callee}(${[...positional, ...values].join(', ')})`;
           }
+        }
+      }
+      // A kit static call accepting an options object (`Supabase.initialize(url: ..., anonKey: ...)`).
+      {
+        const library = (target as Node | undefined)?.['library'];
+        const name = (target as Node | undefined)?.['name'];
+        if (typeof library === 'string' && library.startsWith('package:supabase_flutter/') && name === 'Supabase.initialize') {
+          const positional = asArray(node['args']).map((a) => emitExpression(a, scope));
+          const given = (node['namedArgs'] ?? {}) as Record<string, Node>;
+          const members = Object.keys(given).sort().map((key) => `${identifierOf(key)}: ${emitExpression(given[key] as Node, scope)}`);
+          if (positional.includes(REFUSED) || members.some((m) => m.endsWith(REFUSED))) return REFUSED;
+          const object = members.length === 0 ? [] : [`{ ${members.join(', ')} }`];
+          return `${callee}(${[...positional, ...object].join(', ')})`;
         }
       }
       refuseNamedArgs(node, scope);

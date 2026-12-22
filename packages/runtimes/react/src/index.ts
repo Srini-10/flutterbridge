@@ -860,6 +860,19 @@ export { canLaunchUrl, launchUrl } from './internal/packages/url_launcher.js';
 export { DateFormat, NumberFormat } from './internal/packages/intl.js';
 export { GoogleFonts } from './internal/packages/google_fonts.js';
 export {
+  AuthResponse,
+  GoTrueClient,
+  Supabase,
+  SupabaseClient,
+  SupabaseError,
+  SupabaseQueryBuilder,
+  type SupabaseAuthCredentials,
+  type SupabaseInitializeOptions,
+  type SupabaseOrderOptions,
+  type SupabaseSession,
+  type SupabaseUser,
+} from './internal/packages/supabase_flutter.js';
+export {
   Bloc,
   BlocBuilder,
   BlocListener,

@@ -95,6 +95,17 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
     Cubit: 'Cubit',
     Bloc: 'Bloc',
   },
+  supabase: {
+    SupabaseClient: 'SupabaseClient',
+    GoTrueClient: 'GoTrueClient',
+    AuthResponse: 'AuthResponse',
+  },
+  supabase_flutter: {
+    Supabase: 'Supabase',
+    SupabaseClient: 'SupabaseClient',
+    GoTrueClient: 'GoTrueClient',
+    AuthResponse: 'AuthResponse',
+  },
 };
 
 /** The runtime export mirroring `name` from `library`, if the kit provides it. */
