@@ -46,7 +46,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flutterbridge/flutterbridge.git",
+    "url": "git+https://github.com/Srini-10/flutterbridge.git",
     "directory": "packages/generators/react"
   },
   "license": "Apache-2.0"

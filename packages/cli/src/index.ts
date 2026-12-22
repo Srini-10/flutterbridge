@@ -87,7 +87,7 @@ ${bold('options')}
 ${bold('exit codes')}
   0 success   1 the program is not fit to build   2 the command was wrong   3 an input was refused
 
-${dim('docs  https://github.com/flutterbridge/flutterbridge#readme')}
+${dim('docs  https://github.com/Srini-10/flutterbridge#readme')}
 `;
 
 /** Runs [argv] (without node and script). Returns the process exit code. */
