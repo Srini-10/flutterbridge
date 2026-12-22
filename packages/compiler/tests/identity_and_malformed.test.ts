@@ -48,9 +48,11 @@ describe('load() on a document the compiler cannot read', () => {
   });
 
   it('a document nested past the parser’s stack is a LoadError that says so', () => {
-    let deep: unknown = { kind: 'logic.Lit', id: 'd0', span: span(1), value: 1, type: { name: 'int' } };
-    for (let i = 0; i < 40_000; i++) deep = { kind: 'logic.Unary', id: `d${i}`, span: span(1), operator: '-', operand: deep, type: { name: 'int' } };
-    const document = JSON.stringify({ kind: 'sig.Signal', id: 's', span: span(1), scope: 'component', initial: deep, type: { name: 'int' } });
+    const depth = 40_000;
+    const prefix = '{"kind":"logic.Unary","id":"d","span":{"file":"lib/a.dart","line":1,"column":1},"operator":"-","type":{"name":"int"},"operand":'.repeat(depth);
+    const leaf = '{"kind":"logic.Lit","id":"d0","span":{"file":"lib/a.dart","line":1,"column":1},"value":1,"type":{"name":"int"}}';
+    const suffix = '}'.repeat(depth);
+    const document = `{"kind":"sig.Signal","id":"s","span":{"file":"lib/a.dart","line":1,"column":1},"scope":"component","type":{"name":"int"},"initial":${prefix}${leaf}${suffix}}`;
     expect(() => load(document)).toThrow(LoadError);
     expect(() => load(document)).toThrow(/nests expressions too deeply/);
   });
