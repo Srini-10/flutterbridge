@@ -129,7 +129,25 @@ export function emitStatements(
     kindOf(statement) === 'logic.PatternDecl' ? patternVariableNames(statement['pattern'] as Node) : [],
   );
   if (patternNames.length > 0) scope = scopeWithNames(scope, patternNames);
+  let localSnackBars: Map<string, Node> | undefined =
+    scope.localSnackBars === undefined ? undefined : new Map(scope.localSnackBars);
   return asArray(statements).flatMap((statement) => {
+    if (kindOf(statement) === 'logic.VarDecl' && statement['isFinal'] === true) {
+      const initNode = statement['initializer'] as Node | undefined;
+      const initType = (initNode?.['type'] as Node | undefined)?.['name'] ?? initNode?.['typeName'];
+      if (
+        initNode !== undefined &&
+        kindOf(initNode) === 'logic.New' &&
+        initNode['presentedContent'] !== undefined &&
+        initType === 'SnackBar'
+      ) {
+        const name = identifierOf(String(statement['name'] ?? '_'));
+        localSnackBars ??= new Map<string, Node>();
+        localSnackBars.set(name, initNode);
+        scope = { ...scope, localSnackBars };
+        return [];
+      }
+    }
     // A state-batch call is spliced open at extraction time (INV-22), with no JS-level block left to mark
     // where it began — so two `logic.VarDecl`s that would generate the same name here can no longer rely
     // on Dart's own nested scope to make that legal (`GeneratorDiagnosticCode.DuplicateLocalDeclaration`).

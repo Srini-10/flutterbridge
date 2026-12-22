@@ -1361,6 +1361,15 @@ final class ExpressionExtractor {
     _recognizedSnackbarLiteral = sole;
   }
 
+  /// Marks a `final bar = SnackBar(...)` initializer so its `content:` extracts as `presentedContent`
+  /// for a subsequent `showSnackBar(bar)` call (ADR-0030 extension).
+  void recognizeSnackbarVariable(Expression initializer) {
+    if (initializer is InstanceCreationExpression &&
+        AdapterContext.isAny(initializer.staticType, 'SnackBar', packages: MaterialCatalog.libraries)) {
+      _recognizedSnackbarLiteral = initializer;
+    }
+  }
+
   static bool _isMaterialLibrary(String library) =>
       MaterialCatalog.libraries.any(library.startsWith);
 

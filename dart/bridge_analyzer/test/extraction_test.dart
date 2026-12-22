@@ -5393,7 +5393,7 @@ void useIt(Object context) {
       expect(constructions.single.containsKey('presentedContent'), isFalse);
     });
 
-    test('an indirect SnackBar reference is never recognized — only a direct inline literal is (G17, negative control)', () async {
+    test('a final local SnackBar variable extracts presentedContent for showSnackBar(bar) (ADR-0030 extension)', () async {
       final Extracted app = await extractSnackbar('''
     return ElevatedButton(
       onPressed: () {
@@ -5405,13 +5405,7 @@ void useIt(Object context) {
 ''');
       expect(app.errors, isEmpty);
       final Map<String, dynamic> snackBar = snackBarConstructions(app).single;
-      expect(
-        snackBar.containsKey('presentedContent'),
-        isFalse,
-        reason: 'an indirect reference has no anchor namespace to embed content under at extraction time',
-      );
-      final Map<String, dynamic>? namedArgs = snackBar['namedArgs'] as Map<String, dynamic>?;
-      expect(namedArgs?['content'], isNotNull, reason: 'falls through to the ordinary, generic extraction');
+      expect(snackBar.containsKey('presentedContent'), isTrue);
     });
 
     test('the same source extracts to the same bytes on a second, independent run (determinism)', () async {

@@ -93,6 +93,8 @@ export interface EmitScope {
    * nothing for one.
    */
   readonly snackbarHostLocal?: string;
+  /** Local `final bar = SnackBar(...)` initializers in scope for `showSnackBar(bar)` (ADR-0030 extension). */
+  readonly localSnackBars?: ReadonlyMap<string, Node>;
   /**
    * Whether this program constructs a `ScaffoldMessenger` widget anywhere (ADR-0030 §10) — computed once,
    * program-wide, in `pipeline.ts`'s `rootScope`. `true` makes every recognized `ScaffoldMessenger`-family
@@ -4047,7 +4049,11 @@ function lowerScaffoldMessengerCall(node: Node, scope: EmitScope): string {
  */
 function lowerShowSnackBar(node: Node, scope: EmitScope, snackbarHost: string): string {
   const args = asArray(node['args']);
-  const snackBar = args[0];
+  const rawArg = args[0];
+  const snackBar =
+    args.length === 1 && rawArg !== undefined && rawArg['kind'] === 'logic.Ref'
+      ? scope.localSnackBars?.get(String(rawArg['name'] ?? ''))
+      : rawArg;
   if (args.length !== 1 || snackBar === undefined || snackBar['kind'] !== 'logic.New') {
     // G17: an indirect reference (`final bar = SnackBar(...); ...showSnackBar(bar)`) — never recognized
     // (ADR-0030 §12). This generator only reaches a bare `logic.New` here in the first place because

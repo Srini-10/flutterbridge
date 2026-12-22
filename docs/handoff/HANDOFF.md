@@ -143,6 +143,14 @@ Done, on `main` (local only, not pushed):
   `RepaintBoundary` from `unsupported.ts`. Verified with `layout_and_a11y_wrappers.test.ts` (`2 passed`),
   `layout_and_a11y_wrappers_build.test.ts` (`1 passed`), and `just ci && just e2e` (`109 passed`).
   132 widgets compile now.
+- Branch `feat/snackbar-local-var` (local only, built atop `main` `472edb8`, not pushed):
+  extended ADR-0030 so `final bar = SnackBar(...); ScaffoldMessenger.of(context).showSnackBar(bar);` works:
+  added `recognizeSnackbarVariable` in `expression_extractor.dart` called from `_variable` in
+  `statement_extractor.dart`, tracked `localSnackBars` across statements in `statement.ts` (omitting the
+  unused `const bar = ...;` line), and resolved `logic.Ref` in `lowerShowSnackBar` (`expression.ts`).
+  Updated the superseded G17 negative test in `extraction_test.dart` and verified with
+  `snackbar_local_var_test.dart` (`1 passed`), `snackbar_local_var_build.test.ts` (`1 passed`), and
+  `just ci && just e2e` (`707` Dart tests, `109` Playwright E2E tests passed).
 - Branch `feat/p2-3-flutter-bloc` (local only, built atop `main` `f5729a6`, not pushed):
   implemented `P2-3` `flutter_bloc` / `bloc` package adapter: added `Cubit<State>`,
   `Bloc<Event, State>`, `BlocProvider`, `BlocBuilder`, and `BlocListener` in

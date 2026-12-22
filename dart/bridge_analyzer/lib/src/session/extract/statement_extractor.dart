@@ -433,21 +433,26 @@ final class StatementExtractor implements StatementExtractorRef {
     }
   }
 
-  RawNode _variable(VariableDeclaration node, VariableDeclarationList list, Scope scope) => RawNode(
-    kind: 'logic.VarDecl',
-    span: out.span(node),
-    // A declaration-tier symbol (ADR-28) — `null` for a `for`/`catch` binding, which never reaches
-    // this function with an ordinal available (`_localSymbol` returns `null` when [Scope.ordinalOf`]
-    // has nothing for this declaration's own element, matching `_declaring`'s identical check below).
-    symbol: _localSymbol(node, scope),
-    fields: <String, RawValue>{
-      'name': RawLiteral(node.name.lexeme),
-      'type': out.typeRef(node.declaredFragment?.element.type ?? list.type?.type, at: node),
-      if (node.initializer != null)
-        'initializer': RawChild(expressions.extract(node.initializer!, scope)),
-      if (list.isFinal || list.isConst) 'isFinal': const RawLiteral(true),
-    },
-  );
+  RawNode _variable(VariableDeclaration node, VariableDeclarationList list, Scope scope) {
+    final Expression? initializer = node.initializer;
+    if ((list.isFinal || list.isConst) && initializer != null) {
+      expressions.recognizeSnackbarVariable(initializer);
+    }
+    return RawNode(
+      kind: 'logic.VarDecl',
+      span: out.span(node),
+      // A declaration-tier symbol (ADR-28) — `null` for a `for`/`catch` binding, which never reaches
+      // this function with an ordinal available (`_localSymbol` returns `null` when [Scope.ordinalOf`]
+      // has nothing for this declaration's own element, matching `_declaring`'s identical check below).
+      symbol: _localSymbol(node, scope),
+      fields: <String, RawValue>{
+        'name': RawLiteral(node.name.lexeme),
+        'type': out.typeRef(node.declaredFragment?.element.type ?? list.type?.type, at: node),
+        if (initializer != null) 'initializer': RawChild(expressions.extract(initializer, scope)),
+        if (list.isFinal || list.isConst) 'isFinal': const RawLiteral(true),
+      },
+    );
+  }
 
   /// [node]'s own declaration-tier symbol (ADR-28), or `null` if [scope] has no ordinal for it —
   /// [Scope.forBody]'s pre-pass only numbers an ordinary `final`/`var` declaration (ADR-28 §17), so a
