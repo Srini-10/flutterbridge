@@ -1,6 +1,6 @@
 {
   "name": "@flutterbridge/gen-react",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "Target #1 — Next.js generator: scaffolder, lower-signals, rsc-split, UINode emitters, route emitter.",
   "type": "module",
   "exports": {

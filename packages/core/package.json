@@ -1,6 +1,6 @@
 {
   "name": "@flutterbridge/core",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "Plugin host, VFS + hash-guard, diagnostics engine, config loader, structured logging.",
   "type": "module",
   "exports": {

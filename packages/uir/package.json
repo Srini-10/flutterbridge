@@ -1,6 +1,6 @@
 {
   "name": "@flutterbridge/uir",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "UIR schema, node types, NodeId/Anchor, canonical form, NDJSON IO, validators, migrations.",
   "type": "module",
   "exports": {

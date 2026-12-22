@@ -1,6 +1,6 @@
 {
   "name": "@flutterbridge/plugin-sdk",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "Every extension interface (SPI) + the plugin testkit and conformance runner.",
   "type": "module",
   "exports": {

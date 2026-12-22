@@ -1,6 +1,6 @@
 {
   "name": "@flutterbridge/cli",
-  "version": "0.1.0",
+  "version": "0.1.5",
   "description": "The `bridge` command surface. Contains no compilation logic (INV-17).",
   "type": "module",
   "exports": {
