@@ -1,4 +1,20 @@
-# FlutterBridge — completion & launch plan (2026-12-17)
+# FlutterBridge — completion & launch plan (2026-12-17; status reconciled 2026-12-23)
+
+> **Current status update (2026-12-23, local `main` at `0d8c573`, not yet pushed past `6f9d242`):**
+> The baseline table in §0 below is the **historical 2026-12-17 snapshot** kept for context. Since then:
+>
+> - **Release & CI:** `@flutterbridge/*@0.1.5` is published on npm (via tag `v0.1.6`, `b4161ff`). `just ci` passes locally (exit `0`: **707** Dart tests, **998** `@flutterbridge/gen-react` tests, codegen-check, lint, negative depcruise, `hello_bridge` `flutter analyze`).
+> - **Implemented and verified (Phases 0–3D, on local `main` at `0d8c573`):**
+>   - Explicit `env` / `--dart-define` handling and secret-leak refusal (`BRG3030`/`BRG3031`, Phase 1).
+>   - Interactive/CI unsupported-package approval workflow with symbol-scope enforcement and truthful manual-plan wording (`BRG3032`–`BRG3034`, Phase 2).
+>   - Package-qualified reference refusal guard and Firebase catalog entries (`cd1aed4`).
+>   - Deterministic corpus runner (`just corpus`, Phase 3A) with `tools/corpus/expectations.json` and relative local `path:` dependency preservation. Both repeated UIR runs (`UIR_DETERMINISTIC_OK`) and the full 126-app live run (`LIVE_EXIT=0`) report: **126** discovered/eligible/processed, **105/106** positive passed (**99.1%**), **20/20** expected refusals verified, **1** unexpected failure, **0** unexpected successes (**99.2%** contract pass rate).
+>   - Assets, nested directories, `1x`/`2x`/`3x` density variants (`srcSet`), `flutter.fonts` → `app/fonts.css`, package-provided assets, and supported `flutter_gen` mappings (`BRG3040`–`BRG3046`, Phase 3B; verified in Next.js production build + Chromium across DPR 1/2/3).
+>   - `TextStyle.fontFamily`, `fontWeight` (Phase 3C), `fontSize`, hoisted token `color` (`colorRole`), `fontStyle`, `letterSpacing` (including negative unary literals), unitless `height` (`lineHeight`), and `decoration` (`textDecorationLine`) on `Text` (Phase 3D; verified in Next.js production build + Chromium computed styles).
+> - **Implemented with limited verification:** **146** Flutter/Material widgets render (**66.8%** of instantiations in the real-app corpus) plus subset adapters for `provider`, `flutter_bloc`/`bloc`, `http`, `shared_preferences`, `url_launcher`, `intl`, `dio` (fetch core), `go_router`, `gap`, `cached_network_image`, `flutter_svg`, `google_fonts`, and `supabase_flutter` (PostgREST/GoTrue subset). `ui.OverrideRef` and `bridge overrides scaffold` are implemented.
+> - **Unsupported with explicit refusal diagnostics:** `firebase_core`, `firebase_auth`, `cloud_firestore` (listed for refusal; modular JS SDK adapter not yet built); extended `dio` (`FormData`, `CancelToken`, interceptors) and `supabase_flutter` (realtime, storage, functions, OAuth); audio/file/media pickers; unhoisted `Colors.*` text colors and remaining `TextStyle` properties (`TextDecoration.combine`, `wordSpacing`, `shadows`, etc.); native-only packages (`path_provider`, `sqflite`/`drift`/`isar`/`hive`, `permission_handler`, `geolocator`, `local_auth`, `flutter_local_notifications`, `firebase_messaging`).
+> - **Known corpus failure:** `hello_bridge` fails normalization (`BRG2103`×1, `BRG2104`×1, `BRG2305`×2 — pre-existing ADR-11 multi-hop route-argument promotion limitation).
+> - **Remaining roadmap before 1.0:** `ThemeExtension` and theme helper functions (`AppTheme.light()`), remaining Riverpod (`AsyncNotifier`, `StreamNotifier`, `ConsumerStatefulWidget`), Firebase + extended `dio`/`supabase_flutter` adapters, explicit animations (`AnimationController`, `AnimatedBuilder`, `*Transition`, `Hero`, `AnimatedSwitcher`), `FittedBox`/`Baseline`, automated visual verification (`@flutterbridge/verification`), RSC split, Dart-to-TSX source maps, and bumping publishable packages from `0.1.5` when releasing Phases 0–3D (e.g. `0.2.0`).
 
 Audience: the maintainer, and a Claude Code (Sonnet) session executing it task by task.
 Every task below names: **why** (root cause), **where** (files to read first), **done when** (acceptance).
@@ -7,7 +23,7 @@ changes, tagged stubs, committed generated code, never force-push) override anyt
 
 ---
 
-## 0. Where the project actually stands (measured 2026-12-17)
+## 0. Where the project actually stood (historical snapshot, measured 2026-12-17)
 
 | Check | Result |
 | --- | --- |

@@ -26,15 +26,19 @@
 // `docs/architecture/compiler.md`: *"**error** — the program is not fit to generate from. Something would
 // have to be invented."*
 //
-// BRIDGE-STUB(M3): the supported surface is M3-B's minimal one — Text, Column, Row, Center, Padding,
-// SizedBox, ElevatedButton; ui.Element/Text/Cond/List; bind.*; app.Store/Token/Route. ui.Async, ui.SlotRef,
-// ui.OverrideRef, logic.ClassDecl emission and the remaining widgets are later M3 tasks, and are diagnosed
-// rather than guessed at.
+// ## Supported surface
+//
+// 146 Flutter/Material widgets render today (`docs/guide/supported-widgets.md`), including `ui.Element`,
+// `ui.Text` (with Phase 3C/3D core `TextStyle` properties), `ui.Cond`, `ui.List`, `ui.Nodes`,
+// `ui.OverrideRef`, `logic.ClassDecl` emission, `bind.*`, and `app.Store`/`Token`/`Route`. Remaining
+// unmapped widgets, packages, and constructs are diagnosed with `BRG3xxx` rather than guessed at.
+//
 // BRIDGE-STUB(M3): rsc-split. Every emitted component carries "use client" until the rsc-safety analysis
 // (Spec §3.3, ADR-15) exists to say which subtree may be server-rendered; erring client-side costs bundle
 // size, erring server-side is ADR-15's privacy defect.
-// BRIDGE-STUB(M4): the asset emitter and source maps. No fixture in the corpus references an asset, and a
-// source map from Dart to TSX needs the anchor plumbing the override system introduces.
+// BRIDGE-STUB(M4): source maps. Declared Flutter assets, density variants (`1x`/`2x`/`3x`), fonts
+// (`app/fonts.css`), package assets, and supported `flutter_gen` references are migrated by the CLI host
+// (`packages/cli/src/internal/assets.ts`, Phase 3B). Only Dart-to-TSX source maps remain unbuilt.
 
 import type { BridgePlugin, GeneratorContext, GeneratorOutput, TargetGenerator } from '@flutterbridge/plugin-sdk';
 

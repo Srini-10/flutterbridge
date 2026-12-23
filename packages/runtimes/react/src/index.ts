@@ -49,10 +49,13 @@
 // composes exactly; Flutter also casts a shadow, and its penumbra needs `shadow`-group tokens no compiler
 // pass emits. A guessed shadow differs from the reference in a way a pixel diff reports and nobody can
 // explain, so `Card` paints the tint and no shadow.
-// BRIDGE-STUB(M4): every widget outside `internal/widgets/` — the catalog lists 61.
-// BRIDGE-STUB(M4): fonts. `Icon` renders a codepoint in the family its `IconData` names, and the font file
-// itself is the application's to ship: the generator records it as a required font in the asset manifest and
-// reports BRG3013 when the project declares none. Nothing in a kit can supply a font binary.
+// BRIDGE-STUB(M4): every widget outside `internal/widgets/` — 146 Flutter/Material widgets currently render
+// (`docs/guide/supported-widgets.md`); unmapped widgets are refused with `BRG3001`.
+// BRIDGE-STUB(M4): undeclared icon fonts. Phase 3B migrates `pubspec.yaml` `flutter.fonts` into
+// `app/fonts.css` (imported by `app/layout.tsx`) and Phase 3C/3D apply core `TextStyle` properties on
+// `Text` (`fontFamily`, `fontWeight`, `fontSize`, hoisted `colorRole`, `fontStyle`, `letterSpacing`,
+// `lineHeight`, `textDecoration`). `Icon` font binaries not declared in `pubspec.yaml` remain the
+// application's responsibility (BRG3013 when none is declared).
 // BRIDGE-STUB(M3): the /layout, /theme, /nav, /state sub-path entrypoints. Everything is reachable from
 // this barrel; the sub-paths are a packaging decision, not a missing capability.
 // BRIDGE-STUB(M3): the next/navigation shim over the router (ADR-16), deferred to the M3-T6 Next version
