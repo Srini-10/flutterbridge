@@ -97,9 +97,9 @@ analyzer-binary:
 # The full release gate: everything CI checks, then prove the tarballs are installable.
 release-check: ci package
 
-# BRIDGE-STUB(M4): golden corpus run (fixtures/apps/* through the full pipeline + verification suite).
-corpus:
-    @echo "corpus: not implemented until M4 (Blueprint §3, M4-T6)." && exit 1
+# Full-corpus verification run (fixtures/apps/* and examples/* through normalize + generate).
+corpus *args:
+    node tools/corpus/run-corpus.mjs {{args}}
 
 # ── browser validation (M5-D) ──────────────────────────────────────────────────
 
