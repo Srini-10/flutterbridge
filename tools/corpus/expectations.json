@@ -1,0 +1,134 @@
+{
+  "builder_body_locals_unsupported": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3004", "BRG3005"],
+    "testSource": "packages/generators/react/tests/builder_body_locals_build.test.ts"
+  },
+  "builder_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/builder_refusal_build.test.ts"
+  },
+  "constructor_member_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/gesture_layout_refusals.test.ts"
+  },
+  "dialog_focus_refusals": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3001", "BRG3005", "BRG3013", "BRG3017"],
+    "testSource": "packages/generators/react/tests/dialog_focus_controls_build.test.ts"
+  },
+  "gesture_refusals": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3001", "BRG3005", "BRG3013", "BRG3017"],
+    "testSource": "packages/generators/react/tests/gesture_layout_refusals.test.ts"
+  },
+  "int_bit_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3002", "BRG3005"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "int_to_string_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "lifecycle_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "m11e_project_widget_name_collision": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3009"],
+    "testSource": "packages/generators/react/tests/m11e_project_widget_composition_build.test.ts"
+  },
+  "m11f_callback_parameter_collision": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3019"],
+    "testSource": "packages/generators/react/tests/m11f_callback_parameter_identity_build.test.ts"
+  },
+  "menus_back_refusals": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3001", "BRG3005", "BRG3010", "BRG3017"],
+    "testSource": "packages/generators/react/tests/menus_back_textstyle_build.test.ts"
+  },
+  "method_call_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3006", "BRG3013"],
+    "testSource": "packages/generators/react/tests/method_call_refusal_build.test.ts"
+  },
+  "opaque_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3004", "BRG3005", "BRG3006"],
+    "testSource": "packages/generators/react/tests/opaque_refusal_build.test.ts"
+  },
+  "project_statics_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "render_tree_callback_shadow_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3019"],
+    "testSource": "packages/generators/react/tests/render_tree_callback_identity_build.test.ts"
+  },
+  "riverpod_async_value_widget_when_unsupported": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3004", "BRG3005"],
+    "testSource": "packages/generators/react/tests/riverpod_async_value_widget_when_build.test.ts"
+  },
+  "riverpod_consumer_unsupported_body": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3004", "BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/riverpod_consumer_build.test.ts"
+  },
+  "riverpod_provider_scope_overrides_unsupported": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3006"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "sdk_collection_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3002", "BRG3005"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "string_buffer_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/support.ts"
+  },
+  "subclass_construction_refusal": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3002", "BRG3005"],
+    "testSource": "packages/generators/react/tests/unmodelled_class_member_build.test.ts"
+  },
+  "unmodelled_class_member": {
+    "expectedStatus": "expected_refusal",
+    "phase": "generate",
+    "expectedCodes": ["BRG3005", "BRG3013"],
+    "testSource": "packages/generators/react/tests/unmodelled_class_member_refusal.test.ts"
+  }
+}
