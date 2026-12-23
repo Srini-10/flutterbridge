@@ -49,8 +49,14 @@ of noticing. Every problem in the file is collected and reported at once, not on
 ## Unsupported package approvals (`packages`)
 
 FlutterBridge never silently substitutes an unsupported package. Run `bridge packages` interactively to
-review detected symbols, source locations, web alternatives, and compatibility limits, then persist your
-decision in `bridge.json`:
+review detected symbols, source locations, proposed manual replacement targets, and compatibility limits,
+then persist your decision in `bridge.json`:
+
+> **Important:** `"status": "approved"` records your acceptance of a proposed plan or manual replacement
+> target. It does **not** mean FlutterBridge has implemented or generated that replacement, and it does
+> **not** bypass generator refusals (`BRG3006` / `BRG3013`). Any newly introduced symbol outside `symbols`
+> triggers `BRG3032` and requires explicit re-approval; missing or empty `symbols` does not grant blanket
+> approval.
 
 ```json
 {
@@ -58,7 +64,8 @@ decision in `bridge.json`:
     "file_picker": {
       "status": "approved",
       "replacement": "html-file-input",
-      "limitations": "Uses browser <input type=\"file\">; arbitrary filesystem paths are unavailable."
+      "limitations": "Uses browser <input type=\"file\">; arbitrary filesystem paths are unavailable.",
+      "symbols": ["FilePicker"]
     },
     "path_provider": {
       "status": "rejected",
@@ -69,6 +76,6 @@ decision in `bridge.json`:
 ```
 
 In CI or non-interactive runs (`--non-interactive`, `--json`, `--quiet`, or non-TTY), `bridge` never waits
-for input and never assumes approval: existing approved mappings are reused, rejected mappings fail with
-`BRG3033`, unapproved packages report `BRG3032`, and unused mappings warn with `BRG3034`. `--preview` never
-writes `bridge.json`.
+for input and never assumes approval: existing approved symbol scopes are recognized (as manual plans),
+new or unscoped symbols report `BRG3032`, rejected mappings fail with `BRG3033`, and unused mappings warn
+with `BRG3034`. `--preview` never writes `bridge.json`.

@@ -274,27 +274,32 @@ export function detectUnsupportedPackages(nodes: readonly unknown[]): DetectedUn
 
 /** Formats one detected package for human-readable terminal display. */
 export function formatPackageReport(pkg: DetectedUnsupportedPackage): string {
+  const implStatus =
+    pkg.status === 'no-browser-equivalent'
+      ? 'NOT implemented (no direct browser equivalent — manual redesign required).'
+      : 'NOT implemented in FlutterBridge for the listed symbol(s) — manual override/adapter required.';
   const lines: string[] = [
     `Package: ${pkg.packageName} (${pkg.label}) — ${pkg.referenceCount} reference(s)`,
-    `  Capability: ${pkg.capability}`,
+    `  Capability:     ${pkg.capability}`,
+    `  Implementation: ${implStatus}`,
   ];
   if (pkg.symbols.length > 0) {
-    lines.push(`  Symbols:    ${pkg.symbols.join(', ')}`);
+    lines.push(`  Symbols:        ${pkg.symbols.join(', ')}`);
   }
   if (pkg.locations.length > 0) {
     const shown = pkg.locations.slice(0, 5);
     const extra = pkg.locations.length > 5 ? ` (+${pkg.locations.length - 5} more)` : '';
-    lines.push(`  Locations:  ${shown.join(', ')}${extra}`);
+    lines.push(`  Locations:      ${shown.join(', ')}${extra}`);
   }
   if (pkg.alternative !== undefined) {
-    lines.push(`  Suggested:  ${pkg.alternative.label} (${pkg.alternative.id})`);
-    lines.push(`  Notes:      ${pkg.alternative.summary}`);
-    lines.push(`  Limits:     ${pkg.alternative.limitations}`);
+    lines.push(`  Suggested plan: ${pkg.alternative.label} (${pkg.alternative.id})`);
+    lines.push(`  Notes:          ${pkg.alternative.summary}`);
+    lines.push(`  Limits:         ${pkg.alternative.limitations}`);
     if (pkg.alternative.requiresDependency !== undefined) {
-      lines.push(`  Dependency: ${pkg.alternative.requiresDependency} (NOT auto-installed)`);
+      lines.push(`  Dependency:     ${pkg.alternative.requiresDependency} (NOT auto-installed)`);
     }
   } else {
-    lines.push('  Suggested:  none — no direct browser equivalent exists.');
+    lines.push('  Suggested plan: none — no direct browser equivalent exists.');
   }
   return lines.join('\n');
 }
@@ -316,7 +321,47 @@ export function evaluatePackageApprovals(
   for (const pkg of detected) {
     const decision = configured[pkg.packageName];
     if (decision?.status === 'approved') {
-      approved.push(pkg);
+      const approvedSymbols = new Set(decision.symbols ?? []);
+      const hasExplicitScope = Array.isArray(decision.symbols) && decision.symbols.length > 0;
+      const missingSymbols = pkg.symbols.filter((s) => !approvedSymbols.has(s));
+
+      // Safe scope enforcement:
+      // - If detected symbols exist, EVERY symbol must be explicitly listed in `decision.symbols`.
+      // - A missing or empty `symbols` list NEVER grants blanket approval to newly detected symbols.
+      if (pkg.symbols.length === 0 && hasExplicitScope) {
+        approved.push(pkg);
+        continue;
+      }
+      if (pkg.symbols.length > 0 && missingSymbols.length === 0) {
+        approved.push(pkg);
+        continue;
+      }
+
+      const previouslyApproved = pkg.symbols.filter((s) => approvedSymbols.has(s));
+      if (previouslyApproved.length > 0) {
+        approved.push({ ...pkg, symbols: previouslyApproved });
+      }
+      const scopedUnapproved: DetectedUnsupportedPackage =
+        missingSymbols.length > 0 ? { ...pkg, symbols: missingSymbols } : pkg;
+      unapproved.push(scopedUnapproved);
+
+      const scopeReason =
+        !hasExplicitScope
+          ? 'the existing approval has no explicit `symbols` scope and does not authorize blanket approval'
+          : `new symbol(s) outside the approved scope (${previouslyApproved.length > 0 ? `previously approved: ${previouslyApproved.join(', ')}` : 'none matched'})`;
+      const suggestion =
+        pkg.alternative !== undefined
+          ? ` Proposed manual replacement target: ${pkg.alternative.label} (${pkg.alternative.limitations}).`
+          : ' No direct browser equivalent exists; a manual override or architectural change is required.';
+      diagnostics.push({
+        code: 'BRG3032',
+        severity: 'warning',
+        message:
+          `package \`${pkg.packageName}\` (${pkg.label}) has unapproved symbol(s)` +
+          `${missingSymbols.length > 0 ? `: ${missingSymbols.join(', ')}` : ''} — ${scopeReason}.` +
+          suggestion +
+          ' Note: approving in `bridge.json` records a planning decision only; it does NOT mean FlutterBridge implements or generates the replacement.',
+      });
       continue;
     }
     if (decision?.status === 'rejected') {
@@ -336,16 +381,16 @@ export function evaluatePackageApprovals(
     unapproved.push(pkg);
     const suggestion =
       pkg.alternative !== undefined
-        ? ` Suggested web alternative: ${pkg.alternative.label} (${pkg.alternative.limitations}).`
+        ? ` Proposed manual replacement target: ${pkg.alternative.label} (${pkg.alternative.limitations}).`
         : ' No direct browser equivalent exists; a manual override or architectural change is required.';
     diagnostics.push({
       code: 'BRG3032',
       severity: 'warning',
       message:
-        `package \`${pkg.packageName}\` (${pkg.label}) has no approved mapping in bridge.json ` +
+        `package \`${pkg.packageName}\` (${pkg.label}) has no approved planning decision in bridge.json ` +
         `(${pkg.referenceCount} reference(s)${pkg.symbols.length > 0 ? `: ${pkg.symbols.join(', ')}` : ''}).` +
         suggestion +
-        ' Run `bridge packages` interactively or record an explicit decision under `packages` in bridge.json.',
+        ' Note: approving records a planning decision only and does NOT mean FlutterBridge implements or generates the replacement. Run `bridge packages` interactively or record an explicit decision under `packages` in bridge.json.',
     });
   }
 
@@ -403,6 +448,8 @@ export interface InteractiveApprovalOptions {
   readonly interactive: boolean;
   readonly preview: boolean;
   readonly configPath: string;
+  /** Existing persisted mappings so re-approval expands `symbols` explicitly instead of dropping prior ones. */
+  readonly existingMappings?: Readonly<Record<string, PackageMapping>>;
   readonly prompt?: PromptFn;
   readonly write?: (line: string) => void;
 }
@@ -426,22 +473,29 @@ export async function promptForPackageApprovals(
 
   try {
     for (const pkg of unapproved) {
+      const prior = options.existingMappings?.[pkg.packageName];
+      const mergedSymbols = [...new Set([...(prior?.symbols ?? []), ...pkg.symbols])].sort();
       write('');
       write(formatPackageReport(pkg));
+      write(
+        '  Note: Approval records your acceptance of a manual replacement plan in bridge.json.\n' +
+          '        It does NOT mean FlutterBridge implements or generates this replacement, and no dependency is auto-installed.',
+      );
       if (pkg.alternative === undefined) {
         const answer = (await ask('Record as rejected in bridge.json? [r=reject / s=skip]: ')).trim().toLowerCase();
         if (answer === 'r' || answer === 'reject') {
           decisions[pkg.packageName] = {
             status: 'rejected',
             reason: 'No direct browser equivalent exists.',
-            ...(pkg.symbols.length > 0 ? { symbols: pkg.symbols } : {}),
+            ...(mergedSymbols.length > 0 ? { symbols: mergedSymbols } : {}),
           };
         }
         continue;
       }
       const answer = (
         await ask(
-          `Approve \`${pkg.alternative.label}\` for \`${pkg.packageName}\`? [y=approve / n=reject / s=skip]: `,
+          `Record planning approval for manual target \`${pkg.alternative.label}\` on \`${pkg.packageName}\`` +
+            `${pkg.symbols.length > 0 ? ` (symbols: ${pkg.symbols.join(', ')})` : ''}? [y=approve plan / n=reject / s=skip]: `,
         )
       )
         .trim()
@@ -451,13 +505,13 @@ export async function promptForPackageApprovals(
           status: 'approved',
           replacement: pkg.alternative.id,
           limitations: pkg.alternative.limitations,
-          ...(pkg.symbols.length > 0 ? { symbols: pkg.symbols } : {}),
+          ...(mergedSymbols.length > 0 ? { symbols: mergedSymbols } : {}),
         };
       } else if (answer === 'n' || answer === 'no' || answer === 'r' || answer === 'reject') {
         decisions[pkg.packageName] = {
           status: 'rejected',
-          reason: `Rejected suggested replacement \`${pkg.alternative.id}\`.`,
-          ...(pkg.symbols.length > 0 ? { symbols: pkg.symbols } : {}),
+          reason: `Rejected proposed manual replacement target \`${pkg.alternative.id}\`.`,
+          ...(mergedSymbols.length > 0 ? { symbols: mergedSymbols } : {}),
         };
       }
     }

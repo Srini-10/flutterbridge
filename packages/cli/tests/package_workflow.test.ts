@@ -1,10 +1,12 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { parseConfig } from '@flutterbridge/core';
+import { parseArgs } from '../src/internal/args.js';
+import { generate, writeManifest } from '../src/internal/commands/project.js';
 import {
   detectUnsupportedPackages,
   evaluatePackageApprovals,
@@ -60,7 +62,7 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
     },
   ];
 
-  it('detects unsupported packages/symbols/locations while respecting supported Supabase & Riverpod symbols', () => {
+  it('detects unsupported packages/symbols/locations with truthful wording distinguishing plan from implementation', () => {
     const detected = detectUnsupportedPackages(sampleNodes);
     expect(detected.map((d) => d.packageName)).toEqual(['file_picker', 'path_provider', 'realtime_client']);
 
@@ -68,6 +70,9 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
     expect(filePicker.symbols).toEqual(['FilePicker']);
     expect(filePicker.locations).toEqual(['lib/upload.dart:12']);
     expect(filePicker.alternative?.id).toBe('html-file-input');
+    const fpReport = formatPackageReport(filePicker);
+    expect(fpReport).toContain('NOT implemented in FlutterBridge');
+    expect(fpReport).toContain('Suggested plan:');
 
     const pathProvider = detected[1]!;
     expect(pathProvider.alternative).toBeUndefined();
@@ -78,7 +83,7 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
     expect(formatPackageReport(realtime)).toContain('NOT auto-installed');
   });
 
-  it('reports actionable BRG3032 for unapproved packages in non-interactive mode', () => {
+  it('reports actionable BRG3032 stating approval records a planning decision only', () => {
     const evalResult = evaluatePackageApprovals(sampleNodes, undefined);
     expect(evalResult.unapproved.map((p) => p.packageName)).toEqual([
       'file_picker',
@@ -86,7 +91,81 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
       'realtime_client',
     ]);
     expect(evalResult.diagnostics.every((d) => d.code === 'BRG3032')).toBe(true);
-    expect(evalResult.diagnostics[0]?.message).toContain('bridge packages');
+    expect(evalResult.diagnostics[0]?.message).toContain('planning decision only');
+    expect(evalResult.diagnostics[0]?.message).toContain('does NOT mean FlutterBridge implements');
+  });
+
+  it('enforces approved symbol scope and flags newly introduced symbols with BRG3032', async () => {
+    const dir = makeDir();
+    const configPath = join(dir, 'bridge.json');
+    const dioNodes = [
+      {
+        kind: 'logic.Ref',
+        name: 'FormData',
+        library: 'package:dio/src/form_data.dart',
+        span: { file: 'lib/api.dart', line: 10 },
+      },
+      {
+        kind: 'logic.Ref',
+        name: 'CancelToken',
+        library: 'package:dio/src/cancel_token.dart',
+        span: { file: 'lib/api.dart', line: 15 },
+      },
+    ];
+
+    const initialMapping = {
+      dio: {
+        status: 'approved' as const,
+        replacement: 'fetch-extended',
+        limitations: 'Manual override required.',
+        symbols: ['FormData'],
+      },
+    };
+    writeFileSync(configPath, `${JSON.stringify({ source: '.', packages: initialMapping }, null, 2)}\n`);
+
+    const evalResult = evaluatePackageApprovals(dioNodes, initialMapping);
+    expect(evalResult.approved.map((p) => p.symbols)).toEqual([['FormData']]);
+    expect(evalResult.unapproved.map((p) => p.symbols)).toEqual([['CancelToken']]);
+    expect(evalResult.diagnostics.map((d) => d.code)).toEqual(['BRG3032']);
+    expect(evalResult.diagnostics[0]?.message).toContain('CancelToken');
+    expect(evalResult.diagnostics[0]?.message).toContain('previously approved: FormData');
+
+    const promptLines: string[] = [];
+    const updated = await promptForPackageApprovals(evalResult.unapproved, {
+      interactive: true,
+      preview: false,
+      configPath,
+      existingMappings: initialMapping,
+      prompt: async (q) => {
+        promptLines.push(q);
+        return 'y';
+      },
+      write: (line) => promptLines.push(line),
+    });
+
+    expect(promptLines.join('\n')).toContain('does NOT mean FlutterBridge implements or generates this replacement');
+    expect(updated['dio']?.symbols).toEqual(['CancelToken', 'FormData']);
+
+    const after = evaluatePackageApprovals(dioNodes, updated);
+    expect(after.unapproved).toEqual([]);
+    expect(after.approved[0]?.symbols).toEqual(['CancelToken', 'FormData']);
+  });
+
+  it('does NOT allow missing or empty symbols lists to grant blanket approval', () => {
+    const filePickerOnly = [sampleNodes[0]!];
+
+    const missingSymbols = evaluatePackageApprovals(filePickerOnly, {
+      file_picker: { status: 'approved', replacement: 'html-file-input' },
+    });
+    expect(missingSymbols.unapproved).toHaveLength(1);
+    expect(missingSymbols.diagnostics[0]?.code).toBe('BRG3032');
+    expect(missingSymbols.diagnostics[0]?.message).toContain('no explicit `symbols` scope');
+
+    const emptySymbols = evaluatePackageApprovals(filePickerOnly, {
+      file_picker: { status: 'approved', replacement: 'html-file-input', symbols: [] },
+    });
+    expect(emptySymbols.unapproved).toHaveLength(1);
+    expect(emptySymbols.diagnostics[0]?.code).toBe('BRG3032');
   });
 
   it('persists explicit approvals and rejections deterministically and reuses them without reprompting', async () => {
@@ -108,6 +187,7 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
 
     expect(recorded['file_picker']?.status).toBe('approved');
     expect(recorded['file_picker']?.replacement).toBe('html-file-input');
+    expect(recorded['file_picker']?.symbols).toEqual(['FilePicker']);
     expect(recorded['path_provider']?.status).toBe('rejected');
     expect(recorded['realtime_client']?.status).toBe('rejected');
 
@@ -158,7 +238,7 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
 
   it('warns on stale mappings and validates invalid bridge.json package entries', () => {
     const evalResult = evaluatePackageApprovals([], {
-      file_picker: { status: 'approved', replacement: 'html-file-input' },
+      file_picker: { status: 'approved', replacement: 'html-file-input', symbols: ['FilePicker'] },
     });
     expect(evalResult.stale).toEqual(['file_picker']);
     expect(evalResult.diagnostics.map((d) => d.code)).toEqual(['BRG3034']);
@@ -177,12 +257,117 @@ describe('Phase 2: interactive unsupported-package approval workflow', () => {
     const dir = makeDir();
     const configPath = join(dir, 'bridge.json');
     persistPackageMappings(configPath, {
-      record: { status: 'approved', replacement: 'media-recorder' },
+      record: { status: 'approved', replacement: 'media-recorder', symbols: ['AudioRecorder'] },
     });
     persistPackageMappings(configPath, {
-      file_picker: { status: 'approved', replacement: 'html-file-input' },
+      file_picker: { status: 'approved', replacement: 'html-file-input', symbols: ['FilePicker'] },
     });
     const raw = JSON.parse(readFileSync(configPath, 'utf8')) as { packages: Record<string, unknown> };
     expect(Object.keys(raw.packages)).toEqual(['file_picker', 'record']);
+  });
+
+  it('integration: approved mapping for unimplemented file_picker does NOT bypass generator refusal or write files', async () => {
+    const dir = makeDir();
+    const work = join(dir, '.bridge');
+    const out = join(dir, 'build', 'bridge');
+    mkdirSync(work, { recursive: true });
+
+    writeFileSync(
+      join(dir, 'bridge.json'),
+      `${JSON.stringify(
+        {
+          source: '.',
+          out: 'build/bridge',
+          work: '.bridge',
+          packages: {
+            file_picker: {
+              status: 'approved',
+              replacement: 'html-file-input',
+              limitations: 'Manual override required.',
+              symbols: ['FilePicker'],
+            },
+          },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+
+    const nodes = [
+      {
+        kind: 'ui.Component',
+        id: 'comp-upload',
+        span: { file: 'lib/main.dart', line: 1, column: 1 },
+        name: 'UploadScreen',
+        anchor: 'package:demo/main.dart#UploadScreen',
+        params: [],
+        render: {
+          kind: 'ui.Element',
+          id: 'el-btn',
+          span: { file: 'lib/main.dart', line: 2, column: 1 },
+          component: {
+            name: 'ElevatedButton',
+            library: 'package:flutter/src/material/elevated_button.dart',
+            userDefined: false,
+          },
+          props: {
+            onPressed: {
+              kind: 'bind.Expr',
+              id: 'bind-1',
+              span: { file: 'lib/main.dart', line: 2, column: 10 },
+              expr: {
+                kind: 'logic.Lambda',
+                id: 'lam-1',
+                span: { file: 'lib/main.dart', line: 2, column: 20 },
+                type: { name: 'void Function()' },
+                params: [],
+                isAsync: false,
+                body: [
+                  {
+                    kind: 'logic.ExprStmt',
+                    id: 'stmt-1',
+                    span: { file: 'lib/main.dart', line: 2, column: 26 },
+                    expr: {
+                      kind: 'logic.MethodCall',
+                      id: 'call-1',
+                      span: { file: 'lib/main.dart', line: 2, column: 26 },
+                      method: 'pickFiles',
+                      receiver: {
+                        kind: 'logic.Ref',
+                        id: 'ref-1',
+                        span: { file: 'lib/main.dart', line: 2, column: 26 },
+                        name: 'FilePicker',
+                        type: { name: 'FilePicker', library: 'package:file_picker/file_picker.dart' },
+                      },
+                      type: { name: 'dynamic' },
+                      args: [],
+                      namedArgs: {},
+                    },
+                  },
+                ],
+              },
+            },
+          },
+          slots: {
+            child: {
+              kind: 'ui.Text',
+              id: 'txt-1',
+              span: { file: 'lib/main.dart', line: 3, column: 1 },
+              value: { kind: 'bind.Const', id: 'bind-2', span: { file: 'lib/main.dart', line: 3, column: 1 }, value: 'Pick' },
+            },
+          },
+          children: [],
+        },
+      },
+    ];
+
+    const uirPath = join(work, 'normalized.ndjson');
+    writeFileSync(uirPath, `${nodes.map((n) => JSON.stringify(n)).join('\n')}\n`);
+    writeManifest(uirPath, nodes as never, 0);
+
+    const res = await generate(dir, parseArgs(['generate', '--non-interactive', '--json']));
+    expect(res.exitCode).toBe(1);
+    expect(res.output).toContain('file_picker');
+    expect(existsSync(out)).toBe(false);
   });
 });

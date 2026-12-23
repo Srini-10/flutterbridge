@@ -528,6 +528,7 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
       interactive: true,
       preview,
       configPath,
+      ...(project.config.packages !== undefined ? { existingMappings: project.config.packages } : {}),
     });
     if (Object.keys(updated).length > 0) {
       pkgEval = evaluatePackageApprovals(nodes, { ...(project.config.packages ?? {}), ...updated });
@@ -617,6 +618,7 @@ export async function packagesCommand(from: string, args: Args): Promise<{ outpu
       interactive: true,
       preview,
       configPath,
+      ...(project.config.packages !== undefined ? { existingMappings: project.config.packages } : {}),
     });
     if (Object.keys(updated).length > 0) {
       evaluation = evaluatePackageApprovals(loaded.nodes, { ...(project.config.packages ?? {}), ...updated });
@@ -626,10 +628,11 @@ export async function packagesCommand(from: string, args: Args): Promise<{ outpu
   if (asJson) {
     return {
       output: json({
+        note: 'Approved entries record a planning decision / manual replacement target only; they do not mean FlutterBridge implements or generates the replacement.',
         detected: evaluation.detected,
-        approved: evaluation.approved.map((p) => p.packageName),
+        approved: evaluation.approved.map((p) => ({ packageName: p.packageName, symbols: p.symbols, implemented: false })),
         rejected: evaluation.rejected.map((p) => p.packageName),
-        unapproved: evaluation.unapproved.map((p) => p.packageName),
+        unapproved: evaluation.unapproved.map((p) => ({ packageName: p.packageName, symbols: p.symbols })),
         stale: evaluation.stale,
         diagnostics: evaluation.diagnostics,
       }),
@@ -643,11 +646,13 @@ export async function packagesCommand(from: string, args: Args): Promise<{ outpu
 
   const lines: string[] = [];
   for (const pkg of evaluation.detected) {
-    const state = evaluation.approved.includes(pkg)
-      ? green('[approved]')
-      : evaluation.rejected.includes(pkg)
-        ? red('[rejected]')
-        : yellow('[needs approval]');
+    const isUnapproved = evaluation.unapproved.some((u) => u.packageName === pkg.packageName);
+    const isRejected = evaluation.rejected.some((r) => r.packageName === pkg.packageName);
+    const state = isRejected
+      ? red('[rejected]')
+      : isUnapproved
+        ? yellow('[needs approval]')
+        : green('[approved plan — manual work required]');
     lines.push(`${state} ${formatPackageReport(pkg)}`);
     lines.push('');
   }
