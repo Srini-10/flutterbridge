@@ -104,6 +104,13 @@ export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
     ],
   },
   {
+    packages: ['firebase_core', 'firebase_auth', 'cloud_firestore'],
+    label: 'Firebase (core, auth, firestore)',
+    status: 'not-implemented',
+    capability: 'Firebase initialization, authentication, and Cloud Firestore access',
+    browser: 'the official modular `firebase` JS SDK with browser/SSR guards',
+  },
+  {
     packages: ['path_provider'],
     label: 'path_provider',
     status: 'no-browser-equivalent',

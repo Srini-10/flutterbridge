@@ -2135,6 +2135,16 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         // identity and equality exactly. Nothing else is modelled — a member read or call on it has no receiver model and is
         // refused where it occurs.
         if (String(node['library']).startsWith('package:')) {
+          const pkgModel = unsupportedPackageOf(node['library'], node['name']);
+          if (pkgModel !== undefined) {
+            scope.report(
+              GeneratorDiagnosticCode.UnresolvedReference,
+              'error',
+              `\`${name}\` is from unsupported package \`${String(node['library'])}\`, so there is nothing to emit for it. ${packageRefusal(pkgModel)}`,
+              idOf(node),
+            );
+            return REFUSED;
+          }
           return `${scope.module.use(RUNTIME, 'dartConstToken')}(${JSON.stringify(`${node['library']}#${name}`)})`;
         }
       }

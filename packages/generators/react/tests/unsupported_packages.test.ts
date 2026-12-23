@@ -19,6 +19,9 @@ describe('package recognition', () => {
       'package:just_audio/just_audio.dart',
       'package:record/record.dart',
       'package:file_picker_platform_interface/x.dart',
+      'package:firebase_core/firebase_core.dart',
+      'package:firebase_auth/firebase_auth.dart',
+      'package:cloud_firestore/cloud_firestore.dart',
     ]) {
       expect(unsupportedPackageOf(library), library).toBeDefined();
     }
