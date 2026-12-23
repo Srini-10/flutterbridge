@@ -59,7 +59,7 @@ aliases, props and nesting, `initState`/`dispose`/`didUpdateWidget`, constructor
 see [`docs/m5/m5a-large-application-validation.md`](docs/m5/m5a-large-application-validation.md) and the M11 audit for exactly
 what stops it, measured on real code.
 
-**`0.1.0` is the first installable release.** `0.x` is not a formality — the API can change in a minor
+**`0.1.5` is the current npm release** (first published at `0.1.0`). `0.x` is not a formality — the API can change in a minor
 release, and it stays `0.x` until a real Flutter application compiles end to end. FlutterBridge is **not** a universal Flutter
 compiler and does not claim to be: it is a compiler for a stated subset that refuses the rest.
 

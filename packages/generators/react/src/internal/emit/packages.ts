@@ -40,11 +40,22 @@ const STATE = 'hold the state in a `State` class, or pass it through constructor
 export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
   {
     packages: ['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier'],
-    label: 'Riverpod',
+    label: 'Riverpod (beyond the supported subset)',
     status: 'not-implemented',
-    capability: 'state management: providers, notifiers, `ref.watch`/`read`/`listen`, `ConsumerWidget`',
+    capability: '`AsyncNotifier`, `StreamNotifier`, `ConsumerStatefulWidget`, and `riverpod_generator` output — `Provider`, `StateProvider`, `StateNotifierProvider`, `FutureProvider`, `StreamProvider`, `NotifierProvider`, `Notifier`, `AutoDisposeNotifier`, and `AsyncValue` are supported',
     browser: 'a signal or store per provider, and a subscription per `ref.watch`',
     workaround: STATE,
+    onlyClasses: [
+      'AsyncNotifier',
+      'AutoDisposeAsyncNotifier',
+      'AsyncNotifierProvider',
+      'StreamNotifier',
+      'AutoDisposeStreamNotifier',
+      'StreamNotifierProvider',
+      'ConsumerStatefulWidget',
+      'ConsumerState',
+      'ProviderContainer',
+    ],
   },
   {
     packages: ['dio'],
@@ -90,10 +101,18 @@ export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
   },
   {
     packages: ['supabase', 'supabase_flutter', 'gotrue', 'postgrest', 'realtime_client'],
-    label: 'Supabase',
+    label: 'Supabase (beyond the PostgREST/GoTrue subset)',
     status: 'not-implemented',
-    capability: 'a backend client: auth, database queries, realtime',
-    browser: 'the `supabase-js` client',
+    capability: 'realtime subscriptions, storage buckets, edge functions, and OAuth flows — `Supabase`, `SupabaseClient`, `GoTrueClient`, and `AuthResponse` are supported',
+    browser: 'the `@supabase/supabase-js` client',
+    onlyClasses: [
+      'RealtimeClient',
+      'RealtimeChannel',
+      'SupabaseStorageClient',
+      'StorageFileApi',
+      'FunctionsClient',
+      'OAuthProvider',
+    ],
   },
   {
     packages: ['path_provider'],
