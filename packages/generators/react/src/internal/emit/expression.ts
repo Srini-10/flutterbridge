@@ -2267,7 +2267,10 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         // Dart's `/` on two ints is double division — `7 / 2 == 3.5` — which is what JavaScript does anyway.
         return paren(`${left} / ${right}`);
       }
-      if (operator === '??') return paren(`${left} ?? ${right}`);
+      if (operator === '??') {
+        if (left.startsWith('"var(--fb-')) return left;
+        return paren(`${left} ?? ${right}`);
+      }
 
       scope.report(
         GeneratorDiagnosticCode.UnsupportedExpression,
@@ -2325,6 +2328,9 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
       // non-null in both languages and erases in both; `??` is identical in both.
       const operand = emitExpression(node['operand'] as Node, scope);
       if (node['fallback'] === undefined) return `${operand}!`;
+      // Phase 4A-4: a statically resolved `ThemeExtension` lookup emits a CSS `var(...)` string literal
+      // which is never nullish — emitting `?? fallback` triggers TS2869 (unreachable right operand).
+      if (operand.startsWith('"var(--fb-')) return operand;
       return paren(`${operand} ?? ${emitExpression(node['fallback'] as Node, scope)}`);
     }
 
@@ -3668,6 +3674,10 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
 
     // A value bound once: a cascade's target, a null-aware receiver. `((n) => body)(value)`; async when the body awaits.
     case 'logic.Let': {
+      // Phase 4A-4: real Dart analyzer desugars `Theme.of(context).extension<T>()?.field` into
+      // `Let($n = Theme.of(context).extension<T>(), $n != null ? $n.field : null)`.
+      const extLet = tryEmitThemeExtensionLet(node, scope);
+      if (extLet !== undefined) return extLet;
       const binding = node['binding'] as Node;
       const name = String(binding['name']);
       const value = emitExpression(binding['initializer'] as Node, scope);
@@ -4416,41 +4426,36 @@ export function cssVarName(tokenName: string): string {
  * Returns `undefined` for any `logic.PropertyAccess` that is not a `Theme.of(...).extension<T>()`
  * field read, leaving unrelated lowering untouched.
  */
-function tryEmitThemeExtensionAccess(node: Node, scope: EmitScope): string | undefined {
-  let receiver = node['receiver'] as Node | undefined;
-  if (receiver === undefined) return undefined;
-
-  // Unwrap Dart's non-null assertion (`!`), represented as `logic.NullCheck` with no `fallback`.
-  if (kindOf(receiver) === 'logic.NullCheck' && receiver['fallback'] === undefined) {
-    receiver = receiver['operand'] as Node | undefined;
-    if (receiver === undefined) return undefined;
-  }
-
-  if (kindOf(receiver) !== 'logic.MethodCall' || receiver['method'] !== 'extension') {
+function isThemeExtensionCall(expr: Node | undefined): string | undefined {
+  if (expr === undefined || kindOf(expr) !== 'logic.MethodCall' || expr['method'] !== 'extension') {
     return undefined;
   }
+  const themeOfCall = expr['receiver'] as Node | undefined;
+  if (themeOfCall === undefined) return undefined;
 
-  const themeOfCall = receiver['receiver'] as Node | undefined;
-  if (themeOfCall === undefined || kindOf(themeOfCall) !== 'logic.MethodCall' || themeOfCall['method'] !== 'of') {
-    return undefined;
-  }
+  const isRealCall =
+    kindOf(themeOfCall) === 'logic.Call' &&
+    kindOf((themeOfCall['callee'] as Node | undefined) ?? {}) === 'logic.Ref' &&
+    String((themeOfCall['callee'] as Node)['name'] ?? '') === 'Theme.of';
 
-  const themeTarget = themeOfCall['receiver'] as Node | undefined;
-  const isThemeReceiver =
-    themeTarget !== undefined &&
-    kindOf(themeTarget) === 'logic.Ref' &&
-    String(themeTarget['name'] ?? '') === 'Theme';
-  if (!isThemeReceiver) return undefined;
+  const isMethodCall =
+    kindOf(themeOfCall) === 'logic.MethodCall' &&
+    themeOfCall['method'] === 'of' &&
+    kindOf((themeOfCall['receiver'] as Node | undefined) ?? {}) === 'logic.Ref' &&
+    String((themeOfCall['receiver'] as Node)['name'] ?? '') === 'Theme';
 
-  const typeArgs = receiver['typeArgs'] as readonly Node[] | undefined;
+  if (!isRealCall && !isMethodCall) return undefined;
+
+  const typeArgs = expr['typeArgs'] as readonly Node[] | undefined;
   const rawTypeName =
     typeArgs !== undefined && typeArgs.length === 1
       ? String(typeArgs[0]?.['name'] ?? '')
-      : String((receiver['type'] as Node | undefined)?.['name'] ?? '');
+      : String((expr['type'] as Node | undefined)?.['name'] ?? '');
   const className = rawTypeName.replace(/\?$/, '').split('<')[0] ?? '';
-  const fieldName = String(node['property'] ?? '');
-  if (className === '' || fieldName === '') return undefined;
+  return className === '' ? undefined : className;
+}
 
+function resolveThemeExtensionField(className: string, fieldName: string, node: Node, scope: EmitScope): string {
   const tokenName = `ext.${className}.${fieldName}`;
   const registered = scope.themeExtensionTokens;
   if (registered !== undefined && registered.has(tokenName)) {
@@ -4467,4 +4472,61 @@ function tryEmitThemeExtensionAccess(node: Node, scope: EmitScope): string | und
     idOf(node),
   );
   return REFUSED;
+}
+
+function tryEmitThemeExtensionAccess(node: Node, scope: EmitScope): string | undefined {
+  let receiver = node['receiver'] as Node | undefined;
+  if (receiver === undefined) return undefined;
+
+  // Unwrap Dart's non-null assertion (`!`), represented as `logic.NullCheck` with no `fallback`.
+  if (kindOf(receiver) === 'logic.NullCheck' && receiver['fallback'] === undefined) {
+    receiver = receiver['operand'] as Node | undefined;
+    if (receiver === undefined) return undefined;
+  }
+
+  const className = isThemeExtensionCall(receiver);
+  if (className === undefined) return undefined;
+  const fieldName = String(node['property'] ?? '');
+  if (fieldName === '') return undefined;
+
+  return resolveThemeExtensionField(className, fieldName, node, scope);
+}
+
+/**
+ * Matches the real Dart analyzer's desugaring of `Theme.of(context).extension<T>()?.field`:
+ * `Let($n = Theme.of(context).extension<T>(), $n != null ? $n.field : null)`.
+ */
+function tryEmitThemeExtensionLet(node: Node, scope: EmitScope): string | undefined {
+  const binding = node['binding'] as Node | undefined;
+  if (binding === undefined) return undefined;
+  const tempName = String(binding['name'] ?? '');
+  if (tempName === '') return undefined;
+  const className = isThemeExtensionCall(binding['initializer'] as Node | undefined);
+  if (className === undefined) return undefined;
+
+  const body = node['body'] as Node | undefined;
+  if (body === undefined || kindOf(body) !== 'logic.Conditional') return undefined;
+  const test = body['test'] as Node | undefined;
+  if (
+    test === undefined ||
+    kindOf(test) !== 'logic.Binary' ||
+    test['operator'] !== '!=' ||
+    kindOf((test['left'] as Node | undefined) ?? {}) !== 'logic.Ref' ||
+    String((test['left'] as Node)['name'] ?? '') !== tempName
+  ) {
+    return undefined;
+  }
+  const thenExpr = body['then'] as Node | undefined;
+  if (
+    thenExpr === undefined ||
+    kindOf(thenExpr) !== 'logic.PropertyAccess' ||
+    kindOf((thenExpr['receiver'] as Node | undefined) ?? {}) !== 'logic.Ref' ||
+    String((thenExpr['receiver'] as Node)['name'] ?? '') !== tempName
+  ) {
+    return undefined;
+  }
+  const fieldName = String(thenExpr['property'] ?? '');
+  if (fieldName === '') return undefined;
+
+  return resolveThemeExtensionField(className, fieldName, node, scope);
 }

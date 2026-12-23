@@ -251,4 +251,157 @@ describe('Phase 4A-3: Theme.of(context).extension<T>() expression lowering', () 
     expect(errs.some((d) => d.message.includes('unregistered'))).toBe(true);
     expect(errs.some((d) => d.message.includes('unknown field'))).toBe(true);
   });
+
+  it('handles real-analyzer shapes: Theme.of logic.Call, ?. logic.Let + ??, and skips ThemeExtension/AppTheme classes', () => {
+    const extCall = {
+      kind: 'logic.MethodCall',
+      id: 'call-real-ext',
+      span: span(),
+      method: 'extension',
+      type: { name: 'BrandColors?', nullable: true },
+      receiver: {
+        kind: 'logic.Call',
+        id: 'call-theme-of',
+        span: span(),
+        callee: { kind: 'logic.Ref', id: 'ref-theme-of', span: span(), name: 'Theme.of' },
+        args: [{ kind: 'logic.Ref', id: 'ref-ctx', span: span(), name: 'context' }],
+      },
+      args: [],
+    };
+    const letExpr = {
+      kind: 'logic.Let',
+      id: 'let-ext-label',
+      span: span(),
+      binding: { kind: 'logic.VarDecl', id: 'var-n', span: span(), name: '$n1', initializer: extCall },
+      body: {
+        kind: 'logic.Conditional',
+        id: 'cond-n',
+        span: span(),
+        test: {
+          kind: 'logic.Binary',
+          id: 'bin-nn',
+          span: span(),
+          operator: '!=',
+          left: { kind: 'logic.Ref', id: 'ref-n1', span: span(), name: '$n1' },
+          right: { kind: 'logic.Lit', id: 'lit-null', span: span() },
+        },
+        then: {
+          kind: 'logic.PropertyAccess',
+          id: 'prop-label',
+          span: span(),
+          property: 'label',
+          receiver: { kind: 'logic.Ref', id: 'ref-n2', span: span(), name: '$n1' },
+        },
+        otherwise: { kind: 'logic.Lit', id: 'lit-null2', span: span() },
+      },
+    };
+    const nodes: AnyUirNode[] = [
+      {
+        kind: 'app.Token',
+        id: 'tok-ext-accent',
+        span: span(),
+        group: 'color',
+        name: 'ext.BrandColors.accent',
+        light: '#FF1E88E5',
+        dark: '#FF90CAF9',
+      } as unknown as AnyUirNode,
+      {
+        kind: 'app.Token',
+        id: 'tok-ext-label',
+        span: span(),
+        group: 'typography',
+        name: 'ext.BrandColors.label',
+        light: 'day',
+        dark: 'night',
+      } as unknown as AnyUirNode,
+      {
+        kind: 'logic.ClassDecl',
+        id: 'cls-brand',
+        span: span(),
+        name: 'BrandColors',
+        superclass: { name: 'ThemeExtension<BrandColors>', library: 'package:flutter/src/material/theme_data.dart' },
+        fields: [],
+        methods: [],
+      } as unknown as AnyUirNode,
+      {
+        kind: 'logic.ClassDecl',
+        id: 'cls-apptheme',
+        span: span(),
+        name: 'AppTheme',
+        fields: [],
+        methods: [
+          {
+            kind: 'logic.FunctionDecl',
+            id: 'fn-light',
+            span: span(),
+            name: 'light',
+            isStatic: true,
+            params: [],
+            returnType: { name: 'ThemeData', library: 'package:flutter/src/material/theme_data.dart' },
+            body: [],
+          },
+        ],
+      } as unknown as AnyUirNode,
+      {
+        kind: 'ui.Component',
+        id: 'comp-real',
+        span: span(),
+        name: 'RealExtDemo',
+        anchor: 'package:demo/main.dart#RealExtDemo',
+        params: [],
+        render: {
+          kind: 'ui.Element',
+          id: 'el-col',
+          span: span(),
+          component: { name: 'Column', library: 'package:flutter/src/widgets/basic.dart', userDefined: false },
+          props: {},
+          slots: {},
+          children: [
+            {
+              kind: 'ui.Text',
+              id: 'txt-real-nn',
+              span: span(),
+              value: {
+                kind: 'bind.Expr',
+                expr: {
+                  kind: 'logic.PropertyAccess',
+                  id: 'prop-real-accent',
+                  span: span(),
+                  property: 'accent',
+                  receiver: { kind: 'logic.NullCheck', id: 'nn-real', span: span(), operand: extCall },
+                },
+              },
+            },
+            {
+              kind: 'ui.Text',
+              id: 'txt-real-let',
+              span: span(),
+              value: {
+                kind: 'bind.Expr',
+                expr: {
+                  kind: 'logic.Binary',
+                  id: 'bin-coalesce',
+                  span: span(),
+                  operator: '??',
+                  left: letExpr,
+                  right: { kind: 'logic.Lit', id: 'lit-fb', span: span(), value: 'fallback' },
+                },
+              },
+            },
+          ],
+        },
+      } as unknown as AnyUirNode,
+    ];
+
+    const { context, reported } = harness(nodes);
+    const { files } = reactGenerator.generate(context);
+    expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
+
+    const source = fileAt(files, 'src/components/real-ext-demo.tsx') ?? '';
+    expect(source).toContain('{"var(--fb-ext-BrandColors-accent)"}');
+    expect(source).toContain('{"var(--fb-ext-BrandColors-label)"}');
+    expect(source).not.toContain('??');
+    expect(source).not.toContain('fallback');
+    typecheckEmitted(files);
+  }, 30_000);
 });

@@ -499,6 +499,19 @@ interface PendingModule {
  * bounded by `reachable.length` and never shrinks — the same termination argument `reachableFunctions`
  * itself already relies on, applied to a fixed point over *success*, not over *discovery*.
  */
+export function isStaticThemeHelperClass(decl: Node): boolean {
+  if (decl['superclass'] !== undefined) return false;
+  const fields = Array.isArray(decl['fields']) ? (decl['fields'] as Node[]) : [];
+  if (fields.some((f) => f['isStatic'] !== true)) return false;
+  const methods = Array.isArray(decl['methods']) ? (decl['methods'] as Node[]) : [];
+  if (methods.length === 0) return false;
+  return methods.every((m) => {
+    if (m['isStatic'] !== true) return false;
+    const retName = String((m['returnType'] as Node | undefined)?.['name'] ?? '');
+    return retName === 'ThemeData' || retName === 'ColorScheme';
+  });
+}
+
 export function emitFunctionModules(
   nodes: readonly AnyUirNode[],
   scope: EmitScope,
@@ -895,6 +908,12 @@ export function emitFunctionModules(
       // `memberSelf` (left set, unconditionally, below) is simply never reached for one — no special-case
       // body handling is needed, only the signature text itself.
       const isStatic = method['isStatic'] === true;
+      // Phase 4A-4: static `ThemeData`/`ColorScheme` helpers are evaluated at compile time by
+      // Phase 4A-1 into `app.Token`s (`tokens.ts` + `app/theme.css`); emitting them as standalone
+      // runtime TS functions fails `tsc` because runtime `ThemeData` has no `colorScheme` constructor.
+      if (isStatic && (valueReturnType === 'ThemeData' || valueReturnType === 'ColorScheme')) {
+        continue;
+      }
       const signature = isStatic
         ? paramList
         : paramList.length === 0
@@ -1178,6 +1197,21 @@ export function emitFunctionModules(
         return { typeText: typeTextOf(type, useIn, classOfHere), members: kitSuperclassMembers(runtimeName) };
       },
     };
+    // Phase 4A-2/4A-3/4A-4: a concrete `ThemeExtension<T>` registered in `ThemeData.extensions`
+    // is a declarative compile-time token group emitted into `app/theme.css`, not a runtime TS class.
+    const superName = String((decl['superclass'] as Node | undefined)?.['name'] ?? '');
+    if (
+      (superName === 'ThemeExtension' || superName.startsWith('ThemeExtension<')) &&
+      scope.themeExtensionTokens !== undefined &&
+      [...scope.themeExtensionTokens].some((t) => t.startsWith(`ext.${String(decl['name'] ?? '')}.`))
+    ) {
+      continue;
+    }
+    // Phase 4A-4: a pure static theme-helper class (`AppTheme.light()` / `dark()`) is already evaluated
+    // at compile time by Phase 4A-1 into `app.Token`s (`tokens.ts` + `app/theme.css`).
+    if (isStaticThemeHelperClass(decl)) {
+      continue;
+    }
     const lines = emitClassSource(decl, info.name, ctx);
     if (lines === undefined) continue;
     pending.lines.push(`/** \`${String(decl['name'])}\`, from ${classFile}. A Dart class, emitted as a class (ADR-0055). */`, ...lines, '');
