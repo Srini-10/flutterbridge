@@ -200,4 +200,30 @@ describe('Phase 3A: corpus runner acceptance contracts', () => {
     expect(report.apps[0]?.phase).toBe('normalize');
     expect(report.apps[0]?.codes['BRG2305']).toBe(2);
   });
+
+  it('resolves sibling local path dependencies in isolated live mode', () => {
+    const res = runJson([
+      '--root',
+      repoRoot,
+      '--mode=live',
+      '--filter',
+      'cross_package_app,module_emission',
+      '--fail-on-error',
+      '--json',
+    ]);
+    expect(res.status).toBe(0);
+    const report = JSON.parse(res.stdout) as {
+      verificationLevel: string;
+      summary: { positivePassed: number; unexpectedFailures: number; stageFailures: { analyzer: number } };
+      apps: Array<{ name: string; status: string; emittedFiles: number }>;
+    };
+    expect(report.verificationLevel).toBe('live-analyze-normalize-generate');
+    expect(report.summary.positivePassed).toBe(2);
+    expect(report.summary.unexpectedFailures).toBe(0);
+    expect(report.summary.stageFailures.analyzer).toBe(0);
+    expect(report.apps.map((a) => [a.name, a.status])).toEqual([
+      ['cross_package_app', 'passed'],
+      ['module_emission', 'passed'],
+    ]);
+  }, 60_000);
 });

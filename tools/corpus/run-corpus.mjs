@@ -156,16 +156,54 @@ function evaluateUirText(text, compiler, uir, genReact, widgetsCatalog) {
   };
 }
 
-function runLiveAnalyze(app, tempRoot) {
-  const copyDir = join(tempRoot, app.name);
-  cpSync(join(app.dir, 'lib'), join(copyDir, 'lib'), { recursive: true });
-  cpSync(join(app.dir, 'pubspec.yaml'), join(copyDir, 'pubspec.yaml'));
-  if (existsSync(join(app.dir, 'pubspec.lock'))) {
-    cpSync(join(app.dir, 'pubspec.lock'), join(copyDir, 'pubspec.lock'));
+function parseLocalPathDeps(pubspecYaml) {
+  const deps = [];
+  for (const rawLine of pubspecYaml.split(/\r?\n/)) {
+    const stripped = rawLine.replace(/\s+#.*$/, '');
+    const match = /^\s*path:\s*(.+?)\s*$/.exec(stripped);
+    if (!match) continue;
+    const value = match[1].replace(/^(['"])(.*)\1$/, '$2').trim();
+    if (value !== '') deps.push(value);
   }
-  if (existsSync(join(app.dir, 'analysis_options.yaml'))) {
-    cpSync(join(app.dir, 'analysis_options.yaml'), join(copyDir, 'analysis_options.yaml'));
+  return deps;
+}
+
+function copyProjectWithPathDeps(projectDir, root, tempRoot, visited = new Set()) {
+  const absProject = resolve(projectDir);
+  if (visited.has(absProject)) return join(tempRoot, relative(root, absProject));
+  visited.add(absProject);
+
+  const relFromRoot = relative(root, absProject);
+  if (relFromRoot.startsWith('..')) {
+    throw new Error(`local path dependency escapes corpus root: ${absProject}`);
   }
+  const destDir = join(tempRoot, relFromRoot);
+  if (existsSync(join(absProject, 'lib'))) {
+    cpSync(join(absProject, 'lib'), join(destDir, 'lib'), { recursive: true });
+  }
+  const pubspecPath = join(absProject, 'pubspec.yaml');
+  if (existsSync(pubspecPath)) {
+    const yaml = readFileSync(pubspecPath, 'utf8');
+    cpSync(pubspecPath, join(destDir, 'pubspec.yaml'));
+    for (const relDep of parseLocalPathDeps(yaml)) {
+      const depAbs = resolve(absProject, relDep);
+      if (!existsSync(depAbs)) {
+        throw new Error(`missing local path dependency ${relDep} (resolved to ${depAbs})`);
+      }
+      copyProjectWithPathDeps(depAbs, root, tempRoot, visited);
+    }
+  }
+  if (existsSync(join(absProject, 'pubspec.lock'))) {
+    cpSync(join(absProject, 'pubspec.lock'), join(destDir, 'pubspec.lock'));
+  }
+  if (existsSync(join(absProject, 'analysis_options.yaml'))) {
+    cpSync(join(absProject, 'analysis_options.yaml'), join(destDir, 'analysis_options.yaml'));
+  }
+  return destDir;
+}
+
+function runLiveAnalyze(app, root, tempRoot) {
+  const copyDir = copyProjectWithPathDeps(app.dir, root, tempRoot);
   try {
     execFileSync('flutter', ['pub', 'get', '--offline'], {
       cwd: copyDir,
@@ -296,7 +334,7 @@ export async function runCorpus(opts, deps) {
       let uirText;
       try {
         if (opts.mode === 'live') {
-          uirText = runLiveAnalyze(app, tempRoot);
+          uirText = runLiveAnalyze(app, opts.root, tempRoot);
         } else {
           const uirPath = findPrebuiltUir(opts.root, app);
           if (uirPath === undefined) {
