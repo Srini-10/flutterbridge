@@ -40,22 +40,11 @@ const STATE = 'hold the state in a `State` class, or pass it through constructor
 export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
   {
     packages: ['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier'],
-    label: 'Riverpod (beyond the supported subset)',
+    label: 'Riverpod',
     status: 'not-implemented',
-    capability: '`AsyncNotifier`, `StreamNotifier`, `ConsumerStatefulWidget`, and `riverpod_generator` output — `Provider`, `StateProvider`, `StateNotifierProvider`, `FutureProvider`, `StreamProvider`, `NotifierProvider`, `Notifier`, `AutoDisposeNotifier`, and `AsyncValue` are supported',
+    capability: 'state management: providers, notifiers, `ref.watch`/`read`/`listen`, `ConsumerWidget`',
     browser: 'a signal or store per provider, and a subscription per `ref.watch`',
     workaround: STATE,
-    onlyClasses: [
-      'AsyncNotifier',
-      'AutoDisposeAsyncNotifier',
-      'AsyncNotifierProvider',
-      'StreamNotifier',
-      'AutoDisposeStreamNotifier',
-      'StreamNotifierProvider',
-      'ConsumerStatefulWidget',
-      'ConsumerState',
-      'ProviderContainer',
-    ],
   },
   {
     packages: ['dio'],

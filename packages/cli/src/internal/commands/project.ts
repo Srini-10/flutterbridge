@@ -31,6 +31,7 @@ import {
   scaffoldOverrideStubs,
 } from '../overrides.js';
 import { copyFlutterAssets } from '../assets.js';
+import { auditEnv } from '../env.js';
 import {
   load,
   LoadError,
@@ -45,7 +46,7 @@ import { UIR_SCHEMA_HASH, UIR_VERSION, type AnyUirNode, type NodeId } from '@flu
 
 import { bold, cyan, dim, green, json, red, yellow } from '../render.js';
 import { CliError, manifestPathFor, normalize } from '../document.js';
-import { value, type Args } from '../args.js';
+import { value, values, type Args } from '../args.js';
 import { spawnPlan } from '../spawn-plan.js';
 import {
   command,
@@ -524,9 +525,34 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
 
   const { files } = generator.generate(context);
   const out = preview ? join(project.root, 'bridge-preview') : at(project, project.config.out);
+  const envAudit = auditEnv(at(project, project.config.source), values(args, 'dart-define'), project.config.env, files);
+  for (const name of envAudit.unclassified) {
+    reported.push({
+      code: 'BRG3031',
+      severity: 'warning',
+      message: `environment variable \`${name}\` is unclassified and will NOT be exposed to browser code. List it under \`env.public\` or \`env.server\` in bridge.json.`,
+    });
+  }
+  for (const leak of envAudit.serverLeaks) {
+    reported.push({
+      code: 'BRG3030',
+      severity: 'error',
+      message: `server-only environment variable \`${leak.name}\` is referenced in client module \`${leak.file}\`. Remove it from browser code or reclassify explicitly in bridge.json.`,
+    });
+  }
+
+  if (envAudit.serverLeaks.length > 0 && !preview) {
+    return summarise(project, reported, [], out, args, programView);
+  }
 
   if (files.length > 0) {
     for (const file of files) materialise(out, file);
+    if (envAudit.envExample !== undefined) {
+      materialise(out, { path: '.env.example', contents: envAudit.envExample });
+    }
+    if (envAudit.clientEnvModule !== undefined) {
+      materialise(out, { path: 'src/config/env.ts', contents: envAudit.clientEnvModule });
+    }
     copyFlutterAssets(at(project, project.config.source), out);
   }
 

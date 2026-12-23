@@ -5,6 +5,7 @@ export interface Args {
   readonly command: string;
   readonly positionals: readonly string[];
   readonly flags: ReadonlyMap<string, string | true>;
+  readonly multiFlags?: ReadonlyMap<string, readonly string[]>;
 }
 
 export class UsageError extends Error {}
@@ -13,6 +14,16 @@ export class UsageError extends Error {}
 export function parseArgs(argv: readonly string[]): Args {
   const positionals: string[] = [];
   const flags = new Map<string, string | true>();
+  const multiFlags = new Map<string, string[]>();
+
+  const recordFlag = (name: string, val: string | true): void => {
+    flags.set(name, val);
+    if (typeof val === 'string' && REPEATABLE.has(name)) {
+      const list = multiFlags.get(name) ?? [];
+      list.push(val);
+      multiFlags.set(name, list);
+    }
+  };
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
@@ -26,22 +37,22 @@ export function parseArgs(argv: readonly string[]): Args {
 
     const eq = body.indexOf('=');
     if (eq !== -1) {
-      flags.set(body.slice(0, eq), body.slice(eq + 1));
+      recordFlag(body.slice(0, eq), body.slice(eq + 1));
       continue;
     }
 
     // `--flag value` only when the next argument is not itself a flag; otherwise it is a boolean.
     const next = argv[i + 1];
     if (next !== undefined && !next.startsWith('--') && VALUED.has(body)) {
-      flags.set(body, next);
+      recordFlag(body, next);
       i++;
     } else {
-      flags.set(body, true);
+      recordFlag(body, true);
     }
   }
 
   const [command = '', ...rest] = positionals;
-  return { command, positionals: rest, flags };
+  return { command, positionals: rest, flags, multiFlags };
 }
 
 /**
@@ -57,7 +68,13 @@ export function parseArgs(argv: readonly string[]): Args {
  * rather than removed, because dropping them would change how `--kind x` parses — `x` would become a
  * positional and, for a command that takes a document path, a confusing one.
  */
-const VALUED = new Set(['config', 'manifest', 'plugin', 'out', 'kind', 'depth']);
+const VALUED = new Set(['config', 'manifest', 'plugin', 'out', 'kind', 'depth', 'dart-define']);
+const REPEATABLE = new Set(['dart-define']);
+
+/** All values passed for a repeatable valued flag (e.g. `--dart-define`). */
+export function values(args: Args, name: string): readonly string[] {
+  return args.multiFlags?.get(name) ?? [];
+}
 
 /** The value of [name], or undefined. Throws if it was given as a bare boolean. */
 export function value(args: Args, name: string): string | undefined {

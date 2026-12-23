@@ -93,6 +93,17 @@ export interface BridgeConfig {
      */
     readonly typecheck: boolean;
   };
+
+  /**
+   * Explicit environment-variable classification for browser exposure (`NEXT_PUBLIC_*`) versus server-only values.
+   *
+   * Read by `generate` and `build`. A variable not listed in `public` is never automatically exposed to browser code;
+   * a variable listed in `server` is refused if referenced from a client (`"use client"`) module.
+   */
+  readonly env?: {
+    readonly public: readonly string[];
+    readonly server: readonly string[];
+  };
 }
 
 /**
@@ -169,6 +180,7 @@ export function parseConfig(document: unknown): ConfigResult {
     'plugins',
     'diagnostics',
     'build',
+    'env',
   ]);
   // Sorted, so two runs over the same file report in the same order — a diagnostic list is part of the
   // output a user diffs.
@@ -238,6 +250,43 @@ export function parseConfig(document: unknown): ConfigResult {
     return value;
   })();
 
+  const env = ((): { readonly public: readonly string[]; readonly server: readonly string[] } | undefined => {
+    const section = raw['env'];
+    if (section === undefined) return undefined;
+    if (section === null || typeof section !== 'object' || Array.isArray(section)) {
+      problems.push({ key: 'env', message: `must be an object with \`public\` and/or \`server\` arrays; got ${describe(section)}.` });
+      return undefined;
+    }
+    const envObj = section as Record<string, unknown>;
+    const validName = /^[A-Z_][A-Z0-9_]*$/;
+    const readList = (field: 'public' | 'server'): readonly string[] => {
+      const value = envObj[field];
+      if (value === undefined) return [];
+      if (!Array.isArray(value) || value.some((entry) => typeof entry !== 'string' || !validName.test(entry))) {
+        problems.push({
+          key: `env.${field}`,
+          message: `must be an array of uppercase environment variable names (e.g. ["API_URL"]); got ${describe(value)}.`,
+        });
+        return [];
+      }
+      return [...new Set(value as readonly string[])].sort();
+    };
+    for (const key of Object.keys(envObj).sort()) {
+      if (key === 'public' || key === 'server') continue;
+      problems.push({ key: `env.${key}`, message: 'unknown key. Valid keys: public, server.' });
+    }
+    const pub = readList('public');
+    const srv = readList('server');
+    const overlap = pub.filter((name) => srv.includes(name));
+    if (overlap.length > 0) {
+      problems.push({
+        key: 'env',
+        message: `variable(s) cannot be listed in both \`public\` and \`server\`: ${overlap.join(', ')}.`,
+      });
+    }
+    return { public: pub, server: srv };
+  })();
+
   return {
     config: {
       source: text('source'),
@@ -247,6 +296,7 @@ export function parseConfig(document: unknown): ConfigResult {
       plugins,
       diagnostics: { level },
       build: { typecheck },
+      ...(env !== undefined ? { env } : {}),
     },
     problems,
   };

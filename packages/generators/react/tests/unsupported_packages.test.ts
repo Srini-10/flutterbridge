@@ -14,15 +14,15 @@ describe('package recognition', () => {
 
   it('knows the packages of a real application, and none of the ones with adapters', () => {
     for (const library of [
+      'package:flutter_riverpod/src/consumer.dart',
+      'package:riverpod/src/framework.dart',
       'package:just_audio/just_audio.dart',
       'package:record/record.dart',
       'package:file_picker_platform_interface/x.dart',
     ]) {
       expect(unsupportedPackageOf(library), library).toBeDefined();
     }
-    // `riverpod` and `supabase_flutter` have partial adapters: supported classes pass, unimplemented ones are refused by name.
-    expect(unsupportedPackageOf('package:riverpod/src/provider.dart', 'Provider<int>')).toBeUndefined();
-    expect(unsupportedPackageOf('package:flutter_riverpod/src/consumer.dart', 'AsyncNotifier<int>')).toBeDefined();
+    // `supabase_flutter` has a partial adapter: supported classes pass, unimplemented ones are refused by name.
     expect(unsupportedPackageOf('package:supabase_flutter/supabase_flutter.dart', 'SupabaseClient')).toBeUndefined();
     expect(unsupportedPackageOf('package:realtime_client/realtime_client.dart', 'RealtimeChannel')).toBeDefined();
     // `dio` has an adapter (ADR-0075): its supported classes are not refused, and the ones it lacks are, by name.
@@ -56,11 +56,11 @@ describe('the per-package summary', () => {
   it('counts typed references by package, across nested nodes, sorted', () => {
     const nodes = [
       { kind: 'a', type: { library: 'package:dio/src/cancel_token.dart', name: 'CancelToken' }, inner: [{ type: { library: 'package:dio/src/dio.dart', name: 'Dio' } }, { type: { library: 'package:dio/src/form_data.dart', name: 'FormData' } }] },
-      { kind: 'b', type: { library: 'package:flutter_riverpod/src/x.dart', name: 'AsyncNotifier<int>' } },
+      { kind: 'b', type: { library: 'package:flutter_riverpod/src/x.dart' } },
       { kind: 'c', type: { library: 'package:go_router/go_router.dart' } },
     ];
     const found = unsupportedPackagesIn(nodes).map((entry) => [entry.model.label, entry.references]);
-    expect(found).toEqual([['dio (beyond the fetch-backed subset)', 2], ['Riverpod (beyond the supported subset)', 1]]);
+    expect(found).toEqual([['dio (beyond the fetch-backed subset)', 2], ['Riverpod', 1]]);
   });
 
   it('reports nothing for a program that uses only supported packages', () => {
