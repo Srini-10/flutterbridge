@@ -95,6 +95,7 @@ export function Image(props: ImageProps): ReactElement {
   };
   return createElement('img', {
     src: resolved.src,
+    ...(resolved.srcSet !== undefined ? { srcSet: resolved.srcSet } : {}),
     // Flutter's `semanticLabel` is the accessible name and its absence means *decorative*. An empty `alt` is
     // exactly that to a screen reader, where a missing `alt` makes one announce the file name.
     alt: props.semanticLabel ?? '',

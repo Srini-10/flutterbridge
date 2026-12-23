@@ -134,6 +134,8 @@ export class MemoryImage {
 export interface AssetManifest {
   /** Asset key → served URL. */
   readonly assets: Readonly<Record<string, string>>;
+  /** Optional asset key → density descriptor (`"1x"`, `"2x"`, `"3x"`, …) → served URL. */
+  readonly variants?: Readonly<Record<string, Readonly<Record<string, string>>>>;
 }
 
 /** An empty manifest — what an app with no declared assets has. Frozen; it varies with nothing. */
@@ -191,6 +193,8 @@ function base64(bytes: Uint8Array): string {
 export interface ResolvedImage {
   /** The `src` for an `<img>`. */
   readonly src: string;
+  /** Optional HTML `srcSet` built from declared density variants (`1x`, `2x`, `3x`, …). */
+  readonly srcSet?: string;
   /** The image's density. `2` means the file is twice its logical size. */
   readonly scale: number;
 }
@@ -233,7 +237,19 @@ export function resolveImage(source: ImageSource, manifest: AssetManifest): Reso
           [key],
         );
       }
-      return { src: url, scale: source.kind === 'exactAsset' ? source.scale : 1 };
+      const variantMap = manifest.variants?.[key];
+      const srcSet =
+        variantMap === undefined
+          ? undefined
+          : Object.entries(variantMap)
+              .sort(([a], [b]) => Number.parseFloat(a) - Number.parseFloat(b))
+              .map(([density, variantUrl]) => `${variantUrl} ${density}`)
+              .join(', ');
+      return {
+        src: url,
+        ...(srcSet !== undefined && srcSet !== '' ? { srcSet } : {}),
+        scale: source.kind === 'exactAsset' ? source.scale : 1,
+      };
     }
 
     case 'memory': {

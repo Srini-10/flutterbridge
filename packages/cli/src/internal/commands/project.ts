@@ -30,7 +30,7 @@ import {
   formatOverrideReport,
   scaffoldOverrideStubs,
 } from '../overrides.js';
-import { copyFlutterAssets } from '../assets.js';
+import { migrateFlutterResources } from '../assets.js';
 import { auditEnv } from '../env.js';
 import {
   evaluatePackageApprovals,
@@ -580,7 +580,28 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
     if (envAudit.clientEnvModule !== undefined) {
       materialise(out, { path: 'src/config/env.ts', contents: envAudit.clientEnvModule });
     }
-    copyFlutterAssets(at(project, project.config.source), out);
+    const resources = migrateFlutterResources(at(project, project.config.source), out);
+    for (const d of resources.diagnostics) reported.push(d);
+    if (resources.fontsCss !== undefined) {
+      materialise(out, { path: 'app/fonts.css', contents: resources.fontsCss });
+      const layoutPath = join(out, 'app', 'layout.tsx');
+      if (existsSync(layoutPath)) {
+        const layoutText = readFileSync(layoutPath, 'utf8');
+        if (!layoutText.includes("'./fonts.css'")) {
+          writeFileSync(layoutPath, `import './fonts.css';\n${layoutText}`);
+        }
+      }
+    }
+    if (Object.keys(resources.variants).length > 0) {
+      const manifestPath = join(out, 'src', 'assets', 'manifest.ts');
+      if (existsSync(manifestPath)) {
+        const text = readFileSync(manifestPath, 'utf8');
+        if (!text.includes('variants:')) {
+          const variantsBlock = `  variants: ${JSON.stringify(resources.variants, null, 2).replace(/\n/g, '\n  ')},\n};`;
+          writeFileSync(manifestPath, text.replace(/\n\};(\s*)$/, `\n${variantsBlock}$1`));
+        }
+      }
+    }
   }
 
   return summarise(project, reported, files, out, args, programView);
