@@ -335,6 +335,16 @@ class ColorScheme {
   final Brightness? brightness;
 }
 
+abstract class ThemeExtension<T extends ThemeExtension<T>> {
+  const ThemeExtension();
+  ThemeExtension<T> copyWith();
+  ThemeExtension<T> lerp(covariant ThemeExtension<T>? other, double t);
+}
+
+class Theme {
+  static ThemeData of(BuildContext context) => const ThemeData();
+}
+
 class ThemeData {
   const ThemeData({
     this.colorScheme,
@@ -343,7 +353,9 @@ class ThemeData {
     this.primaryColor,
     this.scaffoldBackgroundColor,
     this.useMaterial3,
+    this.extensions,
   });
+  T? extension<T>() => null;
   ThemeData copyWith({
     ColorScheme? colorScheme,
     Color? colorSchemeSeed,
@@ -351,6 +363,7 @@ class ThemeData {
     Color? primaryColor,
     Color? scaffoldBackgroundColor,
     bool? useMaterial3,
+    Iterable<ThemeExtension<dynamic>>? extensions,
   }) =>
       ThemeData(
         colorScheme: colorScheme ?? this.colorScheme,
@@ -359,6 +372,7 @@ class ThemeData {
         primaryColor: primaryColor ?? this.primaryColor,
         scaffoldBackgroundColor: scaffoldBackgroundColor ?? this.scaffoldBackgroundColor,
         useMaterial3: useMaterial3 ?? this.useMaterial3,
+        extensions: extensions ?? this.extensions,
       );
   final ColorScheme? colorScheme;
   final Color? colorSchemeSeed;
@@ -366,6 +380,7 @@ class ThemeData {
   final Color? primaryColor;
   final Color? scaffoldBackgroundColor;
   final bool? useMaterial3;
+  final Iterable<ThemeExtension<dynamic>>? extensions;
 }
 
 enum Brightness { light, dark }

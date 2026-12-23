@@ -333,4 +333,10 @@ final class _ConstructionVisitor extends RecursiveAstVisitor<void> {
     _tokens.extract(node);
     super.visitInstanceCreationExpression(node);
   }
+
+  @override
+  void visitMethodInvocation(MethodInvocation node) {
+    _tokens.inspectMethodInvocation(node);
+    super.visitMethodInvocation(node);
+  }
 }

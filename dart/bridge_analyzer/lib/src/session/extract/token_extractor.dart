@@ -49,14 +49,16 @@ final class _ResolvedToken {
     required this.at,
     this.role,
     this.fromScheme = false,
+    this.fromExtension = false,
   });
 
   final String name;
   final String group;
-  final String value;
+  final Object value;
   final AstNode at;
   final String? role;
   final bool fromScheme;
+  final bool fromExtension;
 }
 
 /// A statically resolved `ThemeData` or `ColorScheme` value.
@@ -109,9 +111,28 @@ final class TokenExtractor {
 
   final Map<String, _Token> _tokens = <String, _Token>{};
 
+  /// Tracks `ThemeExtension` class names registered in `ThemeData.extensions` (light or dark).
+  final Set<String> _registeredExtensions = <String>{};
+
+  /// Pending `Theme.of(context).extension<T>()` lookups verified during [flush] after all themes walk.
+  final List<({String typeName, AstNode at})> _extensionLookups = <({String typeName, AstNode at})>[];
+
+  late final Map<String, ClassDeclaration> _classes = _indexClasses();
   late final Map<String, FunctionDeclaration> _topLevelFunctions = _indexTopLevelFunctions();
   late final Map<String, MethodDeclaration> _staticMethods = _indexStaticMethods();
   late final Map<String, Expression> _topLevelVars = _indexTopLevelVars();
+
+  Map<String, ClassDeclaration> _indexClasses() {
+    final Map<String, ClassDeclaration> outMap = <String, ClassDeclaration>{};
+    final CompilationUnit? u = unit;
+    if (u == null) return outMap;
+    for (final CompilationUnitMember member in u.declarations) {
+      if (member is ClassDeclaration) {
+        outMap[member.namePart.typeName.lexeme] = member;
+      }
+    }
+    return outMap;
+  }
 
   Map<String, FunctionDeclaration> _indexTopLevelFunctions() {
     final Map<String, FunctionDeclaration> outMap = <String, FunctionDeclaration>{};
@@ -197,14 +218,14 @@ final class TokenExtractor {
   /// plus ensures `darkTheme:` propagates `isDark: true` even when the helper omits `brightness:`.
   void extractThemeSlot(Expression rawExpr, {required bool isDark}) {
     final Expression expr = _unwrap(rawExpr);
-    // Plain inline `theme:` is already handled by `registry.tokensOf`; only re-resolve `darkTheme:`
-    // inline if it omits explicit brightness so dark context is preserved without duplicating work.
+    // Direct inline `theme:` is already handled by `registry.tokensOf` — unless it carries `extensions:`.
     if (expr is InstanceCreationExpression) {
       final String type = expr.constructorName.type.name.lexeme;
-      if (type == 'ThemeData' && !isDark) {
+      final bool hasExtensions = _hasNamedArg(expr, 'extensions');
+      if (!hasExtensions && type == 'ThemeData' && !isDark) {
         return;
       }
-      if (type == 'ThemeData' && isDark && _hasNamedArg(expr, MaterialCatalog.brightnessProp)) {
+      if (!hasExtensions && type == 'ThemeData' && isDark && _hasNamedArg(expr, MaterialCatalog.brightnessProp)) {
         return;
       }
     }
@@ -221,6 +242,12 @@ final class TokenExtractor {
 
     final bool effectiveDark = resolved.hasExplicitBrightness ? resolved.isDark : isDark;
     for (final _ResolvedToken token in resolved.tokens.values) {
+      if (token.fromExtension && token.name.startsWith('ext.')) {
+        final List<String> parts = token.name.split('.');
+        if (parts.length >= 3) {
+          _registeredExtensions.add(parts[1]);
+        }
+      }
       _record(
         TokenDeclaration(
           group: token.group,
@@ -232,6 +259,178 @@ final class TokenExtractor {
         ),
       );
     }
+  }
+
+  /// Inspects method invocations for `Theme.of(context).extension<T>()` lookups and `lerp(...)` calls.
+  void inspectMethodInvocation(MethodInvocation node) {
+    final String methodName = node.methodName.name;
+    if (methodName == 'extension') {
+      final Expression? target = node.target;
+      if (target is MethodInvocation &&
+          target.methodName.name == 'of' &&
+          target.target is SimpleIdentifier &&
+          (target.target! as SimpleIdentifier).name == 'Theme') {
+        final TypeArgumentList? typeArgs = node.typeArguments;
+        if (typeArgs != null && typeArgs.arguments.length == 1) {
+          final String typeName = typeArgs.arguments.first.type?.getDisplayString() ??
+              typeArgs.arguments.first.toSource();
+          final String bare = typeName.replaceAll('?', '');
+          _extensionLookups.add((typeName: bare, at: node));
+        }
+      }
+      return;
+    }
+
+    if (methodName == 'lerp' && node.target != null) {
+      final String targetSrc = node.target!.toSource();
+      if (_registeredExtensions.contains(targetSrc)) {
+        out.report(
+          Codes.unsupportedSyntax,
+          '`ThemeExtension.lerp(...)` on `$targetSrc` requires runtime interpolation and is not supported.',
+          node,
+        );
+        return;
+      }
+      final String? targetType = node.target!.staticType?.getDisplayString().replaceAll('?', '');
+      if (targetType != null && _isThemeExtensionClass(targetType)) {
+        out.report(
+          Codes.unsupportedSyntax,
+          '`ThemeExtension.lerp(...)` on `$targetType` requires runtime interpolation and is not supported.',
+          node,
+        );
+      }
+    }
+  }
+
+  bool _isThemeExtensionClass(String className) {
+    final ClassDeclaration? decl = _classes[className];
+    if (decl == null) return false;
+    final ExtendsClause? ext = decl.extendsClause;
+    if (ext == null) return false;
+    return ext.superclass.name.lexeme == 'ThemeExtension';
+  }
+
+  bool _extractExtensionsList(
+    Expression rawExpr, {
+    required Map<String, _ResolvedToken> into,
+    required Map<String, Object?> locals,
+  }) {
+    final Expression expr = _unwrap(rawExpr);
+    if (expr is! ListLiteral) {
+      out.report(
+        Codes.unsupportedSyntax,
+        '`ThemeData.extensions` must be a static list literal of `ThemeExtension` instances; '
+        'got `${expr.toSource()}`.',
+        expr,
+      );
+      return false;
+    }
+
+    final Set<String> seenTypes = <String>{};
+    for (final CollectionElement element in expr.elements) {
+      if (element is! Expression) {
+        out.report(
+          Codes.unsupportedSyntax,
+          'Unsupported collection element `${element.toSource()}` in `ThemeData.extensions`.',
+          element,
+        );
+        return false;
+      }
+      final Expression item = _unwrap(element);
+      if (item is! InstanceCreationExpression) {
+        out.report(
+          Codes.unsupportedSyntax,
+          'Each entry in `ThemeData.extensions` must be a direct `ThemeExtension` construction; '
+          'got `${item.toSource()}`.',
+          item,
+        );
+        return false;
+      }
+
+      final String className = item.constructorName.type.name.lexeme;
+      if (!_isThemeExtensionClass(className)) {
+        out.report(
+          Codes.unsupportedSyntax,
+          '`$className` in `ThemeData.extensions` is not a concrete local `ThemeExtension<T>` subclass.',
+          item,
+        );
+        return false;
+      }
+
+      if (!seenTypes.add(className)) {
+        out.report(
+          Codes.unsupportedSyntax,
+          'Duplicate `ThemeExtension` registration for `$className` in `ThemeData.extensions`.',
+          item,
+        );
+        return false;
+      }
+
+      for (final Argument arg in item.argumentList.arguments) {
+        if (arg is! NamedArgument) {
+          out.report(
+            Codes.unsupportedSyntax,
+            'Positional arguments are not supported for `ThemeExtension` `$className`. Use named fields.',
+            arg,
+          );
+          return false;
+        }
+        final String fieldName = arg.name.lexeme;
+        final ({String group, Object value})? fieldVal = _evalExtensionField(arg.argumentExpression, locals);
+        if (fieldVal == null) {
+          out.report(
+            Codes.unsupportedSyntax,
+            'Unsupported or non-constant field `$className.$fieldName` (`${arg.argumentExpression.toSource()}`) '
+            'in `ThemeExtension`. Supported field types: `Color`, `double`, `int`, `String`.',
+            arg,
+          );
+          return false;
+        }
+        final String tokenName = 'ext.$className.$fieldName';
+        into['${fieldVal.group}.$tokenName'] = _ResolvedToken(
+          group: fieldVal.group,
+          name: tokenName,
+          value: fieldVal.value,
+          at: arg,
+          fromExtension: true,
+        );
+      }
+    }
+    return true;
+  }
+
+  ({String group, Object value})? _evalExtensionField(
+    Expression rawExpr,
+    Map<String, Object?> locals,
+  ) {
+    final Expression expr = _unwrap(rawExpr);
+    final int? colour = _colourOf(expr, locals);
+    if (colour != null) return (group: 'color', value: argbHex(colour));
+
+    if (expr is SimpleIdentifier && locals.containsKey(expr.name)) {
+      final Object? bound = locals[expr.name];
+      if (bound is double) return (group: 'space', value: bound);
+      if (bound is int) return (group: 'space', value: bound);
+      if (bound is String) return (group: 'typography', value: bound);
+    }
+
+    if (expr is DoubleLiteral) return (group: 'space', value: expr.value);
+    if (expr is IntegerLiteral) {
+      final int? intVal = expr.value;
+      if (intVal != null) return (group: 'space', value: intVal);
+    }
+    if (expr is StringLiteral && expr.stringValue != null) {
+      return (group: 'typography', value: expr.stringValue!);
+    }
+
+    final DartObject? constVal = expr.computeConstantValue()?.value;
+    if (constVal != null) {
+      if (constVal.toDoubleValue() != null) return (group: 'space', value: constVal.toDoubleValue()!);
+      if (constVal.toIntValue() != null) return (group: 'space', value: constVal.toIntValue()!);
+      if (constVal.toStringValue() != null) return (group: 'typography', value: constVal.toStringValue()!);
+    }
+
+    return null;
   }
 
   void _record(TokenDeclaration token) {
@@ -933,6 +1132,13 @@ final class TokenExtractor {
         continue;
       }
 
+      if (type == 'ThemeData' && name == 'extensions') {
+        if (!_extractExtensionsList(expr, into: tokens, locals: locals)) {
+          return null;
+        }
+        continue;
+      }
+
       if (type == 'ColorScheme' && MaterialCatalog.nonRoleProps.contains(name)) {
         continue;
       }
@@ -1043,6 +1249,14 @@ final class TokenExtractor {
         continue;
       }
 
+      if (base.type == 'ThemeData' && name == 'extensions') {
+        merged.removeWhere((_, _ResolvedToken t) => t.fromExtension);
+        if (!_extractExtensionsList(expr, into: merged, locals: locals)) {
+          return null;
+        }
+        continue;
+      }
+
       if (base.type == 'ColorScheme' && MaterialCatalog.nonRoleProps.contains(name)) {
         continue;
       }
@@ -1140,6 +1354,18 @@ final class TokenExtractor {
 
   /// Emits the tokens collected, merged. Called once, after the file has been walked.
   void flush() {
+    // Verify every `Theme.of(context).extension<T>()` lookup against registered extensions.
+    for (final ({String typeName, AstNode at}) lookup in _extensionLookups) {
+      if (!_registeredExtensions.contains(lookup.typeName)) {
+        out.report(
+          Codes.unsupportedSyntax,
+          '`Theme.of(context).extension<${lookup.typeName}>()` references an unregistered '
+          '`ThemeExtension` (`${lookup.typeName}`). Register it in `ThemeData.extensions`.',
+          lookup.at,
+        );
+      }
+    }
+
     // Sorted: two runs that discovered the tokens in different orders must emit the same bytes (D2).
     final List<String> keys = _tokens.keys.toList()..sort();
 
