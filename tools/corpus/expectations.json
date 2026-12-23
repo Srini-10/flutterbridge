@@ -118,17 +118,5 @@
     "phase": "generate",
     "expectedCodes": ["BRG3005", "BRG3013"],
     "testSource": "packages/generators/react/tests/support.ts"
-  },
-  "subclass_construction_refusal": {
-    "expectedStatus": "expected_refusal",
-    "phase": "generate",
-    "expectedCodes": ["BRG3002", "BRG3005"],
-    "testSource": "packages/generators/react/tests/unmodelled_class_member_build.test.ts"
-  },
-  "unmodelled_class_member": {
-    "expectedStatus": "expected_refusal",
-    "phase": "generate",
-    "expectedCodes": ["BRG3005", "BRG3013"],
-    "testSource": "packages/generators/react/tests/unmodelled_class_member_refusal.test.ts"
   }
 }

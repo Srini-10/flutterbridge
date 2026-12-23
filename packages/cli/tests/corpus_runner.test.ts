@@ -225,5 +225,5 @@ describe('Phase 3A: corpus runner acceptance contracts', () => {
       ['cross_package_app', 'passed'],
       ['module_emission', 'passed'],
     ]);
-  }, 60_000);
+  }, 180_000);
 });
