@@ -87,7 +87,7 @@ describe('Phase 3C: TextStyle.fontFamily and TextStyle.fontWeight in @flutterbri
                     typeName: 'TextStyle',
                     namedArgs: {
                       fontFamily: { kind: 'logic.Lit', value: 'DemoFont' },
-                      fontSize: { kind: 'logic.Lit', value: 20 },
+                      wordSpacing: { kind: 'logic.Lit', value: 2 },
                     },
                   },
                 },
@@ -104,7 +104,7 @@ describe('Phase 3C: TextStyle.fontFamily and TextStyle.fontWeight in @flutterbri
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
     const warnings = reported.filter((d) => d.code === 'BRG3001');
     expect(warnings).toHaveLength(1);
-    expect(warnings[0]?.message).toContain('TextStyle.fontSize');
+    expect(warnings[0]?.message).toContain('TextStyle.wordSpacing');
 
     const source = fileAt(files, 'src/components/text-fonts-demo.tsx') ?? '';
     expect(source).toContain(`<Text>{'Plain'}</Text>`);

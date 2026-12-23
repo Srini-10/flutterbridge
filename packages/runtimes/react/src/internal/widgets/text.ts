@@ -41,13 +41,52 @@ export interface TextProps {
   readonly fontFamily?: string;
   /** Optional numeric font weight (`100`–`900`) from `TextStyle.fontWeight`. */
   readonly fontWeight?: number;
+  /** Optional font size in logical pixels (`px`) from `TextStyle.fontSize`. */
+  readonly fontSize?: number;
+  /**
+   * Optional Material/hoisted colour token name from `TextStyle.color` (INV-20, ADR-13).
+   *
+   * Resolved through `useThemeSurface().color(...)` only when provided, so `Text` without `colorRole`
+   * continues to work outside a `ThemeProvider`.
+   */
+  readonly colorRole?: string;
+  /** Optional font style from `TextStyle.fontStyle` (`FontStyle.normal` / `FontStyle.italic`). */
+  readonly fontStyle?: 'normal' | 'italic';
+  /** Optional letter spacing in logical pixels (`px`) from `TextStyle.letterSpacing`. */
+  readonly letterSpacing?: number;
+  /** Optional line-height multiplier (unitless) from `TextStyle.height`. */
+  readonly lineHeight?: number;
+  /** Optional text decoration line from `TextStyle.decoration`. */
+  readonly textDecoration?: 'none' | 'underline' | 'overline' | 'line-through';
+}
+
+function buildTextStyle(props: TextProps, color?: string): CSSProperties | undefined {
+  const style: CSSProperties = {
+    ...(props.fontFamily !== undefined ? { fontFamily: props.fontFamily } : {}),
+    ...(props.fontWeight !== undefined ? { fontWeight: props.fontWeight } : {}),
+    ...(props.fontSize !== undefined ? { fontSize: props.fontSize } : {}),
+    ...(color !== undefined ? { color } : {}),
+    ...(props.fontStyle !== undefined ? { fontStyle: props.fontStyle } : {}),
+    ...(props.letterSpacing !== undefined ? { letterSpacing: props.letterSpacing } : {}),
+    ...(props.lineHeight !== undefined ? { lineHeight: props.lineHeight } : {}),
+    ...(props.textDecoration !== undefined ? { textDecorationLine: props.textDecoration } : {}),
+  };
+  return Object.keys(style).length === 0 ? undefined : style;
+}
+
+function TextWithColor(props: TextProps & { readonly colorRole: string }): ReactElement {
+  const theme = useThemeSurface();
+  const style = buildTextStyle(props, theme.color(props.colorRole));
+  return createElement('span', style === undefined ? null : { style }, props.children);
 }
 
 /**
- * Flutter's `Text` — renders a string, with optional `fontFamily` and `fontWeight` from `TextStyle`.
+ * Flutter's `Text` — renders a string, with optional core `TextStyle` properties.
  *
- * Colour and other typography properties remain unapplied by design (INV-20, ADR-13); the generator
- * reports `BRG3001` for any unsupported `TextStyle` property rather than silently dropping it.
+ * Supported properties: `fontFamily`, `fontWeight`, `fontSize`, `colorRole` (hoisted token / INV-20),
+ * `fontStyle`, `letterSpacing`, `lineHeight` (unitless multiplier from `TextStyle.height`), and
+ * `textDecoration` (`text-decoration-line`). The generator reports `BRG3001` for any unsupported `Text`
+ * or `TextStyle` property rather than silently dropping it.
  *
  * @param props - see {@link TextProps}.
  * @returns the string, in a `<span>`.
@@ -60,14 +99,11 @@ export interface TextProps {
  * ```
  */
 export function Text(props: TextProps): ReactElement {
-  if (props.fontFamily === undefined && props.fontWeight === undefined) {
-    return createElement('span', null, props.children);
+  if (props.colorRole !== undefined) {
+    return createElement(TextWithColor, { ...props, colorRole: props.colorRole });
   }
-  const style: CSSProperties = {
-    ...(props.fontFamily !== undefined ? { fontFamily: props.fontFamily } : {}),
-    ...(props.fontWeight !== undefined ? { fontWeight: props.fontWeight } : {}),
-  };
-  return createElement('span', { style }, props.children);
+  const style = buildTextStyle(props);
+  return createElement('span', style === undefined ? null : { style }, props.children);
 }
 
 // ── RichText and TextSpan ─────────────────────────────────────────────────────────────────────────

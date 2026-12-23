@@ -1580,32 +1580,75 @@ function jsxChild(emitted: string): string {
 export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, depth: number): string {
   switch (kindOf(node)) {
     case 'ui.Text': {
-      // Phase 3C: lower `TextStyle.fontFamily` and `TextStyle.fontWeight` onto runtime `<Text>` props.
-      // Every other `Text.*` or `TextStyle.*` property still carries no runtime equivalent and continues
-      // to report `BRG3001` honestly rather than being silently dropped.
+      // Phase 3C/3D: lower supported `TextStyle` properties onto runtime `<Text>` props.
+      // `fontSize` and `letterSpacing` are logical pixels (CSS `px`); `height` is a font-size
+      // multiplier (unitless CSS `line-height`); `color` accepts only analyzer-hoisted token names
+      // (INV-20, ADR-13). Every other `Text.*` or `TextStyle.*` property reports `BRG3001`.
       const style = (node['style'] ?? {}) as Record<string, unknown>;
       const textProps: string[] = [];
+      const supportedTextStyle =
+        '`TextStyle.fontFamily`, `TextStyle.fontWeight`, `TextStyle.fontSize`, `TextStyle.color` ' +
+        '(hoisted token colors), `TextStyle.fontStyle`, `TextStyle.letterSpacing`, `TextStyle.height`, ' +
+        'and `TextStyle.decoration`';
 
-      const extractFontWeight = (expr: Node): number | undefined => {
+      const extractDartUiEnum = (expr: Node, mapping: Readonly<Record<string, string | number>>): string | number | undefined => {
         if (kindOf(expr) !== 'logic.Ref') return undefined;
-        const name = String(expr['name'] ?? '');
-        const weights: Readonly<Record<string, number>> = {
-          'FontWeight.w100': 100,
-          'FontWeight.w200': 200,
-          'FontWeight.w300': 300,
-          'FontWeight.w400': 400,
-          'FontWeight.normal': 400,
-          'FontWeight.w500': 500,
-          'FontWeight.w600': 600,
-          'FontWeight.w700': 700,
-          'FontWeight.bold': 700,
-          'FontWeight.w800': 800,
-          'FontWeight.w900': 900,
-        };
         const lib = expr['library'];
         if (lib !== undefined && lib !== 'dart:ui') return undefined;
-        return weights[name];
+        return mapping[String(expr['name'] ?? '')];
       };
+
+      const extractFiniteNumber = (expr: Node): number | undefined => {
+        if (kindOf(expr) === 'logic.Lit' && typeof expr['value'] === 'number' && Number.isFinite(expr['value'])) {
+          return expr['value'];
+        }
+        if (
+          kindOf(expr) === 'logic.Unary' &&
+          expr['operator'] === '-' &&
+          expr['operand'] !== undefined
+        ) {
+          const operand = expr['operand'] as Node;
+          if (kindOf(operand) === 'logic.Lit' && typeof operand['value'] === 'number' && Number.isFinite(operand['value'])) {
+            return -operand['value'];
+          }
+        }
+        return undefined;
+      };
+
+      const FONT_WEIGHTS: Readonly<Record<string, number>> = {
+        'FontWeight.w100': 100,
+        'FontWeight.w200': 200,
+        'FontWeight.w300': 300,
+        'FontWeight.w400': 400,
+        'FontWeight.normal': 400,
+        'FontWeight.w500': 500,
+        'FontWeight.w600': 600,
+        'FontWeight.w700': 700,
+        'FontWeight.bold': 700,
+        'FontWeight.w800': 800,
+        'FontWeight.w900': 900,
+      };
+      const FONT_STYLES: Readonly<Record<string, string>> = {
+        'FontStyle.normal': 'normal',
+        'FontStyle.italic': 'italic',
+      };
+      const TEXT_DECORATIONS: Readonly<Record<string, string>> = {
+        'TextDecoration.none': 'none',
+        'TextDecoration.underline': 'underline',
+        'TextDecoration.overline': 'overline',
+        'TextDecoration.lineThrough': 'line-through',
+      };
+
+      const SUPPORTED_PROPS = new Set([
+        'fontFamily',
+        'fontWeight',
+        'fontSize',
+        'color',
+        'fontStyle',
+        'letterSpacing',
+        'height',
+        'decoration',
+      ]);
 
       for (const key of Object.keys(style).sort()) {
         if (key === 'style') {
@@ -1617,14 +1660,57 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
             const namedArgs = (expr['namedArgs'] ?? {}) as Record<string, Node>;
             for (const prop of Object.keys(namedArgs).sort()) {
               const arg = namedArgs[prop];
+              // Explicit `null` on a supported property means inherit/default in Flutter.
+              if (SUPPORTED_PROPS.has(prop) && arg !== undefined && kindOf(arg) === 'logic.Lit' && arg['value'] === null) {
+                continue;
+              }
               if (prop === 'fontFamily' && arg !== undefined && kindOf(arg) === 'logic.Lit' && typeof arg['value'] === 'string') {
                 textProps.push(`fontFamily={${JSON.stringify(arg['value'])}}`);
                 continue;
               }
               if (prop === 'fontWeight' && arg !== undefined) {
-                const weight = extractFontWeight(arg);
-                if (weight !== undefined) {
+                const weight = extractDartUiEnum(arg, FONT_WEIGHTS);
+                if (typeof weight === 'number') {
                   textProps.push(`fontWeight={${weight}}`);
+                  continue;
+                }
+              }
+              if (prop === 'fontSize' && arg !== undefined) {
+                const size = extractFiniteNumber(arg);
+                if (size !== undefined && size >= 0) {
+                  textProps.push(`fontSize={${size}}`);
+                  continue;
+                }
+              }
+              if (prop === 'color' && arg !== undefined && kindOf(arg) === 'logic.Lit' && typeof arg['value'] === 'string') {
+                textProps.push(`colorRole={${JSON.stringify(arg['value'])}}`);
+                continue;
+              }
+              if (prop === 'fontStyle' && arg !== undefined) {
+                const fontStyle = extractDartUiEnum(arg, FONT_STYLES);
+                if (typeof fontStyle === 'string') {
+                  textProps.push(`fontStyle={${JSON.stringify(fontStyle)}}`);
+                  continue;
+                }
+              }
+              if (prop === 'letterSpacing' && arg !== undefined) {
+                const spacing = extractFiniteNumber(arg);
+                if (spacing !== undefined) {
+                  textProps.push(`letterSpacing={${spacing}}`);
+                  continue;
+                }
+              }
+              if (prop === 'height' && arg !== undefined) {
+                const height = extractFiniteNumber(arg);
+                if (height !== undefined && height >= 0) {
+                  textProps.push(`lineHeight={${height}}`);
+                  continue;
+                }
+              }
+              if (prop === 'decoration' && arg !== undefined) {
+                const decoration = extractDartUiEnum(arg, TEXT_DECORATIONS);
+                if (typeof decoration === 'string') {
+                  textProps.push(`textDecoration={${JSON.stringify(decoration)}}`);
                   continue;
                 }
               }
@@ -1632,7 +1718,7 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
                 GeneratorDiagnosticCode.UnmappedWidget,
                 'warning',
                 `\`TextStyle.${prop}\` has no equivalent on the runtime's \`Text\` and is dropped. ` +
-                  'Supported on `Text`: `TextStyle.fontFamily` and `TextStyle.fontWeight`.',
+                  `Supported on \`Text\`: ${supportedTextStyle}.`,
                 idOf(node),
               );
             }
@@ -1643,7 +1729,7 @@ export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, 
           GeneratorDiagnosticCode.UnmappedWidget,
           'warning',
           `\`Text.${key}\` has no equivalent on the runtime's \`Text\`, which supports only ` +
-            '`TextStyle.fontFamily` and `TextStyle.fontWeight`, and is dropped.',
+            `${supportedTextStyle}, and is dropped.`,
           idOf(node),
         );
       }
