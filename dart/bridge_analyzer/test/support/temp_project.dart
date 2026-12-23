@@ -314,12 +314,25 @@ class ColorScheme {
   const ColorScheme.fromSeed({
     required this.seedColor,
     this.primary,
+    this.secondary,
+    this.brightness,
     DynamicSchemeVariant dynamicSchemeVariant = DynamicSchemeVariant.tonalSpot,
     double contrastLevel = 0.0,
   });
-  const ColorScheme.light({this.primary}) : seedColor = null;
+  const ColorScheme.light({this.primary, this.secondary, this.brightness = Brightness.light})
+      : seedColor = null;
+  const ColorScheme.dark({this.primary, this.secondary, this.brightness = Brightness.dark})
+      : seedColor = null;
+  ColorScheme copyWith({Color? primary, Color? secondary, Brightness? brightness}) =>
+      ColorScheme.light(
+        primary: primary ?? this.primary,
+        secondary: secondary ?? this.secondary,
+        brightness: brightness ?? this.brightness,
+      );
   final Color? seedColor;
   final Color? primary;
+  final Color? secondary;
+  final Brightness? brightness;
 }
 
 class ThemeData {
@@ -331,6 +344,22 @@ class ThemeData {
     this.scaffoldBackgroundColor,
     this.useMaterial3,
   });
+  ThemeData copyWith({
+    ColorScheme? colorScheme,
+    Color? colorSchemeSeed,
+    Brightness? brightness,
+    Color? primaryColor,
+    Color? scaffoldBackgroundColor,
+    bool? useMaterial3,
+  }) =>
+      ThemeData(
+        colorScheme: colorScheme ?? this.colorScheme,
+        colorSchemeSeed: colorSchemeSeed ?? this.colorSchemeSeed,
+        brightness: brightness ?? this.brightness,
+        primaryColor: primaryColor ?? this.primaryColor,
+        scaffoldBackgroundColor: scaffoldBackgroundColor ?? this.scaffoldBackgroundColor,
+        useMaterial3: useMaterial3 ?? this.useMaterial3,
+      );
   final ColorScheme? colorScheme;
   final Color? colorSchemeSeed;
   final Brightness? brightness;

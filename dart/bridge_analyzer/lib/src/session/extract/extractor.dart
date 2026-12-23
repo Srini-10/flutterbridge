@@ -152,7 +152,7 @@ final class Extractor {
     // Wired after construction, like the expression/statement pair above and for the same reason: the
     // expression extractor hoists a literal colour into a token (INV-20, M4-E) and the token extractor emits
     // it, so each needs the other and neither can be built first.
-    final TokenExtractor tokens = TokenExtractor(out, adapters, context);
+    final TokenExtractor tokens = TokenExtractor(out, adapters, context, unit: unit);
     expressions.hoistColour = tokens.hoistColour;
 
     // A route is emitted from the standalone walk below, which has no scope — but a route's *arguments*
