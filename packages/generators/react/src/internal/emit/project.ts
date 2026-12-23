@@ -103,6 +103,8 @@ export interface ScaffoldInput {
   readonly themeModule: string;
   /** The exported theme descriptor's name. */
   readonly themeName: string;
+  /** Whether `app/theme.css` was emitted and should be imported by `app/layout.tsx`. */
+  readonly hasThemeCss?: boolean;
   /**
    * Whether the program declares any route. With none there is no route table to project and no `initial` to
    * start on — `createRouter` throws `BRG4004` for an `initial` that is not in `routes`, and `{ routes: [] }` does
@@ -301,6 +303,7 @@ function layout(input: ScaffoldInput): string {
     "import type { ReactNode } from 'react';",
     '',
     "import { Providers } from './providers';",
+    ...(input.hasThemeCss ? ["import './theme.css';"] : []),
     '',
     `/** The application shell for \`${input.name}\`. */`,
     'export default function RootLayout({ children }: { readonly children: ReactNode }) {',

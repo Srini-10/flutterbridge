@@ -22,7 +22,8 @@
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
 import type { EmitScope } from './expression.js';
-import { stringLiteral } from './expression.js';
+import { cssVarName, stringLiteral } from './expression.js';
+export { cssVarName };
 import type { ModuleBuilder } from './module.js';
 
 type Node = Record<string, unknown>;
@@ -68,6 +69,137 @@ export function emitTheme(tokens: readonly Node[], module: ModuleBuilder, scope:
   module.line('};');
   module.line();
   return exported;
+}
+
+/**
+ * Converts a single `app.Token` value into a safe CSS custom property value, or `undefined` if the
+ * group/value combination cannot be represented without guessing.
+ *
+ * - `color`: converts Dart `#AARRGGBB` ARGB hex to standard CSS `#rrggbb` (when opaque) or
+ *   `rgb(r g b / a)` (when translucent). Accepts `#RGB` and `#RRGGBB` verbatim (lowercased).
+ * - `space` / `radius`: emits finite numbers verbatim as bare CSS numbers (does NOT guess `px`
+ *   units because Phase 4A-2 `ThemeExtension` stores both counts and lengths under `space`).
+ * - `typography`: emits strings as safely quoted CSS strings via `JSON.stringify`.
+ * - Everything else returns `undefined` so no invalid or guessed CSS is ever emitted.
+ */
+export function cssTokenValue(group: string, value: unknown): string | undefined {
+  if (group === 'color') {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    if (/^#[0-9a-fA-F]{3}$/.test(trimmed) || /^#[0-9a-fA-F]{6}$/.test(trimmed)) {
+      return trimmed.toLowerCase();
+    }
+    if (/^#[0-9a-fA-F]{8}$/.test(trimmed)) {
+      const a = Number.parseInt(trimmed.slice(1, 3), 16);
+      const r = Number.parseInt(trimmed.slice(3, 5), 16);
+      const g = Number.parseInt(trimmed.slice(5, 7), 16);
+      const b = Number.parseInt(trimmed.slice(7, 9), 16);
+      if (a === 0xff) {
+        return `#${trimmed.slice(3, 9).toLowerCase()}`;
+      }
+      const alpha = Number((a / 255).toFixed(4));
+      return `rgb(${r} ${g} ${b} / ${alpha})`;
+    }
+    return undefined;
+  }
+
+  if (group === 'space' || group === 'radius') {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+    return String(value);
+  }
+
+  if (group === 'typography') {
+    if (typeof value !== 'string') return undefined;
+    return JSON.stringify(value);
+  }
+
+  return undefined;
+}
+
+/**
+ * Emits deterministic CSS custom properties (`app/theme.css`) for supported `app.Token` nodes.
+ *
+ * Returns `undefined` when no valid CSS custom properties can be emitted. Unsupported token values
+ * are reported via `scope.report` as warnings rather than emitted as invalid or guessed CSS.
+ */
+export function emitThemeCss(
+  tokens: readonly Node[],
+  scope?: Pick<EmitScope, 'report'>,
+): string | undefined {
+  const sorted = [...tokens].sort((a, b) => {
+    const an = String(a['name'] ?? '');
+    const bn = String(b['name'] ?? '');
+    if (an !== bn) return an < bn ? -1 : 1;
+    const ag = String(a['group'] ?? '');
+    const bg = String(b['group'] ?? '');
+    if (ag !== bg) return ag < bg ? -1 : 1;
+    const al = JSON.stringify(a['light'] ?? null);
+    const bl = JSON.stringify(b['light'] ?? null);
+    if (al !== bl) return al < bl ? -1 : 1;
+    const ad = JSON.stringify(a['dark'] ?? null);
+    const bd = JSON.stringify(b['dark'] ?? null);
+    return ad < bd ? -1 : ad > bd ? 1 : 0;
+  });
+
+  const lightDecls = new Map<string, string>();
+  const darkDecls = new Map<string, string>();
+
+  for (const token of sorted) {
+    const name = String(token['name'] ?? '');
+    if (name === '') continue;
+    const group = String(token['group'] ?? 'color');
+    const varName = cssVarName(name);
+
+    const lightCss = cssTokenValue(group, token['light']);
+    if (lightCss === undefined) {
+      scope?.report(
+        GeneratorDiagnosticCode.UnsupportedExpression,
+        'warning',
+        `token \`${name}\` (group \`${group}\`) has no safe CSS custom-property representation and is omitted from \`app/theme.css\`.`,
+      );
+      continue;
+    }
+    if (!lightDecls.has(varName)) {
+      lightDecls.set(varName, lightCss);
+    }
+
+    if (token['dark'] !== undefined) {
+      const darkCss = cssTokenValue(group, token['dark']);
+      if (darkCss === undefined) {
+        scope?.report(
+          GeneratorDiagnosticCode.UnsupportedExpression,
+          'warning',
+          `dark value for token \`${name}\` (group \`${group}\`) has no safe CSS custom-property representation and is omitted from \`[data-theme="dark"]\`.`,
+        );
+      } else if (!darkDecls.has(varName)) {
+        darkDecls.set(varName, darkCss);
+      }
+    }
+  }
+
+  if (lightDecls.size === 0) return undefined;
+
+  const lines: string[] = [
+    '/* GENERATED CODE — DO NOT EDIT. */',
+    '/* Emitted by @flutterbridge/gen-react from app.Token nodes (Phase 4A-3). */',
+    '',
+    ':root,',
+    '[data-theme="light"] {',
+    ...[...lightDecls.entries()].map(([k, v]) => `  ${k}: ${v};`),
+    '}',
+  ];
+
+  if (darkDecls.size > 0) {
+    lines.push(
+      '',
+      '[data-theme="dark"] {',
+      ...[...darkDecls.entries()].map(([k, v]) => `  ${k}: ${v};`),
+      '}',
+    );
+  }
+
+  lines.push('');
+  return lines.join('\n');
 }
 
 /** One token's fields, in a fixed order. */

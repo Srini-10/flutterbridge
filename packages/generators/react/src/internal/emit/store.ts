@@ -203,6 +203,7 @@ function storeScope(
     report: parent.report.bind(parent),
     // Program-wide, so a child scope forwards it unchanged rather than rebuilding it per component.
     themeRoles: parent.themeRoles,
+    themeExtensionTokens: parent.themeExtensionTokens,
     storeMembers: parent.storeMembers,
     storeExports: parent.storeExports,
     componentModules: parent.componentModules,

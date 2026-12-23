@@ -43,6 +43,7 @@ import {
 import { RuntimeDiagnosticCode, RuntimeError } from '../diagnostics/codes.js';
 import { createRouter, type RouterDescriptor, type RouterInstance } from '../nav/router.js';
 import { createTheme, type ThemeDescriptor, type ThemeInstance, type ThemeOptions } from '../theme/theme.js';
+import { useSignal } from './hooks.js';
 import {
   instantiateStore,
   type StoreDefinition,
@@ -213,6 +214,15 @@ export function ThemeProvider(props: ThemeProviderProps): ReactElement {
   const optionsRef = useRef(props.options);
   optionsRef.current = props.options;
   const [theme] = useState<ThemeInstance>(() => createTheme(props.descriptor, optionsRef.current ?? {}));
+  const brightness = useSignal(theme.brightness);
+  // Synchronize the active brightness signal to `<html data-theme="...">` strictly post-mount so
+  // SSR output stays deterministic with zero `document` access during server rendering (Phase 4A-3).
+  useEffect(() => {
+    const doc = (globalThis as { document?: { documentElement?: { dataset?: { theme?: string } } } }).document;
+    if (doc?.documentElement?.dataset !== undefined) {
+      doc.documentElement.dataset.theme = brightness;
+    }
+  }, [brightness]);
   return createElement(ThemeContext.Provider, { value: theme }, props.children);
 }
 

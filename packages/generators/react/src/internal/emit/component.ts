@@ -1514,6 +1514,7 @@ function childScope(
     ...(parent.isRiverpodHoistRefused === undefined ? {} : { isRiverpodHoistRefused: parent.isRiverpodHoistRefused }),
     // Program-wide, so a child scope forwards it unchanged rather than rebuilding it per component.
     themeRoles: parent.themeRoles,
+    themeExtensionTokens: parent.themeExtensionTokens,
     node: parent.node.bind(parent),
     ...(parent.renderWidget === undefined ? {} : { renderWidget: parent.renderWidget }),
     ...(parent.overrides === undefined ? {} : { overrides: parent.overrides }),

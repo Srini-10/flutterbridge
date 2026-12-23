@@ -129,7 +129,11 @@ describe('imports are stable and sorted', () => {
       const specifiers = file.contents
         .split('\n')
         .filter((line) => line.startsWith('import '))
-        .map((line) => line.split("from '")[1]?.replace(/';$/, '') ?? '');
+        .map((line) => {
+          const from = line.split("from '")[1];
+          if (from !== undefined) return from.replace(/';$/, '');
+          return line.match(/^import '([^']+)';$/)?.[1] ?? '';
+        });
       // Discovery order would make the bytes a function of how the tree was walked, so every refactor of a
       // walk would rewrite every file. The rule is `sortSpecifiers`, asserted rather than restated — and it
       // holds for the scaffolder's fixed literals too, which is why this loops over every file.

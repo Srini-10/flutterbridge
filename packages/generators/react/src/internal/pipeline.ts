@@ -58,7 +58,7 @@ import { rootProviderScopeOverridesOf } from './emit/provider_scope_overrides.js
 const LOWERED_LIFECYCLE: ReadonlySet<string> = new Set(['initState', 'dispose', 'didUpdateWidget']);
 import { OWNER_LABEL } from './emit/unsupported.js';
 import { packageRefusal, unsupportedPackagesIn } from './emit/packages.js';
-import { emitTheme } from './emit/theme.js';
+import { emitTheme, emitThemeCss } from './emit/theme.js';
 
 type Node = Record<string, unknown>;
 
@@ -239,13 +239,18 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
   files.push(...functionFiles);
 
   // ── theme ──
+  const themeTokens = context.program.ofKind('app.Token') as unknown as Node[];
   const themeModule = new ModuleBuilder('src/theme/tokens.ts');
   themeModule.setBanner(banner("the program's app.Token nodes"));
-  const themeName = emitTheme(context.program.ofKind('app.Token') as unknown as Node[], themeModule, {
+  const themeName = emitTheme(themeTokens, themeModule, {
     ...scope,
     module: themeModule,
   });
   files.push({ path: themeModule.path, contents: themeModule.toSource() });
+  const themeCss = emitThemeCss(themeTokens, scope);
+  if (themeCss !== undefined) {
+    files.push({ path: 'app/theme.css', contents: themeCss });
+  }
 
   // ── assets ──
   //
@@ -390,6 +395,7 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
       name: 'bridge-app',
       themeModule: '@/theme/tokens',
       themeName,
+      hasThemeCss: themeCss !== undefined,
       hasRoutes,
       routesModule: '@/routes/routes',
       routesName: table.descriptor,
@@ -711,7 +717,11 @@ function rootScope(
   // its own `name` and a `role` only when the parameter it came from *is* a role (`ColorScheme(primary: …)`).
   // A role-only index would miss the first; a name-only index would miss the second.
   const themeRoles = new Set<string>();
+  const themeExtensionTokens = new Set<string>();
   for (const token of context.program.ofKind('app.Token') as unknown as Node[]) {
+    if (typeof token['name'] === 'string' && token['name'].startsWith('ext.')) {
+      themeExtensionTokens.add(token['name']);
+    }
     if (token['group'] !== 'color') continue;
     if (typeof token['name'] === 'string') themeRoles.add(token['name']);
     if (typeof token['role'] === 'string') themeRoles.add(token['role']);
@@ -762,6 +772,7 @@ function rootScope(
     overrides,
     ...(context.preview === true ? { preview: true } : {}),
     themeRoles,
+    themeExtensionTokens,
     storeMembers: storeMemberInfo,
     storeExports: storeExportInfo,
     componentModules: componentModuleInfo,

@@ -248,6 +248,11 @@ export interface EmitScope {
    */
   readonly themeRoles: ReadonlySet<string>;
   /**
+   * Every `app.Token` name emitted for `ThemeExtension<T>` fields (`ext.<Class>.<field>`), used to
+   * lower `Theme.of(context).extension<T>()!.field` to CSS custom properties (Phase 4A-3).
+   */
+  readonly themeExtensionTokens?: ReadonlySet<string> | undefined;
+  /**
    * Every `app.Store` member (signal, derived value, or action) reachable in the program, by id — the
    * ownership a component needs to consume one through `useStore` (M7-F).
    *
@@ -2354,6 +2359,10 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
     }
 
     case 'logic.PropertyAccess': {
+      // Phase 4A-3: lower `Theme.of(context).extension<T>()!.field` and `?.field` against extracted
+      // `ext.<Class>.<field>` tokens into CSS custom properties (`"var(--fb-ext-<Class>-<field>)"`).
+      const extAccess = tryEmitThemeExtensionAccess(node, scope);
+      if (extAccess !== undefined) return extAccess;
       if (node['extensionTarget'] !== undefined) return emitExtensionUse(node, scope, undefined) ?? REFUSED;
       // `x.runtimeType`, and the implicit `this.runtimeType`: the value's class (a runtime function, so it works on an `Object`-typed value).
       if (node['property'] === 'runtimeType' && node['receiver'] !== undefined) {
@@ -4386,4 +4395,76 @@ function assignTo(target: Node, targetText: string, value: string, scope: EmitSc
   const held = kindOf(target) === 'logic.PropertyAccess' ? objectSignalOf(target['receiver'] as Node | undefined, scope) : undefined;
   if (held !== undefined) return `(${targetText} = ${value}, ${held}.touch())`;
   return `${targetText} = ${value}`;
+}
+
+/**
+ * Produces a deterministic, collision-resistant CSS custom property name for a token name.
+ *
+ * Case is preserved so `BrandColors` and `brandColors` never collide; dots and any non-identifier
+ * characters become `-`. Exported here and re-exported by `theme.ts` to keep zero circular imports.
+ */
+export function cssVarName(tokenName: string): string {
+  const sanitized = tokenName.replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
+  return `--fb-${sanitized}`;
+}
+
+/**
+ * Lowers `Theme.of(context).extension<T>()!.field` and `Theme.of(context).extension<T>()?.field`
+ * into a CSS custom-property reference (`"var(--fb-ext-<Class>-<field>)"`) when the token exists,
+ * or reports `BRG3010` when the extension class or field is unregistered/unknown (Phase 4A-3).
+ *
+ * Returns `undefined` for any `logic.PropertyAccess` that is not a `Theme.of(...).extension<T>()`
+ * field read, leaving unrelated lowering untouched.
+ */
+function tryEmitThemeExtensionAccess(node: Node, scope: EmitScope): string | undefined {
+  let receiver = node['receiver'] as Node | undefined;
+  if (receiver === undefined) return undefined;
+
+  // Unwrap Dart's non-null assertion (`!`), represented as `logic.NullCheck` with no `fallback`.
+  if (kindOf(receiver) === 'logic.NullCheck' && receiver['fallback'] === undefined) {
+    receiver = receiver['operand'] as Node | undefined;
+    if (receiver === undefined) return undefined;
+  }
+
+  if (kindOf(receiver) !== 'logic.MethodCall' || receiver['method'] !== 'extension') {
+    return undefined;
+  }
+
+  const themeOfCall = receiver['receiver'] as Node | undefined;
+  if (themeOfCall === undefined || kindOf(themeOfCall) !== 'logic.MethodCall' || themeOfCall['method'] !== 'of') {
+    return undefined;
+  }
+
+  const themeTarget = themeOfCall['receiver'] as Node | undefined;
+  const isThemeReceiver =
+    themeTarget !== undefined &&
+    kindOf(themeTarget) === 'logic.Ref' &&
+    String(themeTarget['name'] ?? '') === 'Theme';
+  if (!isThemeReceiver) return undefined;
+
+  const typeArgs = receiver['typeArgs'] as readonly Node[] | undefined;
+  const rawTypeName =
+    typeArgs !== undefined && typeArgs.length === 1
+      ? String(typeArgs[0]?.['name'] ?? '')
+      : String((receiver['type'] as Node | undefined)?.['name'] ?? '');
+  const className = rawTypeName.replace(/\?$/, '').split('<')[0] ?? '';
+  const fieldName = String(node['property'] ?? '');
+  if (className === '' || fieldName === '') return undefined;
+
+  const tokenName = `ext.${className}.${fieldName}`;
+  const registered = scope.themeExtensionTokens;
+  if (registered !== undefined && registered.has(tokenName)) {
+    return JSON.stringify(`var(${cssVarName(tokenName)})`);
+  }
+
+  const hasClass = registered !== undefined && [...registered].some((t) => t.startsWith(`ext.${className}.`));
+  scope.report(
+    GeneratorDiagnosticCode.UnresolvedThemeRole,
+    'error',
+    hasClass
+      ? `\`Theme.of(context).extension<${className}>().${fieldName}\` references unknown field \`${fieldName}\` on \`${className}\`.`
+      : `\`Theme.of(context).extension<${className}>().${fieldName}\` references unregistered \`ThemeExtension\` \`${className}\`. Register it in \`ThemeData.extensions\`.`,
+    idOf(node),
+  );
+  return REFUSED;
 }
