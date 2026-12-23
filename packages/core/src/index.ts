@@ -15,4 +15,5 @@ export {
   type BridgeConfig,
   type ConfigProblem,
   type ConfigResult,
+  type PackageMapping,
 } from './internal/config.js';

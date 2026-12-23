@@ -33,6 +33,11 @@ import {
 import { copyFlutterAssets } from '../assets.js';
 import { auditEnv } from '../env.js';
 import {
+  evaluatePackageApprovals,
+  formatPackageReport,
+  promptForPackageApprovals,
+} from '../package_workflow.js';
+import {
   load,
   LoadError,
   parseNdjson,
@@ -509,6 +514,27 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
   const overrides = discoverOverrides(project.root);
 
   const preview = args.flags.get('preview') === true;
+  const interactive =
+    Boolean(process.stdin.isTTY && process.stdout.isTTY) &&
+    args.flags.get('json') !== true &&
+    args.flags.get('quiet') !== true &&
+    args.flags.get('non-interactive') !== true &&
+    !preview;
+  const configPath = project.file ?? join(project.root, 'bridge.json');
+
+  let pkgEval = evaluatePackageApprovals(nodes, project.config.packages);
+  if (interactive && pkgEval.unapproved.length > 0) {
+    const updated = await promptForPackageApprovals(pkgEval.unapproved, {
+      interactive: true,
+      preview,
+      configPath,
+    });
+    if (Object.keys(updated).length > 0) {
+      pkgEval = evaluatePackageApprovals(nodes, { ...(project.config.packages ?? {}), ...updated });
+    }
+  }
+  for (const d of pkgEval.diagnostics) reported.push(d);
+
   const programView = programOf(nodes);
   const context: GeneratorContext = {
     program: programView,
@@ -541,7 +567,7 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
     });
   }
 
-  if (envAudit.serverLeaks.length > 0 && !preview) {
+  if ((envAudit.serverLeaks.length > 0 || pkgEval.rejected.length > 0) && !preview) {
     return summarise(project, reported, [], out, args, programView);
   }
 
@@ -557,6 +583,86 @@ export async function generate(from: string, args: Args): Promise<{ output: stri
   }
 
   return summarise(project, reported, files, out, args, programView);
+}
+
+/** `bridge packages` — inspects unsupported packages and interactively approves/rejects web alternatives. */
+export async function packagesCommand(from: string, args: Args): Promise<{ output: string; exitCode: number }> {
+  const project = openProject(from, args);
+  const work = at(project, project.config.work);
+  const document = join(work, 'normalized.ndjson');
+  const raw = join(work, 'uir.ndjson');
+  const input = existsSync(document) ? document : raw;
+
+  if (!existsSync(input)) {
+    throw new CliError(
+      `no UIR to inspect.\n  ${dim('→')} run \`bridge analyze\` first, or \`bridge build\` to analyze and build.`,
+      2,
+    );
+  }
+
+  const loaded = loadDocument(input, relative(project.root, input));
+  const preview = args.flags.get('preview') === true;
+  const asJson = args.flags.get('json') === true;
+  const interactive =
+    Boolean(process.stdin.isTTY && process.stdout.isTTY) &&
+    !asJson &&
+    args.flags.get('quiet') !== true &&
+    args.flags.get('non-interactive') !== true &&
+    !preview;
+  const configPath = project.file ?? join(project.root, 'bridge.json');
+
+  let evaluation = evaluatePackageApprovals(loaded.nodes, project.config.packages);
+  if (interactive && evaluation.unapproved.length > 0) {
+    const updated = await promptForPackageApprovals(evaluation.unapproved, {
+      interactive: true,
+      preview,
+      configPath,
+    });
+    if (Object.keys(updated).length > 0) {
+      evaluation = evaluatePackageApprovals(loaded.nodes, { ...(project.config.packages ?? {}), ...updated });
+    }
+  }
+
+  if (asJson) {
+    return {
+      output: json({
+        detected: evaluation.detected,
+        approved: evaluation.approved.map((p) => p.packageName),
+        rejected: evaluation.rejected.map((p) => p.packageName),
+        unapproved: evaluation.unapproved.map((p) => p.packageName),
+        stale: evaluation.stale,
+        diagnostics: evaluation.diagnostics,
+      }),
+      exitCode: evaluation.rejected.length > 0 || evaluation.unapproved.length > 0 ? 1 : 0,
+    };
+  }
+
+  if (evaluation.detected.length === 0 && evaluation.stale.length === 0) {
+    return { output: 'All detected packages are supported.', exitCode: 0 };
+  }
+
+  const lines: string[] = [];
+  for (const pkg of evaluation.detected) {
+    const state = evaluation.approved.includes(pkg)
+      ? green('[approved]')
+      : evaluation.rejected.includes(pkg)
+        ? red('[rejected]')
+        : yellow('[needs approval]');
+    lines.push(`${state} ${formatPackageReport(pkg)}`);
+    lines.push('');
+  }
+  if (evaluation.stale.length > 0) {
+    lines.push(`${yellow('stale mapping(s)')}: ${evaluation.stale.join(', ')}`);
+  }
+  if (!interactive && evaluation.unapproved.length > 0) {
+    lines.push(
+      `Run \`bridge packages\` in an interactive terminal or add explicit entries under \`packages\` in bridge.json.`,
+    );
+  }
+  return {
+    output: lines.join('\n').trim(),
+    exitCode: evaluation.rejected.length > 0 || evaluation.unapproved.length > 0 ? 1 : 0,
+  };
 }
 
 /** `bridge overrides scaffold` — generates typed stub override files for remaining build errors. */

@@ -17,6 +17,8 @@ chosen so that a Flutter project with no configuration compiles.
 | `plugins` | `["@flutterbridge/widgets-material"]` | all stages | widget catalogs. A package's catalog is how the compiler learns its widgets (ADR-18) |
 | `diagnostics.level` | `"warning"` | `generate`, `build` | the lowest severity to **print** |
 | `build.typecheck` | `true` | `build` | whether to typecheck the emitted project |
+| `env` | — | `generate`, `build` | explicit `public` (`NEXT_PUBLIC_*`) and `server` variable lists (see [environment.md](environment.md)) |
+| `packages` | — | `packages`, `generate`, `build` | explicit user decisions (`approved` / `rejected`) for unsupported Flutter/Dart packages |
 
 Paths are relative to the configuration file. Absolute paths are used as given.
 
@@ -43,3 +45,30 @@ format is read.
 
 A typo is the common case, and being told that `outDir` is not a key — when `out` is — is the whole value
 of noticing. Every problem in the file is collected and reported at once, not one per run.
+
+## Unsupported package approvals (`packages`)
+
+FlutterBridge never silently substitutes an unsupported package. Run `bridge packages` interactively to
+review detected symbols, source locations, web alternatives, and compatibility limits, then persist your
+decision in `bridge.json`:
+
+```json
+{
+  "packages": {
+    "file_picker": {
+      "status": "approved",
+      "replacement": "html-file-input",
+      "limitations": "Uses browser <input type=\"file\">; arbitrary filesystem paths are unavailable."
+    },
+    "path_provider": {
+      "status": "rejected",
+      "reason": "No direct browser filesystem equivalent."
+    }
+  }
+}
+```
+
+In CI or non-interactive runs (`--non-interactive`, `--json`, `--quiet`, or non-TTY), `bridge` never waits
+for input and never assumes approval: existing approved mappings are reused, rejected mappings fail with
+`BRG3033`, unapproved packages report `BRG3032`, and unused mappings warn with `BRG3034`. `--preview` never
+writes `bridge.json`.

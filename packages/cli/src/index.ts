@@ -40,7 +40,7 @@ import { parseArgs, UsageError, type Args } from './internal/args.js';
 import { CliError, openDocument } from './internal/document.js';
 import { build, validate } from './internal/commands/build.js';
 import { diagnostics, explain, normalizeCommand, stats } from './internal/commands/pipeline.js';
-import { analyze, clean, doctor, generate, init, overridesCommand } from './internal/commands/project.js';
+import { analyze, clean, doctor, generate, init, overridesCommand, packagesCommand } from './internal/commands/project.js';
 import { graph, inspect, routeGraph, signalGraph, widgetTree } from './internal/commands/views.js';
 import { bold, dim } from './internal/render.js';
 import { VERSION } from './internal/analyzer.js';
@@ -59,6 +59,7 @@ ${bold('getting started')}
 ${bold('stages')}  ${dim('each one runs on its own, for when a build stops somewhere')}
   analyze        run the analyzer over the Flutter project and write UIR
   generate       normalize and emit the target project
+  packages       inspect unsupported packages and approve/reject web alternatives
   clean          remove generated output and intermediate documents
 
 ${bold('inspect')}  ${dim('what the compiler did — takes a document, changes nothing')}
@@ -76,6 +77,7 @@ ${bold('options')}
   --json             machine-readable output
   --config <path>    the configuration file (default: the nearest bridge.json)
   --quiet            no progress reporting (build only)
+  --non-interactive  never prompt for package approvals (safe for CI)
   --force            overwrite (init only)
   --normalized       run N1..N11 before looking (inspection commands)
   --dot              graphviz output (graph only)
@@ -129,6 +131,8 @@ export async function main(argv: readonly string[]): Promise<number> {
         return report(clean(cwd, args));
       case 'overrides':
         return report(await overridesCommand(cwd, args));
+      case 'packages':
+        return report(await packagesCommand(cwd, args));
       default:
         break;
     }

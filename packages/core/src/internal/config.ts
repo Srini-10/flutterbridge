@@ -27,6 +27,19 @@
 // changes nothing, which is worse than not offering it. So this file describes only what the pipeline
 // actually consults, and the doc comment on each field says which command reads it.
 
+/** Recorded user decision for an unsupported Flutter/Dart package in `bridge.json`. */
+export interface PackageMapping {
+  readonly status: 'approved' | 'rejected';
+  /** Web alternative identifier approved by the user (required when `status === 'approved'`). */
+  readonly replacement?: string;
+  /** Documented compatibility limitations or behavioral differences acknowledged by the user. */
+  readonly limitations?: string;
+  /** Optional list of specific Dart symbol names this decision covers. */
+  readonly symbols?: readonly string[];
+  /** Optional reason recorded when `status === 'rejected'`. */
+  readonly reason?: string;
+}
+
 /** How a project is compiled. Every field is optional; {@link DEFAULT_CONFIG} states the default. */
 export interface BridgeConfig {
   /**
@@ -104,6 +117,14 @@ export interface BridgeConfig {
     readonly public: readonly string[];
     readonly server: readonly string[];
   };
+
+  /**
+   * Explicit user decisions for unsupported Flutter/Dart packages (`bridge packages`).
+   *
+   * Keys are Dart pub package names (sorted deterministically when persisted). No package is ever
+   * substituted automatically without an approved entry here.
+   */
+  readonly packages?: Readonly<Record<string, PackageMapping>>;
 }
 
 /**
@@ -181,6 +202,7 @@ export function parseConfig(document: unknown): ConfigResult {
     'diagnostics',
     'build',
     'env',
+    'packages',
   ]);
   // Sorted, so two runs over the same file report in the same order — a diagnostic list is part of the
   // output a user diffs.
@@ -287,6 +309,76 @@ export function parseConfig(document: unknown): ConfigResult {
     return { public: pub, server: srv };
   })();
 
+  const packages = ((): Readonly<Record<string, PackageMapping>> | undefined => {
+    const section = raw['packages'];
+    if (section === undefined) return undefined;
+    if (section === null || typeof section !== 'object' || Array.isArray(section)) {
+      problems.push({ key: 'packages', message: `must be a JSON object keyed by pub package name; got ${describe(section)}.` });
+      return undefined;
+    }
+    const pkgObj = section as Record<string, unknown>;
+    const validPkgName = /^[a-z][a-z0-9_]*$/;
+    const validMappingKeys = new Set(['status', 'replacement', 'limitations', 'symbols', 'reason']);
+    const result: Record<string, PackageMapping> = {};
+
+    for (const pkgName of Object.keys(pkgObj).sort()) {
+      const path = `packages.${pkgName}`;
+      if (!validPkgName.test(pkgName)) {
+        problems.push({ key: path, message: `must be a valid lowercase pub package name; got ${JSON.stringify(pkgName)}.` });
+        continue;
+      }
+      const entry = pkgObj[pkgName];
+      if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+        problems.push({ key: path, message: `must be an object with \`status\` ("approved" or "rejected"); got ${describe(entry)}.` });
+        continue;
+      }
+      const rec = entry as Record<string, unknown>;
+      for (const k of Object.keys(rec).sort()) {
+        if (!validMappingKeys.has(k)) {
+          problems.push({ key: `${path}.${k}`, message: `unknown key. Valid keys: ${[...validMappingKeys].sort().join(', ')}.` });
+        }
+      }
+      const status = rec['status'];
+      if (status !== 'approved' && status !== 'rejected') {
+        problems.push({ key: `${path}.status`, message: `must be "approved" or "rejected"; got ${describe(status)}.` });
+        continue;
+      }
+      const replacement = rec['replacement'];
+      const limitations = rec['limitations'];
+      const reason = rec['reason'];
+      const symbols = rec['symbols'];
+
+      if (status === 'approved' && (typeof replacement !== 'string' || replacement.trim() === '')) {
+        problems.push({ key: `${path}.replacement`, message: 'must be a non-empty string when status is "approved".' });
+        continue;
+      }
+      if (replacement !== undefined && (typeof replacement !== 'string' || replacement.trim() === '')) {
+        problems.push({ key: `${path}.replacement`, message: `must be a non-empty string; got ${describe(replacement)}.` });
+      }
+      if (limitations !== undefined && typeof limitations !== 'string') {
+        problems.push({ key: `${path}.limitations`, message: `must be a string; got ${describe(limitations)}.` });
+      }
+      if (reason !== undefined && typeof reason !== 'string') {
+        problems.push({ key: `${path}.reason`, message: `must be a string; got ${describe(reason)}.` });
+      }
+      if (symbols !== undefined && (!Array.isArray(symbols) || symbols.some((s) => typeof s !== 'string' || s === ''))) {
+        problems.push({ key: `${path}.symbols`, message: `must be an array of non-empty symbol names; got ${describe(symbols)}.` });
+      }
+
+      result[pkgName] = {
+        status,
+        ...(typeof replacement === 'string' && replacement.trim() !== '' ? { replacement: replacement.trim() } : {}),
+        ...(typeof limitations === 'string' ? { limitations } : {}),
+        ...(Array.isArray(symbols) && symbols.every((s) => typeof s === 'string' && s !== '')
+          ? { symbols: [...new Set(symbols as readonly string[])].sort() }
+          : {}),
+        ...(typeof reason === 'string' ? { reason } : {}),
+      };
+    }
+
+    return result;
+  })();
+
   return {
     config: {
       source: text('source'),
@@ -297,6 +389,7 @@ export function parseConfig(document: unknown): ConfigResult {
       diagnostics: { level },
       build: { typecheck },
       ...(env !== undefined ? { env } : {}),
+      ...(packages !== undefined ? { packages } : {}),
     },
     problems,
   };
