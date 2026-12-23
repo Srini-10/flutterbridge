@@ -37,13 +37,17 @@ export interface TextProps {
    * A string, not a `ReactNode` — see this file's header on why the narrower type is the honest one.
    */
   readonly children: string;
+  /** Optional font family from `TextStyle.fontFamily`. */
+  readonly fontFamily?: string;
+  /** Optional numeric font weight (`100`–`900`) from `TextStyle.fontWeight`. */
+  readonly fontWeight?: number;
 }
 
 /**
- * Flutter's `Text` — renders a string.
+ * Flutter's `Text` — renders a string, with optional `fontFamily` and `fontWeight` from `TextStyle`.
  *
- * Unstyled by design: colour, size and weight are `TextStyle`'s, and `TextStyle` resolves through the theme
- * to tokens (INV-20, ADR-13). This widget's job is the string.
+ * Colour and other typography properties remain unapplied by design (INV-20, ADR-13); the generator
+ * reports `BRG3001` for any unsupported `TextStyle` property rather than silently dropping it.
  *
  * @param props - see {@link TextProps}.
  * @returns the string, in a `<span>`.
@@ -56,7 +60,14 @@ export interface TextProps {
  * ```
  */
 export function Text(props: TextProps): ReactElement {
-  return createElement('span', null, props.children);
+  if (props.fontFamily === undefined && props.fontWeight === undefined) {
+    return createElement('span', null, props.children);
+  }
+  const style: CSSProperties = {
+    ...(props.fontFamily !== undefined ? { fontFamily: props.fontFamily } : {}),
+    ...(props.fontWeight !== undefined ? { fontWeight: props.fontWeight } : {}),
+  };
+  return createElement('span', { style }, props.children);
 }
 
 // ── RichText and TextSpan ─────────────────────────────────────────────────────────────────────────

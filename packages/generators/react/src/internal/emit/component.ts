@@ -1580,22 +1580,77 @@ function jsxChild(emitted: string): string {
 export function emitUiNode(node: Node, module: ModuleBuilder, scope: EmitScope, depth: number): string {
   switch (kindOf(node)) {
     case 'ui.Text': {
-      // The runtime `Text` renders the string and nothing else (its header: unstyled by design), and `ui.Text.style` carries
-      // `style`, `textAlign`, `maxLines`, `overflow`, `softWrap`. Each was dropped with no diagnostic; it is the same
-      // `BRG3001` every other widget's unmapped parameter already gets.
+      // Phase 3C: lower `TextStyle.fontFamily` and `TextStyle.fontWeight` onto runtime `<Text>` props.
+      // Every other `Text.*` or `TextStyle.*` property still carries no runtime equivalent and continues
+      // to report `BRG3001` honestly rather than being silently dropped.
       const style = (node['style'] ?? {}) as Record<string, unknown>;
+      const textProps: string[] = [];
+
+      const extractFontWeight = (expr: Node): number | undefined => {
+        if (kindOf(expr) !== 'logic.Ref') return undefined;
+        const name = String(expr['name'] ?? '');
+        const weights: Readonly<Record<string, number>> = {
+          'FontWeight.w100': 100,
+          'FontWeight.w200': 200,
+          'FontWeight.w300': 300,
+          'FontWeight.w400': 400,
+          'FontWeight.normal': 400,
+          'FontWeight.w500': 500,
+          'FontWeight.w600': 600,
+          'FontWeight.w700': 700,
+          'FontWeight.bold': 700,
+          'FontWeight.w800': 800,
+          'FontWeight.w900': 900,
+        };
+        const lib = expr['library'];
+        if (lib !== undefined && lib !== 'dart:ui') return undefined;
+        return weights[name];
+      };
+
       for (const key of Object.keys(style).sort()) {
+        if (key === 'style') {
+          const binding = style['style'] as Node | undefined;
+          const expr = binding !== undefined && kindOf(binding) === 'bind.Expr'
+            ? (binding['expr'] as Node | undefined)
+            : undefined;
+          if (expr !== undefined && kindOf(expr) === 'logic.New' && expr['typeName'] === 'TextStyle') {
+            const namedArgs = (expr['namedArgs'] ?? {}) as Record<string, Node>;
+            for (const prop of Object.keys(namedArgs).sort()) {
+              const arg = namedArgs[prop];
+              if (prop === 'fontFamily' && arg !== undefined && kindOf(arg) === 'logic.Lit' && typeof arg['value'] === 'string') {
+                textProps.push(`fontFamily={${JSON.stringify(arg['value'])}}`);
+                continue;
+              }
+              if (prop === 'fontWeight' && arg !== undefined) {
+                const weight = extractFontWeight(arg);
+                if (weight !== undefined) {
+                  textProps.push(`fontWeight={${weight}}`);
+                  continue;
+                }
+              }
+              scope.report(
+                GeneratorDiagnosticCode.UnmappedWidget,
+                'warning',
+                `\`TextStyle.${prop}\` has no equivalent on the runtime's \`Text\` and is dropped. ` +
+                  'Supported on `Text`: `TextStyle.fontFamily` and `TextStyle.fontWeight`.',
+                idOf(node),
+              );
+            }
+            continue;
+          }
+        }
         scope.report(
           GeneratorDiagnosticCode.UnmappedWidget,
           'warning',
-          `\`Text.${key}\` has no equivalent on the runtime's \`Text\`, which renders the string and nothing else, and ` +
-            'is dropped. The output does not apply it — it is not silently forwarded to a component that would ignore it.',
+          `\`Text.${key}\` has no equivalent on the runtime's \`Text\`, which supports only ` +
+            '`TextStyle.fontFamily` and `TextStyle.fontWeight`, and is dropped.',
           idOf(node),
         );
       }
       const value = emitBinding(node['value'] as Node, scope);
       const Text = useRuntime(module, 'Text');
-      return `<${Text}>{${value}}</${Text}>`;
+      const attrText = textProps.length === 0 ? '' : ` ${textProps.join(' ')}`;
+      return `<${Text}${attrText}>{${value}}</${Text}>`;
     }
 
     // Widgets held in a value (ADR-0062): a `List<Widget>` local, a `Widget` parameter, a spread — React renders the value.
