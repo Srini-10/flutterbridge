@@ -243,4 +243,45 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
       expect(s.diagnostics.length, `${method} refusal`).toBeGreaterThan(0);
     }
   });
+
+  it('lowers dart:async Stream takeWhile, skipWhile, and expand and refuses bad shapes', () => {
+    const streamReceiver = {
+      kind: 'logic.New',
+      typeName: 'Stream',
+      type: { library: 'dart:async', name: 'Stream<int>' },
+      constructorName: 'empty',
+      args: [],
+    };
+
+    for (const [method, args, expected] of [
+      ['takeWhile', [{ kind: 'logic.Lit', value: true }], 'DartStream.empty().takeWhile(true)'],
+      ['skipWhile', [{ kind: 'logic.Lit', value: false }], 'DartStream.empty().skipWhile(false)'],
+      ['expand', [{ kind: 'logic.Lit', value: 1 }], 'DartStream.empty().expand(1)'],
+    ] as const) {
+      const s = makeScope();
+      expect(
+        emitExpression(
+          { kind: 'logic.MethodCall', receiver: streamReceiver, method, args } as never,
+          s.scope as never,
+        ),
+        method,
+      ).toBe(expected);
+      expect(s.diagnostics, method).toEqual([]);
+    }
+
+    for (const [method, args, namedArgs] of [
+      ['takeWhile', [], undefined],
+      ['skipWhile', [], undefined],
+      ['expand', [], undefined],
+      ['takeWhile', [{ kind: 'logic.Lit', value: true }, { kind: 'logic.Lit', value: false }], undefined],
+      ['expand', [{ kind: 'logic.Lit', value: 1 }], { extra: { kind: 'logic.Lit', value: true } }],
+    ] as const) {
+      const s = makeScope();
+      emitExpression(
+        { kind: 'logic.MethodCall', receiver: streamReceiver, method, args, ...(namedArgs ? { namedArgs } : {}) } as never,
+        s.scope as never,
+      );
+      expect(s.diagnostics.length, `${method} refusal`).toBeGreaterThan(0);
+    }
+  });
 });

@@ -1,7 +1,8 @@
 // Bounded `dart:async` Stream factory helpers and pure transformations:
 // - Factories: `empty()`, `value(v)`, `fromIterable(items)`, `error(err)` (microtask-based),
 //   and `periodic(period, [computation])` (lazy, SSR-safe, interval-backed).
-// - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, and `distinct([equals])`.
+// - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, `distinct([equals])`,
+//   `takeWhile(test)`, `skipWhile(test)`, and `expand(convert)`.
 //
 // Each returned stream implements both:
 // - `AsyncIterable<T>` (the TypeScript type emitted for Dart `Stream<T>` in `types.ts`), and
@@ -36,6 +37,12 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
   skip(count: number): DartStreamValue<T>;
   /** `Stream.distinct([equals])` — suppresses consecutive equal data events using `equals` or `dartEquals`. */
   distinct(equals?: (previous: T, next: T) => boolean): DartStreamValue<T>;
+  /** `Stream.takeWhile(test)` — forwards data events while `test` returns `true`, cancelling upstream on `false` or throw. */
+  takeWhile(test: (event: T) => boolean): DartStreamValue<T>;
+  /** `Stream.skipWhile(test)` — drops data events while `test` returns `true`, then forwards all remaining events. */
+  skipWhile(test: (event: T) => boolean): DartStreamValue<T>;
+  /** `Stream.expand(convert)` — flattens each data event into zero or more output events in order. */
+  expand<R>(convert: (event: T) => Iterable<R>): DartStreamValue<R>;
 }
 
 /** Wraps a raw `{ listen, [Symbol.asyncIterator] }` stream source with supported chainable transformations. */
@@ -284,6 +291,160 @@ function withTake<T>(
             if (previous === DISTINCT_SENTINEL || !same(previous, value)) {
               previous = value;
               yield value;
+            }
+          }
+        },
+      });
+    },
+    takeWhile(test: (event: T) => boolean): DartStreamValue<T> {
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          let upstream: DartStreamSubscription | undefined;
+          upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              let satisfies: boolean;
+              try {
+                satisfies = test(value);
+              } catch (error) {
+                if (!cancelled) {
+                  cancelled = true;
+                  upstream?.cancel();
+                  onError?.(error);
+                  onDone?.();
+                }
+                return;
+              }
+              if (cancelled) return;
+              if (satisfies) {
+                onData(value);
+              } else {
+                cancelled = true;
+                upstream?.cancel();
+                onDone?.();
+              }
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          if (cancelled) upstream.cancel();
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream?.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          for await (const value of source) {
+            if (!test(value)) break;
+            yield value;
+          }
+        },
+      });
+    },
+    skipWhile(test: (event: T) => boolean): DartStreamValue<T> {
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          let hasFailed = false;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              if (hasFailed) {
+                onData(value);
+                return;
+              }
+              let satisfies: boolean;
+              try {
+                satisfies = test(value);
+              } catch (error) {
+                hasFailed = true;
+                if (!cancelled) onError?.(error);
+                return;
+              }
+              if (!satisfies) {
+                hasFailed = true;
+                if (!cancelled) onData(value);
+              }
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          let hasFailed = false;
+          for await (const value of source) {
+            if (hasFailed) {
+              yield value;
+              continue;
+            }
+            if (!test(value)) {
+              hasFailed = true;
+              yield value;
+            }
+          }
+        },
+      });
+    },
+    expand<R>(convert: (event: T) => Iterable<R>): DartStreamValue<R> {
+      return withTake<R>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              try {
+                for (const item of convert(value)) {
+                  if (cancelled) return;
+                  onData(item);
+                }
+              } catch (error) {
+                if (!cancelled) onError?.(error);
+              }
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<R> {
+          for await (const value of source) {
+            for (const item of convert(value)) {
+              yield item;
             }
           }
         },

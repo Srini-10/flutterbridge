@@ -1028,11 +1028,11 @@ is the `builder_locals_e2e` fixture above.
 5. `ProviderScope` overrides; refusal diagnostics for the unsupported list; documentation and an ADR (number to be
    assigned when written — coordinate with whoever holds the ADR sequence).
 
-## 7. Phase 4B Reconciliation (4B-1, 4B-2, 4B-3)
+## 7. Phase 4B Reconciliation (4B-1 through 4B-17)
 
 > Note: This document remains a measured usage matrix and design record, **not** an accepted ADR.
 
-### Implemented and verified in Phases 4B-1 through 4B-3
+### Implemented and verified in Phases 4B-1 through 4B-17
 
 | Capability | Phase | Runtime / Generator Surface | Verification Evidence |
 | :--- | :--- | :--- | :--- |
@@ -1046,6 +1046,7 @@ is the `builder_locals_e2e` fixture above.
 | `Stream.periodic(period, [computation])` | 4B-11 | Lazy, SSR-safe `DartStream.periodic` (`dart_stream.ts`), `SDK_VALUE_CONSTRUCTIONS['Stream.periodic']` (`expression.ts`); `delayMs = Math.max(1, period.inMilliseconds)` | Fake-timer runtime & SSR tests (`dart_stream_periodic.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` SSR-to-browser Next.js + Playwright Chromium E2E |
 | `Stream.take(count)` | 4B-13 | `withTake` helper on `DartStreamValue<T>` (`dart_stream.ts`), scoped `dart:async` `Stream.take` lowering (`expression.ts`) matching Dart SDK `_TakeStream` (`count == 0`, `count < 0`, errors don't consume limit, immediate upstream cancel) | Runtime fake-timer tests (`dart_stream_take.test.ts`, including `take(0)` early-cancel & asyncIterator), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `Stream.periodic().take(3)` Next.js + Playwright Chromium E2E |
 | `Stream.map`, `where`, `skip`, `distinct` | 4B-15 | Pure chainable transformations on `DartStreamValue<T>` (`dart_stream.ts`), reusing `dartEquals` & `DartRangeError`; scoped `dart:async` `Stream` lowering (`expression.ts`) leaving collection methods untouched | Fake-timer runtime tests (`dart_stream_transforms.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `periodic().where().map().take()` Next.js + Playwright Chromium E2E (`0 → 20 → 40`) |
+| `Stream.takeWhile`, `skipWhile`, `expand` | 4B-17 | Pure chainable transformations on `DartStreamValue<T>` (`dart_stream.ts`) matching Dart SDK `_TakeWhileStream`, `_SkipWhileStream`, and `_ExpandStream`; scoped `dart:async` `Stream` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_transforms.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `periodic().skipWhile().takeWhile()` Next.js + Playwright Chromium E2E (`2 → 3 → 4`) |
 
 ### Explicitly remaining deferred / unsupported
 
@@ -1054,6 +1055,6 @@ is the `builder_locals_e2e` fixture above.
 - `StreamController`, `pause()`/`resume()` semantics, `asyncMap`, `handleError`, `timeout`, terminal consumers (`toList`, `first`, `last`, etc.)
 - `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
 - `@riverpod` / `riverpod_generator` code generation
-- `ref.keepAlive`, `ref.exists`, `ref.state` outside a notifier
+- `ref.state` outside a notifier
 - Family variants of `AsyncNotifier` / `StreamNotifier` not yet verified end-to-end
 - Override of a family member in `ProviderScope(overrides: [...])`

@@ -184,4 +184,142 @@ describe('Phase 4B-15: DartStream transformations (map, where, skip, distinct)',
     await early.return?.(undefined);
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('takeWhile emits while true, stops on false or throw, cancels upstream timer, and completes', () => {
+    const data: number[] = [];
+    let done = false;
+    DartStream.periodic({ inMilliseconds: 100 }, (i) => i)
+      .takeWhile((i) => i < 3)
+      .listen(
+        (v) => data.push(v),
+        undefined,
+        () => {
+          done = true;
+        },
+      );
+
+    vi.advanceTimersByTime(500);
+    expect(data).toEqual([0, 1, 2]);
+    expect(done).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+
+    // Predicate exception emits error, cancels upstream, and completes.
+    const errData: number[] = [];
+    const errs: string[] = [];
+    let errDone = false;
+    DartStream.periodic({ inMilliseconds: 100 }, (i) => i)
+      .takeWhile((i) => {
+        if (i === 1) throw new Error('tw-boom');
+        return true;
+      })
+      .listen(
+        (v) => errData.push(v),
+        (e) => errs.push((e as Error).message),
+        () => {
+          errDone = true;
+        },
+      );
+    vi.advanceTimersByTime(400);
+    expect(errData).toEqual([0]);
+    expect(errs).toEqual(['tw-boom']);
+    expect(errDone).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('skipWhile drops until first false, never re-tests predicate, and handles errors per Dart SDK', async () => {
+    let calls = 0;
+    const data: number[] = [];
+    DartStream.fromIterable([1, 2, 5, 1, 0])
+      .skipWhile((x) => {
+        calls += 1;
+        return x < 4;
+      })
+      .listen((v) => data.push(v));
+    await flushMicrotasks();
+    expect(data).toEqual([5, 1, 0]);
+    expect(calls).toBe(3); // tested 1, 2, 5; never re-tested 1, 0
+
+    // Predicate throw sets hasFailed = true (per _SkipWhileStream in Dart SDK) so subsequent data passes through.
+    const errData: number[] = [];
+    const errs: string[] = [];
+    DartStream.fromIterable([1, 2, 3])
+      .skipWhile((x) => {
+        if (x === 1) throw new Error('sw-boom');
+        return true;
+      })
+      .listen(
+        (v) => errData.push(v),
+        (e) => errs.push((e as Error).message),
+      );
+    await flushMicrotasks();
+    expect(errs).toEqual(['sw-boom']);
+    expect(errData).toEqual([2, 3]);
+  });
+
+  it('expand flattens empty/single/multi iterables, forwards throws, and respects mid-expansion cancel', async () => {
+    const out: number[] = [];
+    const errs: string[] = [];
+    DartStream.fromIterable([0, 1, -1, 3])
+      .expand((n) => {
+        if (n < 0) throw new Error('exp-boom');
+        return Array.from({ length: n }, (_, k) => n * 10 + k);
+      })
+      .listen(
+        (v) => out.push(v),
+        (e) => errs.push((e as Error).message),
+      );
+    await flushMicrotasks();
+    expect(out).toEqual([10, 30, 31, 32]);
+    expect(errs).toEqual(['exp-boom']);
+
+    // Cancel mid-expansion stops remaining elements immediately.
+    const partial: number[] = [];
+    const sub = DartStream.value(1)
+      .expand(() => [10, 20, 30, 40])
+      .listen((v) => {
+        partial.push(v);
+        if (v === 20) sub.cancel();
+      });
+    await flushMicrotasks();
+    expect(partial).toEqual([10, 20]);
+  });
+
+  it('chains periodic().skipWhile().takeWhile(), cancels timer, and supports async iteration', async () => {
+    const data: number[] = [];
+    let done = false;
+    DartStream.periodic({ inMilliseconds: 100 }, (i) => i)
+      .skipWhile((i) => i < 2)
+      .takeWhile((i) => i < 5)
+      .listen(
+        (v) => data.push(v),
+        undefined,
+        () => {
+          done = true;
+        },
+      );
+
+    vi.advanceTimersByTime(700);
+    expect(data).toEqual([2, 3, 4]);
+    expect(done).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+
+    const collected: number[] = [];
+    const iter = DartStream.periodic({ inMilliseconds: 50 }, (i) => i)
+      .skipWhile((i) => i < 1)
+      .takeWhile((i) => i < 3)
+      .expand((i) => [i, i * 10])[Symbol.asyncIterator]();
+
+    const step = async (): Promise<IteratorResult<number>> => {
+      const p = iter.next();
+      vi.advanceTimersByTime(200);
+      return await p;
+    };
+    while (true) {
+      const r = await step();
+      if (r.done) break;
+      collected.push(r.value);
+    }
+    expect(collected).toEqual([1, 10, 2, 20]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });

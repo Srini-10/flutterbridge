@@ -2753,7 +2753,14 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           return `${receiverText}.listenManual(${args.join(', ')})`;
         }
         if (
-          (method === 'take' || method === 'map' || method === 'where' || method === 'skip' || method === 'distinct') &&
+          (method === 'take' ||
+            method === 'map' ||
+            method === 'where' ||
+            method === 'skip' ||
+            method === 'distinct' ||
+            method === 'takeWhile' ||
+            method === 'skipWhile' ||
+            method === 'expand') &&
           (refReceiver?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
           String((refReceiver?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
         ) {
