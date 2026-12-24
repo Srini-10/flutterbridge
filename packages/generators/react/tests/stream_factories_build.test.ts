@@ -335,4 +335,85 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
       expect(s.diagnostics, prop).toEqual([]);
     }
   });
+
+  it('lowers dart:async Stream terminal ops (any, every, contains, fold, reduce, forEach, drain) and refuses bad shapes', () => {
+    const streamReceiver = {
+      kind: 'logic.New',
+      typeName: 'Stream',
+      type: { library: 'dart:async', name: 'Stream<int>' },
+      constructorName: 'empty',
+      args: [],
+    };
+
+    const validCases: ReadonlyArray<readonly [string, readonly unknown[], string]> = [
+      ['any', [{ kind: 'logic.Lit', value: true }], 'DartStream.empty().any(true)'],
+      ['every', [{ kind: 'logic.Lit', value: false }], 'DartStream.empty().every(false)'],
+      ['contains', [{ kind: 'logic.Lit', value: 3 }], 'DartStream.empty().contains(3)'],
+      ['fold', [{ kind: 'logic.Lit', value: 0 }, { kind: 'logic.Lit', value: 1 }], 'DartStream.empty().fold(0, 1)'],
+      ['reduce', [{ kind: 'logic.Lit', value: 1 }], 'DartStream.empty().reduce(1)'],
+      ['forEach', [{ kind: 'logic.Lit', value: 1 }], 'DartStream.empty().forEach(1)'],
+      ['drain', [], 'DartStream.empty().drain()'],
+      ['drain', [{ kind: 'logic.Lit', value: null }], 'DartStream.empty().drain(null)'],
+      ['drain', [{ kind: 'logic.Lit', value: 'ok' }], "DartStream.empty().drain('ok')"],
+    ];
+
+    for (const [method, args, expected] of validCases) {
+      const s = makeScope();
+      expect(
+        emitExpression(
+          { kind: 'logic.MethodCall', receiver: streamReceiver, method, args } as never,
+          s.scope as never,
+        ),
+        `${method}(${args.length})`,
+      ).toBe(expected);
+      expect(s.diagnostics, `${method}(${args.length})`).toEqual([]);
+    }
+
+    const invalidCases: ReadonlyArray<readonly [string, readonly unknown[], Record<string, unknown> | undefined]> = [
+      ['any', [], undefined],
+      ['every', [{ kind: 'logic.Lit', value: true }, { kind: 'logic.Lit', value: false }], undefined],
+      ['contains', [], undefined],
+      ['fold', [{ kind: 'logic.Lit', value: 0 }], undefined],
+      ['fold', [{ kind: 'logic.Lit', value: 0 }, { kind: 'logic.Lit', value: 1 }, { kind: 'logic.Lit', value: 2 }], undefined],
+      ['reduce', [], undefined],
+      ['forEach', [], undefined],
+      ['drain', [{ kind: 'logic.Lit', value: 1 }, { kind: 'logic.Lit', value: 2 }], undefined],
+      ['any', [{ kind: 'logic.Lit', value: true }], { extra: { kind: 'logic.Lit', value: true } }],
+      ['drain', [], { value: { kind: 'logic.Lit', value: 1 } }],
+    ];
+
+    for (const [method, args, namedArgs] of invalidCases) {
+      const s = makeScope();
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: streamReceiver,
+          method,
+          args,
+          ...(namedArgs ? { namedArgs } : {}),
+        } as never,
+        s.scope as never,
+      );
+      expect(s.diagnostics.length, `${method} refusal`).toBeGreaterThan(0);
+    }
+
+    // List methods must not be intercepted by the Stream-scoped lowering.
+    const listScope = makeScope();
+    const listReceiver = {
+      kind: 'logic.ListLit',
+      type: { library: 'dart:core', name: 'List<int>' },
+      elements: [{ kind: 'logic.Lit', value: 1 }],
+    };
+    const listOut = emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: listReceiver,
+        method: 'contains',
+        args: [{ kind: 'logic.Lit', value: 1 }],
+      } as never,
+      listScope.scope as never,
+    );
+    expect(listOut).toBe('listContains([1], 1)');
+    expect(listScope.diagnostics).toEqual([]);
+  });
 });

@@ -2777,14 +2777,27 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             method === 'takeWhile' ||
             method === 'skipWhile' ||
             method === 'expand' ||
-            method === 'toList') &&
+            method === 'toList' ||
+            method === 'any' ||
+            method === 'every' ||
+            method === 'contains' ||
+            method === 'fold' ||
+            method === 'reduce' ||
+            method === 'forEach' ||
+            method === 'drain') &&
           (refReceiver?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
           String((refReceiver?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
         ) {
           const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
           const args = asArray(node['args']);
           const validArity =
-            method === 'toList' ? args.length === 0 : method === 'distinct' ? args.length <= 1 : args.length === 1;
+            method === 'toList'
+              ? args.length === 0
+              : method === 'distinct' || method === 'drain'
+                ? args.length <= 1
+                : method === 'fold'
+                  ? args.length === 2
+                  : args.length === 1;
           if (Object.keys(namedArgs).length > 0 || !validArity) {
             scope.report(
               GeneratorDiagnosticCode.UnsupportedCapability,
@@ -2793,7 +2806,11 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
                 ? '`Stream.toList` accepts zero arguments.'
                 : method === 'distinct'
                   ? '`Stream.distinct` accepts zero or one positional argument (`equals`) and no named arguments.'
-                  : `\`Stream.${method}\` accepts exactly one positional argument and no named arguments.`,
+                  : method === 'drain'
+                    ? '`Stream.drain` accepts zero or one positional argument (`futureValue`) and no named arguments.'
+                    : method === 'fold'
+                      ? '`Stream.fold` accepts exactly two positional arguments (`initialValue`, `combine`) and no named arguments.'
+                      : `\`Stream.${method}\` accepts exactly one positional argument and no named arguments.`,
               idOf(node),
             );
             return REFUSED;

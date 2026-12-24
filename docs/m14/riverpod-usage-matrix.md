@@ -1028,11 +1028,11 @@ is the `builder_locals_e2e` fixture above.
 5. `ProviderScope` overrides; refusal diagnostics for the unsupported list; documentation and an ADR (number to be
    assigned when written — coordinate with whoever holds the ADR sequence).
 
-## 7. Phase 4B Reconciliation (4B-1 through 4B-19)
+## 7. Phase 4B Reconciliation (4B-1 through 4B-21)
 
 > Note: This document remains a measured usage matrix and design record, **not** an accepted ADR.
 
-### Implemented and verified in Phases 4B-1 through 4B-19
+### Implemented and verified in Phases 4B-1 through 4B-21
 
 | Capability | Phase | Runtime / Generator Surface | Verification Evidence |
 | :--- | :--- | :--- | :--- |
@@ -1048,6 +1048,7 @@ is the `builder_locals_e2e` fixture above.
 | `Stream.map`, `where`, `skip`, `distinct` | 4B-15 | Pure chainable transformations on `DartStreamValue<T>` (`dart_stream.ts`), reusing `dartEquals` & `DartRangeError`; scoped `dart:async` `Stream` lowering (`expression.ts`) leaving collection methods untouched | Fake-timer runtime tests (`dart_stream_transforms.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `periodic().where().map().take()` Next.js + Playwright Chromium E2E (`0 → 20 → 40`) |
 | `Stream.takeWhile`, `skipWhile`, `expand` | 4B-17 | Pure chainable transformations on `DartStreamValue<T>` (`dart_stream.ts`) matching Dart SDK `_TakeWhileStream`, `_SkipWhileStream`, and `_ExpandStream`; scoped `dart:async` `Stream` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_transforms.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `periodic().skipWhile().takeWhile()` Next.js + Playwright Chromium E2E (`2 → 3 → 4`) |
 | `Stream.toList()`, `first`, `last`, `isEmpty`, `length` | 4B-19 | `Promise`-returning terminal ops on `DartStreamValue<T>` (`dart_stream.ts`) with `cancelOnError: true`, immediate upstream cancel on `first`/`isEmpty`, `DartStateError('No element')` on empty `first`/`last`; scoped `MethodCall`/`PropertyAccess` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_terminals.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `FutureProvider<List<int>>` with `periodic().where().map().take(3).toList()` Next.js + Playwright Chromium E2E (`[0, 20, 40]`, SSR pending → client resolved) |
+| `Stream.any(test)`, `every(test)`, `contains(needle)`, `fold(initial, combine)`, `reduce(combine)`, `forEach(action)`, `drain([futureValue])` | 4B-21 | `Promise`-returning terminal ops on `DartStreamValue<T>` (`dart_stream.ts`) matching Dart SDK `stream.dart`: `cancelOnError: true`, synchronous user callbacks (throw cancels upstream & rejects), immediate upstream cancel on `any`/`every`/`contains`, `dartEquals` in `contains`, `DartStateError('No element')` on empty `reduce`, omitted vs explicit `null` preserved in `drain`; scoped `MethodCall` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_more_terminals.test.ts`, 8/8), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `FutureProvider<int>` (`fold`) + `FutureProvider<bool>` (`any`) Next.js + Playwright Chromium E2E (`sum: 60 \| any: true`, SSR pending → client resolved, 0 errors) |
 
 ### Explicitly remaining deferred / unsupported
 
