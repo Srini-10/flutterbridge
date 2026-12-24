@@ -2396,6 +2396,22 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           return `${receiverText}.${identifierOf(String(node['property'] ?? ''))}`;
         }
       }
+      // Phase 4B-19: `dart:async` `Stream` terminal getters (`first`, `last`, `isEmpty`, `length`).
+      // Strictly scoped to `library === 'dart:async' && bare name === 'Stream'` so collection getters are untouched.
+      {
+        const prop = String(node['property'] ?? '');
+        const receiverForStream = node['receiver'] as Node | undefined;
+        if (
+          node['target'] === undefined &&
+          (prop === 'first' || prop === 'last' || prop === 'isEmpty' || prop === 'length') &&
+          (receiverForStream?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
+          String((receiverForStream?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
+        ) {
+          const receiverText = emitExpression(receiverForStream as Node, scope);
+          if (receiverText === REFUSED) return REFUSED;
+          return `${receiverText}.${prop}`;
+        }
+      }
       // Plain enums lower to their member-name string, so `enumVal.name` is the value itself.
       {
         const receiverForEnum = node['receiver'] as Node | undefined;
@@ -2760,20 +2776,24 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             method === 'distinct' ||
             method === 'takeWhile' ||
             method === 'skipWhile' ||
-            method === 'expand') &&
+            method === 'expand' ||
+            method === 'toList') &&
           (refReceiver?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
           String((refReceiver?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
         ) {
           const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
           const args = asArray(node['args']);
-          const validArity = method === 'distinct' ? args.length <= 1 : args.length === 1;
+          const validArity =
+            method === 'toList' ? args.length === 0 : method === 'distinct' ? args.length <= 1 : args.length === 1;
           if (Object.keys(namedArgs).length > 0 || !validArity) {
             scope.report(
               GeneratorDiagnosticCode.UnsupportedCapability,
               'error',
-              method === 'distinct'
-                ? '`Stream.distinct` accepts zero or one positional argument (`equals`) and no named arguments.'
-                : `\`Stream.${method}\` accepts exactly one positional argument and no named arguments.`,
+              method === 'toList'
+                ? '`Stream.toList` accepts zero arguments.'
+                : method === 'distinct'
+                  ? '`Stream.distinct` accepts zero or one positional argument (`equals`) and no named arguments.'
+                  : `\`Stream.${method}\` accepts exactly one positional argument and no named arguments.`,
               idOf(node),
             );
             return REFUSED;

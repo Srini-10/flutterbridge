@@ -284,4 +284,55 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
       expect(s.diagnostics.length, `${method} refusal`).toBeGreaterThan(0);
     }
   });
+
+  it('lowers dart:async Stream terminal ops (toList, first, last, isEmpty, length) and refuses bad shapes', () => {
+    const streamReceiver = {
+      kind: 'logic.New',
+      typeName: 'Stream',
+      type: { library: 'dart:async', name: 'Stream<int>' },
+      constructorName: 'empty',
+      args: [],
+    };
+
+    const okList = makeScope();
+    expect(
+      emitExpression(
+        { kind: 'logic.MethodCall', receiver: streamReceiver, method: 'toList', args: [] } as never,
+        okList.scope as never,
+      ),
+    ).toBe('DartStream.empty().toList()');
+    expect(okList.diagnostics).toEqual([]);
+
+    const badListArg = makeScope();
+    emitExpression(
+      { kind: 'logic.MethodCall', receiver: streamReceiver, method: 'toList', args: [{ kind: 'logic.Lit', value: 1 }] } as never,
+      badListArg.scope as never,
+    );
+    expect(badListArg.diagnostics.length).toBeGreaterThan(0);
+
+    const badListNamed = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: streamReceiver,
+        method: 'toList',
+        args: [],
+        namedArgs: { growable: { kind: 'logic.Lit', value: false } },
+      } as never,
+      badListNamed.scope as never,
+    );
+    expect(badListNamed.diagnostics.length).toBeGreaterThan(0);
+
+    for (const prop of ['first', 'last', 'isEmpty', 'length'] as const) {
+      const s = makeScope();
+      expect(
+        emitExpression(
+          { kind: 'logic.PropertyAccess', receiver: streamReceiver, property: prop } as never,
+          s.scope as never,
+        ),
+        prop,
+      ).toBe(`DartStream.empty().${prop}`);
+      expect(s.diagnostics, prop).toEqual([]);
+    }
+  });
 });

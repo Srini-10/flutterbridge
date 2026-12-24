@@ -3,6 +3,7 @@
 //   and `periodic(period, [computation])` (lazy, SSR-safe, interval-backed).
 // - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, `distinct([equals])`,
 //   `takeWhile(test)`, `skipWhile(test)`, and `expand(convert)`.
+// - Terminal operations: `toList()`, `first`, `last`, `isEmpty`, and `length`.
 //
 // Each returned stream implements both:
 // - `AsyncIterable<T>` (the TypeScript type emitted for Dart `Stream<T>` in `types.ts`), and
@@ -11,7 +12,7 @@
 // Cancelling a subscription propagates upstream and prevents any further `onData`, `onError`, or `onDone` callbacks.
 
 import { dartEquals } from '../riverpod/container.js';
-import { DartRangeError } from './dart_exceptions.js';
+import { DartRangeError, DartStateError } from './dart_exceptions.js';
 
 const DISTINCT_SENTINEL = Symbol('distinct-sentinel');
 
@@ -43,6 +44,16 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
   skipWhile(test: (event: T) => boolean): DartStreamValue<T>;
   /** `Stream.expand(convert)` — flattens each data event into zero or more output events in order. */
   expand<R>(convert: (event: T) => Iterable<R>): DartStreamValue<R>;
+  /** `Stream.toList()` — collects all data events in order; rejects and cancels upstream on error. */
+  toList(): Promise<T[]>;
+  /** `Stream.first` — resolves with the first data event (cancelling upstream); rejects with `DartStateError` if empty. */
+  readonly first: Promise<T>;
+  /** `Stream.last` — resolves with the last data event after completion; rejects with `DartStateError` if empty. */
+  readonly last: Promise<T>;
+  /** `Stream.isEmpty` — resolves `false` on first data event (cancelling upstream) or `true` if empty. */
+  readonly isEmpty: Promise<boolean>;
+  /** `Stream.length` — resolves with the total number of data events after completion. */
+  readonly length: Promise<number>;
 }
 
 /** Wraps a raw `{ listen, [Symbol.asyncIterator] }` stream source with supported chainable transformations. */
@@ -448,6 +459,136 @@ function withTake<T>(
             }
           }
         },
+      });
+    },
+    toList(): Promise<T[]> {
+      return new Promise<T[]>((resolve, reject) => {
+        const result: T[] = [];
+        let settled = false;
+        let sub: DartStreamSubscription | undefined;
+        sub = source.listen(
+          (value) => {
+            if (settled) return;
+            result.push(value);
+          },
+          (error) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            reject(error);
+          },
+          () => {
+            if (settled) return;
+            settled = true;
+            resolve(result);
+          },
+        );
+        if (settled) sub.cancel();
+      });
+    },
+    get first(): Promise<T> {
+      return new Promise<T>((resolve, reject) => {
+        let settled = false;
+        let sub: DartStreamSubscription | undefined;
+        sub = source.listen(
+          (value) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            resolve(value);
+          },
+          (error) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            reject(error);
+          },
+          () => {
+            if (settled) return;
+            settled = true;
+            reject(new DartStateError('No element'));
+          },
+        );
+        if (settled) sub.cancel();
+      });
+    },
+    get last(): Promise<T> {
+      return new Promise<T>((resolve, reject) => {
+        let settled = false;
+        let found = false;
+        let latest!: T;
+        let sub: DartStreamSubscription | undefined;
+        sub = source.listen(
+          (value) => {
+            if (settled) return;
+            found = true;
+            latest = value;
+          },
+          (error) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            reject(error);
+          },
+          () => {
+            if (settled) return;
+            settled = true;
+            if (found) resolve(latest);
+            else reject(new DartStateError('No element'));
+          },
+        );
+        if (settled) sub.cancel();
+      });
+    },
+    get isEmpty(): Promise<boolean> {
+      return new Promise<boolean>((resolve, reject) => {
+        let settled = false;
+        let sub: DartStreamSubscription | undefined;
+        sub = source.listen(
+          () => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            resolve(false);
+          },
+          (error) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            reject(error);
+          },
+          () => {
+            if (settled) return;
+            settled = true;
+            resolve(true);
+          },
+        );
+        if (settled) sub.cancel();
+      });
+    },
+    get length(): Promise<number> {
+      return new Promise<number>((resolve, reject) => {
+        let settled = false;
+        let count = 0;
+        let sub: DartStreamSubscription | undefined;
+        sub = source.listen(
+          () => {
+            if (settled) return;
+            count += 1;
+          },
+          (error) => {
+            if (settled) return;
+            settled = true;
+            sub?.cancel();
+            reject(error);
+          },
+          () => {
+            if (settled) return;
+            settled = true;
+            resolve(count);
+          },
+        );
+        if (settled) sub.cancel();
       });
     },
   };
