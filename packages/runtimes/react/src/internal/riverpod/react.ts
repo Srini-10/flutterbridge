@@ -78,6 +78,7 @@ export function useProviderContainer(): ProviderContainer {
 /** Component-scoped `WidgetRef` handle for imperative calls and `listenManual()` subscriptions. */
 export interface WidgetRef {
   read<T>(target: Listenable<T>): T;
+  exists(target: Listenable<unknown>): boolean;
   invalidate(target: Listenable<unknown>): void;
   refresh<T>(target: Listenable<T>): T;
   listenManual<T>(
@@ -114,6 +115,7 @@ export function useWidgetRef(): WidgetRef {
   return useMemo<WidgetRef>(
     () => ({
       read: <T>(target: Listenable<T>): T => container.read(target),
+      exists: (target: Listenable<unknown>): boolean => container.exists(target),
       invalidate: (target: Listenable<unknown>): void => container.invalidate(target),
       refresh: <T>(target: Listenable<T>): T => container.refresh(target),
       listenManual: <T>(

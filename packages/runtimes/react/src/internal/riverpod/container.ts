@@ -116,6 +116,16 @@ export interface Ref {
   refresh<T>(target: Listenable<T>): T;
   /** Runs `callback` when this provider is disposed or rebuilt. */
   onDispose(callback: () => void): void;
+  /** Prevents this `autoDispose` provider from being disposed until all returned links for this build are closed. */
+  keepAlive(): KeepAliveLink;
+  /** Whether an element for `target` already exists without initializing it or adding a dependency. */
+  exists(target: Listenable<unknown>): boolean;
+}
+
+/** Handle returned by {@link Ref.keepAlive}. */
+export interface KeepAliveLink {
+  readonly closed: boolean;
+  close(): void;
 }
 
 /** `ref.listen`'s and `container.listen`'s options. */
@@ -605,6 +615,7 @@ export class Element {
   edges: Edge[] = [];
   readonly dependents = new Set<Element>();
   readonly listeners = new Set<Listener>();
+  keepAliveLinks = new Set<object>();
   disposers: Array<() => void> = [];
   controller: StateController<unknown> | undefined;
   notifier: StateNotifier<unknown> | Notifier<unknown> | AsyncNotifier<unknown> | StreamNotifier<unknown> | undefined;
@@ -656,6 +667,11 @@ export class ProviderContainer {
   }
 
   // ── public surface ─────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  /** `container.exists(provider)` — whether an element for `target` already exists without creating or watching it. */
+  exists(target: Listenable<unknown>): boolean {
+    return this.existing(target.source) !== undefined;
+  }
 
   /** `container.read`. */
   read<T>(target: Listenable<T>): T {
@@ -1011,8 +1027,10 @@ export class ProviderContainer {
     if (rebuild && !element.def.equals(previous, value)) this.notify(element, previous);
   }
 
-  /** Runs what a rebuild or a disposal must undo: `onDispose` callbacks, subscriptions, edges. */
+  /** Runs what a rebuild or a disposal must undo: `onDispose` callbacks, keepAlive links, subscriptions, edges. */
   private tearDown(element: Element): void {
+    element.keepAliveLinks.clear();
+    element.keepAliveLinks = new Set();
     const disposers = element.disposers;
     element.disposers = [];
     for (const dispose of disposers) dispose();
@@ -1065,6 +1083,31 @@ export class ProviderContainer {
       onDispose: (callback) => {
         live();
         owner.disposers.push(callback);
+      },
+      keepAlive: (): KeepAliveLink => {
+        live();
+        const generation = owner.generation;
+        const links = owner.keepAliveLinks;
+        const token = {};
+        links.add(token);
+        let closed = false;
+        return {
+          get closed(): boolean {
+            return closed;
+          },
+          close: () => {
+            if (closed) return;
+            closed = true;
+            if (!links.delete(token)) return;
+            if (!owner.disposed && owner.generation === generation && owner.keepAliveLinks === links && links.size === 0) {
+              owner.container.scheduleDisposeCheck(owner);
+            }
+          },
+        };
+      },
+      exists: (target): boolean => {
+        live();
+        return this.exists(target);
       },
     };
   }
@@ -1152,7 +1195,9 @@ export class ProviderContainer {
   private scheduleDisposeCheck(element: Element): void {
     if (!element.def.autoDispose) return;
     queueMicrotask(() => {
-      if (!element.disposed && element.listeners.size === 0 && element.dependents.size === 0) this.disposeElement(element);
+      if (!element.disposed && element.listeners.size === 0 && element.dependents.size === 0 && element.keepAliveLinks.size === 0) {
+        this.disposeElement(element);
+      }
     });
   }
 

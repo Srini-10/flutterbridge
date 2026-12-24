@@ -954,6 +954,7 @@ export {
   defineStateNotifierFamily,
   type ContainerOptions,
   type Family,
+  type KeepAliveLink,
   type ListenOptions,
   type Listenable,
   type Override,
