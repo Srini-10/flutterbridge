@@ -38,10 +38,15 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
     AsyncNotifierProvider: 'AsyncNotifierProvider',
     AsyncNotifierProviderImpl: 'AsyncNotifierProvider',
     AutoDisposeAsyncNotifierProviderImpl: 'AsyncNotifierProvider',
+    StreamNotifierProvider: 'StreamNotifierProvider',
+    StreamNotifierProviderImpl: 'StreamNotifierProvider',
+    AutoDisposeStreamNotifierProviderImpl: 'StreamNotifierProvider',
     Notifier: 'Notifier',
     AutoDisposeNotifier: 'AutoDisposeNotifier',
     AsyncNotifier: 'AsyncNotifier',
     AutoDisposeAsyncNotifier: 'AutoDisposeAsyncNotifier',
+    StreamNotifier: 'StreamNotifier',
+    AutoDisposeStreamNotifier: 'AutoDisposeStreamNotifier',
     // `AsyncValue<T>` (`package:riverpod/src/common.dart`, confirmed directly against real analyzer
     // output) — what a `FutureProvider`/`StreamProvider` watcher reads. A `kit`-provided *value* type, not
     // a construction most real code performs (`AsyncValue.data(x)`/`.loading()`/`.error(e, st)` exist —
@@ -138,6 +143,8 @@ export const KIT_SUPERCLASS_MEMBERS: Readonly<Record<string, readonly string[]>>
   AutoDisposeNotifier: ['ref', 'state', 'mounted'],
   AsyncNotifier: ['ref', 'state', 'mounted'],
   AutoDisposeAsyncNotifier: ['ref', 'state', 'mounted'],
+  StreamNotifier: ['ref', 'state', 'mounted'],
+  AutoDisposeStreamNotifier: ['ref', 'state', 'mounted'],
   ChangeNotifier: ['notifyListeners', 'dispose'],
   Cubit: ['state', 'emit', 'isClosed', 'close'],
   Bloc: ['state', 'emit', 'on', 'add', 'isClosed', 'close'],

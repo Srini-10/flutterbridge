@@ -3897,10 +3897,25 @@ function lowerRiverpodBuilderConstruction(node: Node, shape: RiverpodBuilderShap
   // `'notifier'` case) calls its factory with *zero* arguments unconditionally — sound for the real,
   // non-family shape this generator supports, silently wrong for a family one, which never reaches real
   // Dart in the first place (its own `N` already refuses) but should not have two different reasons to.
-  if (shape.kind === 'notifier' || shape.kind === 'asyncNotifier') {
-    const label = shape.kind === 'asyncNotifier' ? 'AsyncNotifierProvider.family' : 'NotifierProvider.family';
-    const base = shape.kind === 'asyncNotifier' ? 'AsyncNotifierProvider' : 'NotifierProvider';
-    const familyBase = shape.kind === 'asyncNotifier' ? 'FamilyAsyncNotifier' : 'FamilyNotifier';
+  if (shape.kind === 'notifier' || shape.kind === 'asyncNotifier' || shape.kind === 'streamNotifier') {
+    const label =
+      shape.kind === 'streamNotifier'
+        ? 'StreamNotifierProvider.family'
+        : shape.kind === 'asyncNotifier'
+          ? 'AsyncNotifierProvider.family'
+          : 'NotifierProvider.family';
+    const base =
+      shape.kind === 'streamNotifier'
+        ? 'StreamNotifierProvider'
+        : shape.kind === 'asyncNotifier'
+          ? 'AsyncNotifierProvider'
+          : 'NotifierProvider';
+    const familyBase =
+      shape.kind === 'streamNotifier'
+        ? 'FamilyStreamNotifier'
+        : shape.kind === 'asyncNotifier'
+          ? 'FamilyAsyncNotifier'
+          : 'FamilyNotifier';
     scope.report(
       GeneratorDiagnosticCode.UnsupportedCapability,
       'error',

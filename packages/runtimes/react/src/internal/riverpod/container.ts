@@ -95,7 +95,7 @@ export function sourceKeyOf(target: Listenable<unknown>): string {
 // ── providers ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** What a provider builds. */
-export type ProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'asyncNotifier' | 'future' | 'stream';
+export type ProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'asyncNotifier' | 'streamNotifier' | 'future' | 'stream';
 
 /** The part a `StreamProvider`'s `create` returns: anything that can be listened to, or iterated. */
 export interface StreamLike<T> {
@@ -218,7 +218,7 @@ class NotifierView extends Listenable<unknown> {
   }
   pick(element: Element): unknown {
     if (element.def.kind === 'state') return element.controller;
-    if (element.def.kind === 'stateNotifier' || element.def.kind === 'notifier' || element.def.kind === 'asyncNotifier') return element.notifier;
+    if (element.def.kind === 'stateNotifier' || element.def.kind === 'notifier' || element.def.kind === 'asyncNotifier' || element.def.kind === 'streamNotifier') return element.notifier;
     throw new Error(`\`${element.def.name ?? element.def.kind}\` has no \`.notifier\``);
   }
   same(a: unknown, b: unknown): boolean {
@@ -487,6 +487,70 @@ export class AsyncNotifier<S> {
  */
 export class AutoDisposeAsyncNotifier<S> extends AsyncNotifier<S> {}
 
+/**
+ * `StreamNotifier<S>` — Riverpod 2.6.1's stream counterpart to {@link AsyncNotifier}.
+ *
+ * Uses the identical zero-argument factory + post-construction `[ATTACH_REF]`/`[ATTACH]` protocol,
+ * while `build()` returns a `StreamLike<S>` or `AsyncIterable<S>` driven through `runAsync()`.
+ */
+export class StreamNotifier<S> {
+  #state: AsyncValue<S> = AsyncValue.loading<S>();
+  #mounted = true;
+  #onChange: ((previous: AsyncValue<S>, next: AsyncValue<S>) => void) | undefined;
+  #ref: Ref | undefined;
+
+  /** The provider's own `Ref` — available from `build()` onward, never before. */
+  get ref(): Ref {
+    if (this.#ref === undefined) throw new Error('Bad state: `ref` is not available before `build()` runs.');
+    return this.#ref;
+  }
+
+  get state(): AsyncValue<S> {
+    return this.#state;
+  }
+
+  set state(next: AsyncValue<S>) {
+    if (!this.#mounted) throw new Error('Bad state: Tried to use a StreamNotifier after `dispose` was called.');
+    const previous = this.#state;
+    this.#state = next;
+    if (!previous.$eq(next)) this.#onChange?.(previous, next);
+  }
+
+  get mounted(): boolean {
+    return this.#mounted;
+  }
+
+  dispose(): void {
+    this.#mounted = false;
+  }
+
+  /** The container's hook for direct `state = ...` updates; not part of the Dart surface. */
+  [ATTACH](onChange: (previous: AsyncValue<S>, next: AsyncValue<S>) => void): void {
+    this.#onChange = onChange;
+  }
+
+  /** Internal helper called only by `ProviderContainer.run` for `streamNotifier`. */
+  _syncFromContainer(next: AsyncValue<S>): void {
+    this.#state = next;
+  }
+
+  /** The container's hook; not part of the Dart surface. Set exactly once, before `build()` runs. */
+  [ATTACH_REF](ref: Ref): void {
+    this.#ref = ref;
+  }
+
+  /** Overridden by the project's own subclass: returns the stream backing this provider. */
+  build(): StreamLike<S> | AsyncIterable<S> {
+    throw new Error('Bad state: a `StreamNotifier` subclass must override `build()`.');
+  }
+}
+
+/**
+ * `AutoDisposeStreamNotifier<S>` — the `autoDispose`-flavoured base for `StreamNotifierProvider.autoDispose`.
+ * Like `AutoDisposeAsyncNotifier`, `autoDispose` itself is tracked on the provider's definition.
+ */
+export class AutoDisposeStreamNotifier<S> extends StreamNotifier<S> {}
+
 /** The controller a `StateProvider` exposes as `.notifier`. */
 export class StateController<S> {
   constructor(
@@ -542,7 +606,7 @@ export class Element {
   readonly listeners = new Set<Listener>();
   disposers: Array<() => void> = [];
   controller: StateController<unknown> | undefined;
-  notifier: StateNotifier<unknown> | Notifier<unknown> | AsyncNotifier<unknown> | undefined;
+  notifier: StateNotifier<unknown> | Notifier<unknown> | AsyncNotifier<unknown> | StreamNotifier<unknown> | undefined;
   deferred: Deferred | undefined;
   subscription: { cancel(): unknown } | undefined;
   overridden: Override | undefined;
@@ -791,6 +855,32 @@ export class ProviderContainer {
 
       case 'asyncNotifier': {
         const factory = create as unknown as () => AsyncNotifier<unknown>;
+        const notifier = factory();
+        notifier[ATTACH_REF](ref);
+        element.notifier = notifier;
+        notifier[ATTACH]((before, now) => {
+          if (element.notifier !== notifier || element.disposed) return;
+          element.value = now;
+          this.asyncChanged(element, before);
+        });
+        element.disposers.push(() => notifier.dispose());
+        this.runAsync(
+          element,
+          () => notifier.build(),
+          generation,
+          rebuild,
+          previous as AsyncValue<unknown> | undefined,
+          (next) => {
+            if (element.notifier === notifier && !element.disposed) {
+              notifier._syncFromContainer(next);
+            }
+          },
+        );
+        return;
+      }
+
+      case 'streamNotifier': {
+        const factory = create as unknown as () => StreamNotifier<unknown>;
         const notifier = factory();
         notifier[ATTACH_REF](ref);
         element.notifier = notifier;
@@ -1174,6 +1264,24 @@ export class AsyncNotifierProvider<N extends AsyncNotifier<any>, _S = unknown> e
   }
 
   /** `provider.notifier` — the concrete `AsyncNotifier` instance. */
+  override get notifier(): Listenable<N> {
+    return super.notifier as Listenable<N>;
+  }
+}
+
+/**
+ * `StreamNotifierProvider<N extends StreamNotifier<S>, S>(Ctor.new)` — Riverpod 2.6.1's stream
+ * counterpart to {@link AsyncNotifierProvider}. Watchers read `AsyncValue<S>`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint bound, not a value's own type; see `AsyncNotifierProvider`'s own doc.
+export class StreamNotifierProvider<N extends StreamNotifier<any>, _S = unknown> extends ProviderInstance<
+  N extends StreamNotifier<infer S> ? AsyncValue<S> : never
+> {
+  constructor(create: () => N, options: ProviderOptions = {}) {
+    super(new ProviderDef('streamNotifier', create as ProviderDef['create'], options.autoDispose ?? false, options.name, false), undefined, false);
+  }
+
+  /** `provider.notifier` — the concrete `StreamNotifier` instance. */
   override get notifier(): Listenable<N> {
     return super.notifier as Listenable<N>;
   }

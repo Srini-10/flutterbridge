@@ -82,7 +82,7 @@ describe('riverpodBuilderShapeOf', () => {
   });
 
   it('refuses a builder name this table does not know, rather than guessing a kind', () => {
-    expect(riverpodBuilderShapeOf({ library: BUILDERS_LIBRARY, name: 'StreamNotifierProviderBuilder' })).toBeUndefined();
+    expect(riverpodBuilderShapeOf({ library: BUILDERS_LIBRARY, name: 'UnknownProviderBuilder' })).toBeUndefined();
     expect(riverpodBuilderShapeOf({ library: BUILDERS_LIBRARY, name: 'NotAKnownShapeBuilder' })).toBeUndefined();
   });
 
