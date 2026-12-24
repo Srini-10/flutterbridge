@@ -2,7 +2,7 @@
 // - Factories: `empty()`, `value(v)`, `fromIterable(items)`, `error(err)` (microtask-based),
 //   and `periodic(period, [computation])` (lazy, SSR-safe, interval-backed).
 // - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, `distinct([equals])`,
-//   `takeWhile(test)`, `skipWhile(test)`, and `expand(convert)`.
+//   `takeWhile(test)`, `skipWhile(test)`, `expand(convert)`, and `handleError(onError, { test })`.
 // - Terminal operations: `toList()`, `first`, `last`, `isEmpty`, `length`,
 //   `any(test)`, `every(test)`, `contains(needle)`, `fold(initial, combine)`,
 //   `reduce(combine)`, `forEach(action)`, and `drain([futureValue])`.
@@ -46,6 +46,11 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
   skipWhile(test: (event: T) => boolean): DartStreamValue<T>;
   /** `Stream.expand(convert)` — flattens each data event into zero or more output events in order. */
   expand<R>(convert: (event: T) => Iterable<R>): DartStreamValue<R>;
+  /** `Stream.handleError(onError, { test })` — intercepts matching upstream errors without terminating the stream. */
+  handleError(
+    onError: (error: unknown, stackTrace: unknown) => void,
+    options?: { readonly test?: (error: unknown) => boolean },
+  ): DartStreamValue<T>;
   /** `Stream.toList()` — collects all data events in order; rejects and cancels upstream on error. */
   toList(): Promise<T[]>;
   /** `Stream.first` — resolves with the first data event (cancelling upstream); rejects with `DartStateError` if empty. */
@@ -474,6 +479,102 @@ function withTake<T>(
             for (const item of convert(value)) {
               yield item;
             }
+          }
+        },
+      });
+    },
+    handleError(
+      onError: (error: unknown, stackTrace: unknown) => void,
+      options?: { readonly test?: (error: unknown) => boolean },
+    ): DartStreamValue<T> {
+      const test = options?.test;
+      const invokeOnError = (error: unknown): void => {
+        const stackTrace = error instanceof Error ? (error.stack ?? null) : null;
+        if (onError.length >= 2) {
+          (onError as (err: unknown, st: unknown) => void)(error, stackTrace);
+        } else {
+          (onError as (err: unknown) => void)(error);
+        }
+      };
+      const handleUpstreamError = (error: unknown, emitError: (err: unknown) => void): void => {
+        let matches = true;
+        if (test !== undefined) {
+          try {
+            matches = test(error);
+          } catch (thrown) {
+            emitError(thrown);
+            return;
+          }
+        }
+        if (matches) {
+          try {
+            invokeOnError(error);
+          } catch (thrown) {
+            emitError(Object.is(thrown, error) ? error : thrown);
+          }
+        } else {
+          emitError(error);
+        }
+      };
+      return withTake<T>({
+        listen(onData, onErrorDown, onDone) {
+          let cancelled = false;
+          const upstream = source.listen(
+            (value) => {
+              if (!cancelled) onData(value);
+            },
+            (error) => {
+              if (cancelled) return;
+              handleUpstreamError(error, (forwarded) => {
+                if (!cancelled) onErrorDown?.(forwarded);
+              });
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          // Use `listen()` rather than `for await` so handled errors do not abort iteration.
+          type Item =
+            | { readonly kind: 'data'; readonly value: T }
+            | { readonly kind: 'error'; readonly error: unknown }
+            | { readonly kind: 'done' };
+          const queue: Item[] = [];
+          let wake: (() => void) | undefined;
+          const push = (item: Item): void => {
+            queue.push(item);
+            wake?.();
+            wake = undefined;
+          };
+          const upstream = source.listen(
+            (value) => push({ kind: 'data', value }),
+            (error) => handleUpstreamError(error, (forwarded) => push({ kind: 'error', error: forwarded })),
+            () => push({ kind: 'done' }),
+          );
+          try {
+            while (true) {
+              if (queue.length === 0) {
+                await new Promise<void>((resolve) => {
+                  wake = resolve;
+                });
+              }
+              const item = queue.shift()!;
+              if (item.kind === 'done') return;
+              if (item.kind === 'error') throw item.error;
+              yield item.value;
+            }
+          } finally {
+            upstream.cancel();
           }
         },
       });

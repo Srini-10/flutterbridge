@@ -2777,6 +2777,7 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             method === 'takeWhile' ||
             method === 'skipWhile' ||
             method === 'expand' ||
+            method === 'handleError' ||
             method === 'toList' ||
             method === 'any' ||
             method === 'every' ||
@@ -2790,6 +2791,30 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         ) {
           const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
           const args = asArray(node['args']);
+          if (method === 'handleError') {
+            const namedKeys = Object.keys(namedArgs);
+            const invalidNamed = namedKeys.filter((k) => k !== 'test');
+            if (args.length !== 1 || invalidNamed.length > 0) {
+              scope.report(
+                GeneratorDiagnosticCode.UnsupportedCapability,
+                'error',
+                invalidNamed.length > 0
+                  ? `\`Stream.handleError\` received unsupported named argument(s): ${invalidNamed.join(', ')}. Only \`test\` is supported.`
+                  : '`Stream.handleError` accepts exactly one positional argument (`onError`) and optional named `test`.',
+                idOf(node),
+              );
+              return REFUSED;
+            }
+            const receiverText = emitExpression(refReceiver as Node, scope);
+            const onErrorText = emitExpression(args[0] as Node, scope);
+            if (receiverText === REFUSED || onErrorText === REFUSED) return REFUSED;
+            if (Object.hasOwn(namedArgs, 'test')) {
+              const testText = emitExpression(namedArgs['test'] as Node, scope);
+              if (testText === REFUSED) return REFUSED;
+              return `${receiverText}.handleError(${onErrorText}, { test: ${testText} })`;
+            }
+            return `${receiverText}.handleError(${onErrorText})`;
+          }
           const validArity =
             method === 'toList'
               ? args.length === 0
