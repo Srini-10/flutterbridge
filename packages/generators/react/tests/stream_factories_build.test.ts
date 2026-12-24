@@ -66,8 +66,42 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
     }
   });
 
-  it('continues to refuse Stream.periodic and StreamController', () => {
-    const periodic = makeScope();
+  it('lowers Stream.periodic(period) and Stream.periodic(period, computation)', () => {
+    const oneArg = makeScope();
+    expect(
+      emitExpression(
+        {
+          kind: 'logic.New',
+          typeName: 'Stream',
+          type: { library: 'dart:async', name: 'Stream<int?>' },
+          constructorName: 'periodic',
+          args: [{ kind: 'logic.Lit', value: 100 }],
+        } as never,
+        oneArg.scope as never,
+      ),
+    ).toBe('DartStream.periodic(100)');
+    expect(oneArg.diagnostics).toEqual([]);
+
+    const twoArg = makeScope();
+    const out = emitExpression(
+      {
+        kind: 'logic.New',
+        typeName: 'Stream',
+        type: { library: 'dart:async', name: 'Stream<int>' },
+        constructorName: 'periodic',
+        args: [
+          { kind: 'logic.Lit', value: 100 },
+          { kind: 'logic.Lit', value: 2 },
+        ],
+      } as never,
+      twoArg.scope as never,
+    );
+    expect(out).toBe('DartStream.periodic(100, 2)');
+    expect(twoArg.diagnostics).toEqual([]);
+  });
+
+  it('continues to refuse unsupported Stream.periodic shapes and StreamController', () => {
+    const zeroArgs = makeScope();
     emitExpression(
       {
         kind: 'logic.New',
@@ -76,9 +110,23 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
         constructorName: 'periodic',
         args: [],
       },
-      periodic.scope as never,
+      zeroArgs.scope as never,
     );
-    expect(periodic.diagnostics.length).toBeGreaterThan(0);
+    expect(zeroArgs.diagnostics.length).toBeGreaterThan(0);
+
+    const namedArg = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.New',
+        typeName: 'Stream',
+        type: { library: 'dart:async', name: 'Stream<int>' },
+        constructorName: 'periodic',
+        args: [{ kind: 'logic.Lit', value: 100 }],
+        namedArgs: { extra: { kind: 'logic.Lit', value: true } },
+      } as never,
+      namedArg.scope as never,
+    );
+    expect(namedArg.diagnostics.length).toBeGreaterThan(0);
 
     const controller = makeScope();
     emitExpression(

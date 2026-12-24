@@ -1043,12 +1043,14 @@ is the `builder_locals_e2e` fixture above.
 | `ConsumerStatefulWidget` & `ConsumerState` | 4B-5 | Existing `material_catalog.dart`, `component.ts` (`declareRiverpodRef`), `expression.ts` (`isWidgetRefType`), `useLifecycle`, `useListen`, `useWatch` | Real `flutter_riverpod: 2.6.1` fixture (`HostScreen` + `CounterPanel`) verified through `dart analyze` → `bridge build` → `tsc --noEmit` → `next build` → Playwright Chromium (SSR, `initState` `ref.read`, `setState`, `ref.watch`, `ref.listen`, unmount disposal, 0 errors; no compiler changes required) |
 | `ref.listenManual()` & `ProviderSubscription<T>` | 4B-7 | `Subscription<T>` (`closed`, `close()`, `read()`) in `container.ts`, component-scoped `useWidgetRef()` in `react.ts`, `package_kit.ts` (`ProviderSubscription`), `component.ts`, `expression.ts` | Runtime + **StrictMode** tests (`riverpod_listen_manual.test.ts`), generator tests (`riverpod_listen_manual_build.test.ts`), real `flutter_riverpod: 2.6.1` fixture verified through `dart analyze` → `bridge build` → `tsc --noEmit` → `next build` → Playwright Chromium (`fireImmediately`, `read()`, explicit `close()`, unmount auto-disposal, remount, 0 errors) |
 | `ref.keepAlive()` (`KeepAliveLink`) & `ref.exists()` | 4B-9 | `KeepAliveLink` (`closed`, `close()`), per-build `keepAliveLinks` in `Element`/`tearDown`/`scheduleDisposeCheck`, `exists()` on `ProviderContainer`, `Ref`, and `WidgetRef`, `KeepAliveLink` mapping in `package_kit.ts` | Runtime tests (`riverpod_keepalive_exists.test.ts`), generator tests (`riverpod_keepalive_exists_build.test.ts`), real `flutter_riverpod: 2.6.1` fixture verified through `dart analyze` → `bridge build` → `tsc --noEmit` → `next build` → Playwright Chromium (family isolation, invalidate clearing old link, `exists()` non-initializing, 0 errors) |
+| `Stream.periodic(period, [computation])` | 4B-11 | Lazy, SSR-safe `DartStream.periodic` (`dart_stream.ts`), `SDK_VALUE_CONSTRUCTIONS['Stream.periodic']` (`expression.ts`) | Fake-timer runtime & SSR tests (`dart_stream_periodic.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` SSR-to-browser Next.js + Playwright Chromium E2E |
 
 ### Explicitly remaining deferred / unsupported
 
 - `ref.listenManual(..., onError: ...)` — explicitly refused until `ProviderContainer.listen` has a dedicated error-callback channel
 - `ProviderContainer` constructed directly in application code (kept in `onlyClasses` refusal list)
-- `Stream.periodic`, `StreamController`, `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
+- `StreamController`, `pause()`/`resume()` semantics, `Stream.take(n)`
+- `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
 - `@riverpod` / `riverpod_generator` code generation
 - `ref.keepAlive`, `ref.exists`, `ref.state` outside a notifier
 - Family variants of `AsyncNotifier` / `StreamNotifier` not yet verified end-to-end

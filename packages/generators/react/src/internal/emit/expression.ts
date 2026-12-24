@@ -1712,6 +1712,13 @@ const SDK_VALUE_CONSTRUCTIONS: Readonly<
   'Stream.empty': { library: 'dart:async', build: (_a, _n, use) => `${use('DartStream')}.empty()` },
   'Stream.fromIterable': { library: 'dart:async', build: (a, _n, use) => `${use('DartStream')}.fromIterable(${a.join(', ')})` },
   'Stream.error': { library: 'dart:async', build: (a, _n, use) => `${use('DartStream')}.error(${a.join(', ')})` },
+  'Stream.periodic': {
+    library: 'dart:async',
+    build: (a, n, use) => {
+      if (Object.keys(n).length > 0 || a.length < 1 || a.length > 2) return undefined;
+      return `${use('DartStream')}.periodic(${a.join(', ')})`;
+    },
+  },
   'DeepCollectionEquality.': { library: 'package:collection/', build: (_a, _n, use) => `new ${use('DartDeepCollectionEquality')}()` },
   'EqualUnmodifiableListView.': { library: 'package:freezed_annotation/', build: (a, _n, use) => `${use('listFrom')}(${a.join(', ')})` },
   'EqualUnmodifiableMapView.': { library: 'package:freezed_annotation/', build: (a, _n, use) => `${use('mapFrom')}(${a.join(', ')})` },
