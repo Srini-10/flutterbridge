@@ -65,12 +65,10 @@ export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
     packages: ['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier'],
     label: 'Riverpod (beyond the supported subset)',
     status: 'not-implemented',
-    capability: '`ConsumerStatefulWidget`, `ConsumerState`, and `ProviderContainer` — `Provider`, `StateProvider`, `StateNotifierProvider`, `FutureProvider`, `StreamProvider`, `NotifierProvider`, `AsyncNotifierProvider`, `StreamNotifierProvider`, `ConsumerWidget`, and `Consumer` are supported',
+    capability: '`ProviderContainer` — `Provider`, `StateProvider`, `StateNotifierProvider`, `FutureProvider`, `StreamProvider`, `NotifierProvider`, `AsyncNotifierProvider`, `StreamNotifierProvider`, `ConsumerWidget`, `ConsumerStatefulWidget`, `ConsumerState`, and `Consumer` are supported',
     browser: 'a signal or store per provider, and a subscription per `ref.watch`',
     workaround: STATE,
     onlyClasses: [
-      'ConsumerStatefulWidget',
-      'ConsumerState',
       'ProviderContainer',
     ],
   },

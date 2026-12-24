@@ -42,10 +42,8 @@ export const PACKAGE_SPECS: readonly PackageSpec[] = [
     packages: ['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier'],
     label: 'Riverpod (beyond the supported subset)',
     status: 'not-implemented',
-    capability: '`ConsumerStatefulWidget`, `ConsumerState`, and `ProviderContainer`',
+    capability: '`ProviderContainer`',
     onlyClasses: [
-      'ConsumerStatefulWidget',
-      'ConsumerState',
       'ProviderContainer',
     ],
   },

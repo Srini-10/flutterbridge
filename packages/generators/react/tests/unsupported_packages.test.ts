@@ -34,10 +34,12 @@ describe('package recognition', () => {
       'Provider',
       'StateProvider',
       'ConsumerWidget',
+      'ConsumerStatefulWidget',
+      'ConsumerState',
     ]) {
       expect(unsupportedPackageOf('package:flutter_riverpod/src/consumer.dart', supported), supported).toBeUndefined();
     }
-    for (const unsupported of ['ConsumerStatefulWidget', 'ConsumerState', 'ProviderContainer']) {
+    for (const unsupported of ['ProviderContainer']) {
       expect(unsupportedPackageOf('package:flutter_riverpod/src/consumer.dart', unsupported), unsupported).toBeDefined();
     }
     // `supabase_flutter` has a partial adapter: supported classes pass, unimplemented ones are refused by name.
@@ -74,7 +76,7 @@ describe('the per-package summary', () => {
   it('counts typed references by package, across nested nodes, sorted', () => {
     const nodes = [
       { kind: 'a', type: { library: 'package:dio/src/cancel_token.dart', name: 'CancelToken' }, inner: [{ type: { library: 'package:dio/src/dio.dart', name: 'Dio' } }, { type: { library: 'package:dio/src/form_data.dart', name: 'FormData' } }] },
-      { kind: 'b', type: { library: 'package:flutter_riverpod/src/x.dart', name: 'ConsumerStatefulWidget' } },
+      { kind: 'b', type: { library: 'package:flutter_riverpod/src/x.dart', name: 'ProviderContainer' } },
       { kind: 'c', type: { library: 'package:go_router/go_router.dart' } },
     ];
     const found = unsupportedPackagesIn(nodes).map((entry) => [entry.model.label, entry.references]);
