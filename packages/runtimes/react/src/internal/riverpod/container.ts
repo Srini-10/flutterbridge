@@ -109,7 +109,7 @@ export interface Ref {
   /** Reads a provider without depending on it. */
   read<T>(target: Listenable<T>): T;
   /** Runs `callback(previous, next)` when the target changes; closed when this provider is rebuilt or disposed. */
-  listen<T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options?: ListenOptions): Subscription;
+  listen<T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options?: ListenOptions): Subscription<T>;
   /** Marks a provider for rebuilding. */
   invalidate(target: Listenable<unknown>): void;
   /** Rebuilds a provider now and returns its new value. */
@@ -124,9 +124,10 @@ export interface ListenOptions {
 }
 
 /** What `listen` returns. */
-export interface Subscription {
+export interface Subscription<T = unknown> {
+  readonly closed: boolean;
   close(): void;
-  read(): unknown;
+  read(): T;
 }
 
 /** How a provider is declared. */
@@ -666,10 +667,10 @@ export class ProviderContainer {
   }
 
   /** `container.listen`. */
-  listen<T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options: ListenOptions = {}): Subscription {
+  listen<T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options: ListenOptions = {}): Subscription<T> {
     const element = this.elementFor(target.source);
     this.ensureFresh(element);
-    return this.subscribe(element, target, callback as Listener['callback'], options);
+    return this.subscribe(element, target, callback as Listener['callback'], options) as Subscription<T>;
   }
 
   /**
@@ -1045,13 +1046,13 @@ export class ProviderContainer {
         dependency.container.ensureFresh(dependency);
         return target.pick(dependency);
       },
-      listen: <T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options?: ListenOptions): Subscription => {
+      listen: <T>(target: Listenable<T>, callback: (previous: T | null, next: T) => void, options?: ListenOptions): Subscription<T> => {
         live();
         const dependency = this.elementFor(target.source);
         dependency.container.ensureFresh(dependency);
         const subscription = dependency.container.subscribe(dependency, target, callback as Listener['callback'], options ?? {});
         owner.disposers.push(() => subscription.close());
-        return subscription;
+        return subscription as Subscription<T>;
       },
       invalidate: (target) => {
         live();
@@ -1128,10 +1129,16 @@ export class ProviderContainer {
 
   private subscribe(element: Element, target: Listenable<unknown>, callback: Listener['callback'], options: ListenOptions): Subscription {
     const listener: Listener = { target, callback, last: target.pick(element) };
+    let closed = false;
     element.listeners.add(listener);
     if (options.fireImmediately === true) callback(null, listener.last);
     return {
+      get closed(): boolean {
+        return closed;
+      },
       close: () => {
+        if (closed) return;
+        closed = true;
         if (!element.listeners.delete(listener)) return;
         element.container.scheduleDisposeCheck(element);
       },

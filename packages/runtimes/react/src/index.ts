@@ -963,4 +963,4 @@ export {
   type StreamLike,
   type Subscription as ProviderSubscription,
 } from './internal/riverpod/container.js';
-export { ProviderScope, useListen, useProviderContainer, useRead, useWatch, type ProviderScopeProps } from './internal/riverpod/react.js';
+export { ProviderScope, useListen, useProviderContainer, useRead, useWatch, useWidgetRef, type ProviderScopeProps, type WidgetRef } from './internal/riverpod/react.js';

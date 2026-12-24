@@ -63,6 +63,7 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
     // pre-existing, general ("a widget returned by a call"), non-Riverpod limitation in the render-tree
     // extractor, not a new gap this row introduces or could close.
     AsyncValue: 'AsyncValue',
+    ProviderSubscription: 'ProviderSubscription',
   },
   // `class MyController extends StateNotifier<S>` — `flutter_riverpod` re-exports the class, but the analyzer resolves it
   // to its true declaring library, `package:state_notifier/state_notifier.dart` (confirmed directly against real analyzer

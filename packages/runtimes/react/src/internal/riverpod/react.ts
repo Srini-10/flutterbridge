@@ -34,6 +34,7 @@ import {
   type ListenOptions,
   type Override,
   type ProviderInstance,
+  type Subscription,
 } from './container.js';
 
 const ScopeContext = createContext<ProviderContainer | undefined>(undefined);
@@ -72,6 +73,85 @@ export function useProviderContainer(): ProviderContainer {
   const container = useContext(ScopeContext);
   if (container === undefined) throw new Error('No ProviderScope found: wrap the application in a ProviderScope.');
   return container;
+}
+
+/** Component-scoped `WidgetRef` handle for imperative calls and `listenManual()` subscriptions. */
+export interface WidgetRef {
+  read<T>(target: Listenable<T>): T;
+  invalidate(target: Listenable<unknown>): void;
+  refresh<T>(target: Listenable<T>): T;
+  listenManual<T>(
+    target: Listenable<T>,
+    callback: (previous: T | null, next: T) => void,
+    options?: ListenOptions,
+  ): Subscription<T>;
+}
+
+/**
+ * Returns a stable, component-scoped {@link WidgetRef} whose `listenManual()` subscriptions are tracked
+ * per component and closed automatically when the component unmounts (matching Riverpod 2.6.1's
+ * `ConsumerStatefulElement._manualListeners`).
+ *
+ * StrictMode-safe: effect mount re-arms `alive` before sibling `useLifecycle` effects run, so a
+ * development mount → unmount → remount cycle leaves exactly one live subscription and no leaks.
+ */
+export function useWidgetRef(): WidgetRef {
+  const container = useProviderContainer();
+  const alive = useRef(true);
+  const manualSubscriptions = useRef<Set<Subscription>>(new Set());
+
+  useEffect(() => {
+    alive.current = true;
+    const subs = manualSubscriptions.current;
+    return () => {
+      alive.current = false;
+      const snapshot = [...subs];
+      subs.clear();
+      for (const sub of snapshot) sub.close();
+    };
+  }, [container]);
+
+  return useMemo<WidgetRef>(
+    () => ({
+      read: <T>(target: Listenable<T>): T => container.read(target),
+      invalidate: (target: Listenable<unknown>): void => container.invalidate(target),
+      refresh: <T>(target: Listenable<T>): T => container.refresh(target),
+      listenManual: <T>(
+        target: Listenable<T>,
+        callback: (previous: T | null, next: T) => void,
+        options?: ListenOptions,
+      ): Subscription<T> => {
+        if (!alive.current) {
+          throw new Error('Bad state: Cannot use "ref" after the widget was disposed.');
+        }
+        let closed = false;
+        let wrapper: Subscription<T>;
+        const raw = container.listen(
+          target,
+          (previous, next) => {
+            if (closed || !alive.current) return;
+            callback(previous, next);
+          },
+          options,
+        );
+        wrapper = {
+          get closed(): boolean {
+            return closed;
+          },
+          close: () => {
+            if (closed) return;
+            closed = true;
+            manualSubscriptions.current.delete(wrapper);
+            raw.close();
+          },
+          read: () => raw.read(),
+        };
+        if (!closed) manualSubscriptions.current.add(wrapper);
+        return wrapper;
+      },
+    }),
+    [container],
+  );
 }
 
 /**

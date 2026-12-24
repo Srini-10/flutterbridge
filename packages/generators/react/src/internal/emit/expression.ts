@@ -2713,6 +2713,38 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           );
           return REFUSED;
         }
+        if (method === 'listenManual' && isWidgetRefType(refReceiver?.['type'] as Node | undefined)) {
+          const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
+          const namedKeys = Object.keys(namedArgs).sort();
+          if (Object.hasOwn(namedArgs, 'onError')) {
+            scope.report(
+              GeneratorDiagnosticCode.UnsupportedCapability,
+              'error',
+              '`ref.listenManual(..., onError: ...)` is not yet supported because `ProviderContainer.listen` has no dedicated `onError` callback channel. Remove `onError` or handle errors via `AsyncValue` state.',
+              idOf(node),
+            );
+            return REFUSED;
+          }
+          const unknown = namedKeys.filter((k) => k !== 'fireImmediately');
+          if (unknown.length > 0) {
+            scope.report(
+              GeneratorDiagnosticCode.UnsupportedCapability,
+              'error',
+              `\`ref.listenManual\` received unsupported named argument(s): ${unknown.join(', ')}. Only \`fireImmediately\` is supported.`,
+              idOf(node),
+            );
+            return REFUSED;
+          }
+          const receiverText = emitExpression(refReceiver as Node, scope);
+          const args = asArray(node['args']).map((a) => emitExpression(a, scope));
+          if (receiverText === REFUSED || args.includes(REFUSED)) return REFUSED;
+          if (Object.hasOwn(namedArgs, 'fireImmediately')) {
+            const fireText = emitExpression(namedArgs['fireImmediately'] as Node, scope);
+            if (fireText === REFUSED) return REFUSED;
+            return `${receiverText}.listenManual(${args.join(', ')}, { fireImmediately: ${fireText} })`;
+          }
+          return `${receiverText}.listenManual(${args.join(', ')})`;
+        }
       }
 
       // A `List`/`Set`/`Map`/`Iterable` receiver goes to the exact-Dart collection lowering (ADR-0051) *before*

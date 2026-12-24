@@ -1041,10 +1041,11 @@ is the `builder_locals_e2e` fixture above.
 | `Stream.empty()`, `Stream.value(x)`, `Stream.fromIterable(items)`, `Stream.error(err)` | 4B-3 | `DartStream` (`packages/runtimes/react/src/internal/core/dart_stream.ts`), `SDK_VALUE_CONSTRUCTIONS` (`expression.ts`) | Deterministic microtask runtime tests (`dart_stream.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `StreamNotifier` Next.js + Playwright Chromium E2E |
 | Riverpod catalog reconciliation | 4B-3 / 4B-5 | `packages/generators/react/src/internal/emit/packages.ts`, `packages/cli/src/internal/package_workflow.ts` (`onlyClasses: ['ProviderContainer']`) | `unsupported_packages.test.ts` (supported classes emit no `BRG3020`/`BRG3032`; `ProviderContainer` remains explicitly refused) |
 | `ConsumerStatefulWidget` & `ConsumerState` | 4B-5 | Existing `material_catalog.dart`, `component.ts` (`declareRiverpodRef`), `expression.ts` (`isWidgetRefType`), `useLifecycle`, `useListen`, `useWatch` | Real `flutter_riverpod: 2.6.1` fixture (`HostScreen` + `CounterPanel`) verified through `dart analyze` → `bridge build` → `tsc --noEmit` → `next build` → Playwright Chromium (SSR, `initState` `ref.read`, `setState`, `ref.watch`, `ref.listen`, unmount disposal, 0 errors; no compiler changes required) |
+| `ref.listenManual()` & `ProviderSubscription<T>` | 4B-7 | `Subscription<T>` (`closed`, `close()`, `read()`) in `container.ts`, component-scoped `useWidgetRef()` in `react.ts`, `package_kit.ts` (`ProviderSubscription`), `component.ts`, `expression.ts` | Runtime + **StrictMode** tests (`riverpod_listen_manual.test.ts`), generator tests (`riverpod_listen_manual_build.test.ts`), real `flutter_riverpod: 2.6.1` fixture verified through `dart analyze` → `bridge build` → `tsc --noEmit` → `next build` → Playwright Chromium (`fireImmediately`, `read()`, explicit `close()`, unmount auto-disposal, remount, 0 errors) |
 
 ### Explicitly remaining deferred / unsupported
 
-- `ref.listenManual()` outside `build()` (e.g., in `initState()`) — not implemented; `ref.listen()` in `build()` is verified
+- `ref.listenManual(..., onError: ...)` — explicitly refused until `ProviderContainer.listen` has a dedicated error-callback channel
 - `ProviderContainer` constructed directly in application code (kept in `onlyClasses` refusal list)
 - `Stream.periodic`, `StreamController`, `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
 - `@riverpod` / `riverpod_generator` code generation

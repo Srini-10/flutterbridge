@@ -265,9 +265,17 @@ function declareRiverpodRef(component: Node, module: ModuleBuilder, scope: EmitS
     (node) => node['kind'] === 'logic.Ref' && node['name'] === 'ref' && isWidgetRefType(node['type'] as Node | undefined),
   );
   if (!reads) return undefined;
-  const useProviderContainer = useRuntime(module, 'useProviderContainer');
+  const usesListenManual = componentReaches(
+    component,
+    scope,
+    (node) =>
+      node['kind'] === 'logic.MethodCall' &&
+      node['method'] === 'listenManual' &&
+      isWidgetRefType((node['receiver'] as Node | undefined)?.['type'] as Node | undefined),
+  );
+  const hook = useRuntime(module, usesListenManual ? 'useWidgetRef' : 'useProviderContainer');
   const local = 'ref';
-  module.line(`const ${local} = ${useProviderContainer}();`);
+  module.line(`const ${local} = ${hook}();`);
   module.line();
   return local;
 }
