@@ -199,4 +199,48 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
     );
     expect(namedArg.diagnostics.length).toBeGreaterThan(0);
   });
+
+  it('lowers dart:async Stream map, where, skip, and distinct and refuses bad shapes', () => {
+    const streamReceiver = {
+      kind: 'logic.New',
+      typeName: 'Stream',
+      type: { library: 'dart:async', name: 'Stream<int>' },
+      constructorName: 'empty',
+      args: [],
+    };
+
+    for (const [method, args, expected] of [
+      ['map', [{ kind: 'logic.Lit', value: 1 }], 'DartStream.empty().map(1)'],
+      ['where', [{ kind: 'logic.Lit', value: true }], 'DartStream.empty().where(true)'],
+      ['skip', [{ kind: 'logic.Lit', value: 2 }], 'DartStream.empty().skip(2)'],
+      ['distinct', [], 'DartStream.empty().distinct()'],
+      ['distinct', [{ kind: 'logic.Lit', value: true }], 'DartStream.empty().distinct(true)'],
+    ] as const) {
+      const s = makeScope();
+      expect(
+        emitExpression(
+          { kind: 'logic.MethodCall', receiver: streamReceiver, method, args } as never,
+          s.scope as never,
+        ),
+        method,
+      ).toBe(expected);
+      expect(s.diagnostics, method).toEqual([]);
+    }
+
+    // Bad arity / named arg refusals.
+    for (const [method, args, namedArgs] of [
+      ['map', [], undefined],
+      ['where', [], undefined],
+      ['skip', [], undefined],
+      ['distinct', [{ kind: 'logic.Lit', value: 1 }, { kind: 'logic.Lit', value: 2 }], undefined],
+      ['distinct', [], { extra: { kind: 'logic.Lit', value: true } }],
+    ] as const) {
+      const s = makeScope();
+      emitExpression(
+        { kind: 'logic.MethodCall', receiver: streamReceiver, method, args, ...(namedArgs ? { namedArgs } : {}) } as never,
+        s.scope as never,
+      );
+      expect(s.diagnostics.length, `${method} refusal`).toBeGreaterThan(0);
+    }
+  });
 });

@@ -2753,25 +2753,28 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           return `${receiverText}.listenManual(${args.join(', ')})`;
         }
         if (
-          method === 'take' &&
+          (method === 'take' || method === 'map' || method === 'where' || method === 'skip' || method === 'distinct') &&
           (refReceiver?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
           String((refReceiver?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
         ) {
           const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
           const args = asArray(node['args']);
-          if (Object.keys(namedArgs).length > 0 || args.length !== 1) {
+          const validArity = method === 'distinct' ? args.length <= 1 : args.length === 1;
+          if (Object.keys(namedArgs).length > 0 || !validArity) {
             scope.report(
               GeneratorDiagnosticCode.UnsupportedCapability,
               'error',
-              '`Stream.take` accepts exactly one positional argument (`count`) and no named arguments.',
+              method === 'distinct'
+                ? '`Stream.distinct` accepts zero or one positional argument (`equals`) and no named arguments.'
+                : `\`Stream.${method}\` accepts exactly one positional argument and no named arguments.`,
               idOf(node),
             );
             return REFUSED;
           }
           const receiverText = emitExpression(refReceiver as Node, scope);
-          const countText = emitExpression(args[0] as Node, scope);
-          if (receiverText === REFUSED || countText === REFUSED) return REFUSED;
-          return `${receiverText}.take(${countText})`;
+          const emittedArgs = args.map((a) => emitExpression(a as Node, scope));
+          if (receiverText === REFUSED || emittedArgs.includes(REFUSED)) return REFUSED;
+          return `${receiverText}.${method}(${emittedArgs.join(', ')})`;
         }
       }
 

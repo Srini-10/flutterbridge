@@ -36,6 +36,27 @@ describe('Phase 4B-13: DartStream.take(count)', () => {
     expect(done).toBe(true);
     vi.advanceTimersByTime(500);
     expect(events).toEqual([]);
+
+    // Closing Phase 4B-13 gap #1: cancelling take(0) before microtask flush suppresses onDone.
+    let suppressedDone = false;
+    const subEarly = DartStream.periodic({ inMilliseconds: 100 }, (i) => i)
+      .take(0)
+      .listen(
+        () => undefined,
+        undefined,
+        () => {
+          suppressedDone = true;
+        },
+      );
+    expect(vi.getTimerCount()).toBe(0);
+    subEarly.cancel();
+    await flushMicrotasks(2);
+    expect(suppressedDone).toBe(false);
+
+    // Closing Phase 4B-13 gap #2: async iteration of periodic().take(0) completes immediately with 0 timers.
+    const iter = DartStream.periodic({ inMilliseconds: 100 }, (i) => i).take(0)[Symbol.asyncIterator]();
+    expect(await iter.next()).toEqual({ value: undefined, done: true });
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('take(1) and take(3) on Stream.periodic emit exact events, cancel timer, and complete', () => {

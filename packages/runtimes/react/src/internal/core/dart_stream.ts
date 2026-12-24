@@ -1,11 +1,18 @@
-// Minimal `dart:async` Stream factory helpers (`Stream.value`, `Stream.empty`, `Stream.fromIterable`, `Stream.error`).
+// Bounded `dart:async` Stream factory helpers and pure transformations:
+// - Factories: `empty()`, `value(v)`, `fromIterable(items)`, `error(err)` (microtask-based),
+//   and `periodic(period, [computation])` (lazy, SSR-safe, interval-backed).
+// - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, and `distinct([equals])`.
 //
 // Each returned stream implements both:
 // - `AsyncIterable<T>` (the TypeScript type emitted for Dart `Stream<T>` in `types.ts`), and
 // - `StreamLike<T>` (`listen(onData, onError, onDone)` consumed directly by Riverpod's `ProviderContainer`).
 //
-// Delivery is strictly microtask-based (`queueMicrotask`) with no timers, no global state, and no extra dependencies.
-// Cancelling a subscription prevents any further `onData`, `onError`, or `onDone` callbacks.
+// Cancelling a subscription propagates upstream and prevents any further `onData`, `onError`, or `onDone` callbacks.
+
+import { dartEquals } from '../riverpod/container.js';
+import { DartRangeError } from './dart_exceptions.js';
+
+const DISTINCT_SENTINEL = Symbol('distinct-sentinel');
 
 /** Handle returned by {@link DartStreamValue.listen}. */
 export interface DartStreamSubscription {
@@ -21,9 +28,17 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
   ): DartStreamSubscription;
   /** `Stream.take(count)` — forwards at most `count` data events, cancelling upstream on completion or early cancel. */
   take(count: number): DartStreamValue<T>;
+  /** `Stream.map(convert)` — transforms each data event, forwarding callback throws as stream errors. */
+  map<R>(convert: (event: T) => R): DartStreamValue<R>;
+  /** `Stream.where(test)` — forwards only data events matching `test`, forwarding throws as stream errors. */
+  where(test: (event: T) => boolean): DartStreamValue<T>;
+  /** `Stream.skip(count)` — drops the first `count` data events; throws `DartRangeError` if `count < 0`. */
+  skip(count: number): DartStreamValue<T>;
+  /** `Stream.distinct([equals])` — suppresses consecutive equal data events using `equals` or `dartEquals`. */
+  distinct(equals?: (previous: T, next: T) => boolean): DartStreamValue<T>;
 }
 
-/** Wraps a raw `{ listen, [Symbol.asyncIterator] }` stream source with {@link DartStreamValue.take}. */
+/** Wraps a raw `{ listen, [Symbol.asyncIterator] }` stream source with supported chainable transformations. */
 function withTake<T>(
   source: Pick<DartStreamValue<T>, 'listen' | typeof Symbol.asyncIterator>,
 ): DartStreamValue<T> {
@@ -89,6 +104,186 @@ function withTake<T>(
               yield value;
               remaining -= 1;
               if (remaining === 0) break;
+            }
+          }
+        },
+      });
+    },
+    map<R>(convert: (event: T) => R): DartStreamValue<R> {
+      return withTake<R>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              let mapped: R;
+              try {
+                mapped = convert(value);
+              } catch (error) {
+                if (!cancelled) onError?.(error);
+                return;
+              }
+              if (!cancelled) onData(mapped);
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<R> {
+          for await (const value of source) {
+            yield convert(value);
+          }
+        },
+      });
+    },
+    where(test: (event: T) => boolean): DartStreamValue<T> {
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              let keep: boolean;
+              try {
+                keep = test(value);
+              } catch (error) {
+                if (!cancelled) onError?.(error);
+                return;
+              }
+              if (keep && !cancelled) onData(value);
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          for await (const value of source) {
+            if (test(value)) yield value;
+          }
+        },
+      });
+    },
+    skip(count: number): DartStreamValue<T> {
+      if (count < 0) {
+        throw new DartRangeError(`Invalid value: Not in inclusive range 0..: ${count}`);
+      }
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          let remaining = count;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              if (remaining > 0) {
+                remaining -= 1;
+                return;
+              }
+              onData(value);
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          let remaining = count;
+          for await (const value of source) {
+            if (remaining > 0) {
+              remaining -= 1;
+              continue;
+            }
+            yield value;
+          }
+        },
+      });
+    },
+    distinct(equals?: (previous: T, next: T) => boolean): DartStreamValue<T> {
+      const same = equals ?? dartEquals;
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          let cancelled = false;
+          let previous: T | typeof DISTINCT_SENTINEL = DISTINCT_SENTINEL;
+          const upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              if (previous === DISTINCT_SENTINEL) {
+                previous = value;
+                onData(value);
+                return;
+              }
+              let equal: boolean;
+              try {
+                equal = same(previous, value);
+              } catch (error) {
+                if (!cancelled) onError?.(error);
+                return;
+              }
+              if (!equal && !cancelled) {
+                previous = value;
+                onData(value);
+              }
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          let previous: T | typeof DISTINCT_SENTINEL = DISTINCT_SENTINEL;
+          for await (const value of source) {
+            if (previous === DISTINCT_SENTINEL || !same(previous, value)) {
+              previous = value;
+              yield value;
             }
           }
         },
