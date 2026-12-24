@@ -2752,6 +2752,27 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
           }
           return `${receiverText}.listenManual(${args.join(', ')})`;
         }
+        if (
+          method === 'take' &&
+          (refReceiver?.['type'] as Node | undefined)?.['library'] === 'dart:async' &&
+          String((refReceiver?.['type'] as Node | undefined)?.['name'] ?? '').split('<')[0] === 'Stream'
+        ) {
+          const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
+          const args = asArray(node['args']);
+          if (Object.keys(namedArgs).length > 0 || args.length !== 1) {
+            scope.report(
+              GeneratorDiagnosticCode.UnsupportedCapability,
+              'error',
+              '`Stream.take` accepts exactly one positional argument (`count`) and no named arguments.',
+              idOf(node),
+            );
+            return REFUSED;
+          }
+          const receiverText = emitExpression(refReceiver as Node, scope);
+          const countText = emitExpression(args[0] as Node, scope);
+          if (receiverText === REFUSED || countText === REFUSED) return REFUSED;
+          return `${receiverText}.take(${countText})`;
+        }
       }
 
       // A `List`/`Set`/`Map`/`Iterable` receiver goes to the exact-Dart collection lowering (ADR-0051) *before*

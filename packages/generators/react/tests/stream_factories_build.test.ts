@@ -140,4 +140,63 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
     );
     expect(controller.diagnostics.length).toBeGreaterThan(0);
   });
+
+  it('lowers dart:async Stream.take(count) and refuses invalid argument shapes', () => {
+    const ok = makeScope();
+    expect(
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: {
+            kind: 'logic.New',
+            typeName: 'Stream',
+            type: { library: 'dart:async', name: 'Stream<int>' },
+            constructorName: 'periodic',
+            args: [{ kind: 'logic.Lit', value: 100 }],
+          },
+          method: 'take',
+          args: [{ kind: 'logic.Lit', value: 3 }],
+        } as never,
+        ok.scope as never,
+      ),
+    ).toBe('DartStream.periodic(100).take(3)');
+    expect(ok.diagnostics).toEqual([]);
+
+    const missingArg = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: {
+          kind: 'logic.New',
+          typeName: 'Stream',
+          type: { library: 'dart:async', name: 'Stream<int>' },
+          constructorName: 'empty',
+          args: [],
+        },
+        method: 'take',
+        args: [],
+      } as never,
+      missingArg.scope as never,
+    );
+    expect(missingArg.diagnostics.length).toBeGreaterThan(0);
+
+    const namedArg = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: {
+          kind: 'logic.New',
+          typeName: 'Stream',
+          type: { library: 'dart:async', name: 'Stream<int>' },
+          constructorName: 'empty',
+          args: [],
+        },
+        method: 'take',
+        args: [{ kind: 'logic.Lit', value: 1 }],
+        namedArgs: { extra: { kind: 'logic.Lit', value: true } },
+      } as never,
+      namedArg.scope as never,
+    );
+    expect(namedArg.diagnostics.length).toBeGreaterThan(0);
+  });
 });

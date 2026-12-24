@@ -19,6 +19,82 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
     onError?: (error: unknown) => void,
     onDone?: () => void,
   ): DartStreamSubscription;
+  /** `Stream.take(count)` — forwards at most `count` data events, cancelling upstream on completion or early cancel. */
+  take(count: number): DartStreamValue<T>;
+}
+
+/** Wraps a raw `{ listen, [Symbol.asyncIterator] }` stream source with {@link DartStreamValue.take}. */
+function withTake<T>(
+  source: Pick<DartStreamValue<T>, 'listen' | typeof Symbol.asyncIterator>,
+): DartStreamValue<T> {
+  return {
+    listen: (onData, onError, onDone) => source.listen(onData, onError, onDone),
+    [Symbol.asyncIterator]: () => source[Symbol.asyncIterator](),
+    take(count: number): DartStreamValue<T> {
+      return withTake<T>({
+        listen(onData, onError, onDone) {
+          if (count === 0) {
+            let cancelled = false;
+            source.listen(() => undefined).cancel();
+            queueMicrotask(() => {
+              if (!cancelled) onDone?.();
+            });
+            return {
+              cancel: () => {
+                cancelled = true;
+              },
+            };
+          }
+          let cancelled = false;
+          let remaining = count;
+          let upstream: DartStreamSubscription | undefined;
+          upstream = source.listen(
+            (value) => {
+              if (cancelled || remaining <= 0) return;
+              onData(value);
+              remaining -= 1;
+              if (remaining === 0 && !cancelled) {
+                cancelled = true;
+                upstream?.cancel();
+                onDone?.();
+              }
+            },
+            (error) => {
+              if (!cancelled) onError?.(error);
+            },
+            () => {
+              if (cancelled) return;
+              cancelled = true;
+              onDone?.();
+            },
+          );
+          if (cancelled) upstream.cancel();
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              upstream?.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<T> {
+          if (count === 0) {
+            const iter = source[Symbol.asyncIterator]();
+            await iter.return?.(undefined);
+            return;
+          }
+          let remaining = count;
+          for await (const value of source) {
+            if (remaining > 0) {
+              yield value;
+              remaining -= 1;
+              if (remaining === 0) break;
+            }
+          }
+        },
+      });
+    },
+  };
 }
 
 /**
@@ -28,7 +104,7 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
 export class DartStream {
   /** `Stream.empty()` — completes asynchronously with zero data events. */
   static empty<T = never>(): DartStreamValue<T> {
-    return {
+    return withTake({
       listen(_onData, _onError, onDone) {
         let cancelled = false;
         queueMicrotask(() => {
@@ -39,12 +115,12 @@ export class DartStream {
       async *[Symbol.asyncIterator](): AsyncGenerator<T> {
         await Promise.resolve();
       },
-    };
+    });
   }
 
   /** `Stream.value(value)` — emits exactly one data event asynchronously and then completes. */
   static value<T>(value: T): DartStreamValue<T> {
-    return {
+    return withTake({
       listen(onData, _onError, onDone) {
         let cancelled = false;
         queueMicrotask(() => {
@@ -58,12 +134,12 @@ export class DartStream {
         await Promise.resolve();
         yield value;
       },
-    };
+    });
   }
 
   /** `Stream.fromIterable(items)` — emits each element in order on consecutive microtasks, then completes. */
   static fromIterable<T>(items: Iterable<T>): DartStreamValue<T> {
-    return {
+    return withTake({
       listen(onData, onError, onDone) {
         let cancelled = false;
         let iterator: Iterator<T>;
@@ -105,12 +181,12 @@ export class DartStream {
           yield item;
         }
       },
-    };
+    });
   }
 
   /** `Stream.error(error)` — emits a single error event asynchronously and then completes. */
   static error<T = never>(error: unknown): DartStreamValue<T> {
-    return {
+    return withTake({
       listen(_onData, onError, onDone) {
         let cancelled = false;
         queueMicrotask(() => {
@@ -124,7 +200,7 @@ export class DartStream {
         await Promise.resolve();
         throw error;
       },
-    };
+    });
   }
 
   /**
@@ -145,7 +221,7 @@ export class DartStream {
   ): DartStreamValue<T> {
     const delayMs = Math.max(1, period.inMilliseconds);
     const isSsr = (): boolean => typeof (globalThis as { document?: unknown }).document === 'undefined';
-    return {
+    return withTake({
       listen(onData, onError) {
         if (isSsr()) {
           return { cancel: () => undefined };
@@ -217,6 +293,6 @@ export class DartStream {
           clearInterval(handle);
         }
       },
-    };
+    });
   }
 }
