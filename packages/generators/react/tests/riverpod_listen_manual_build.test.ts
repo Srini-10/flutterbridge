@@ -78,8 +78,59 @@ describe('Phase 4B-7: ref.listenManual() generator lowering', () => {
     expect(diagnostics).toEqual([]);
   });
 
-  it('explicitly refuses onError: with an actionable diagnostic', () => {
-    const { scope, diagnostics } = makeScope();
+  it('lowers named onError: and combined fireImmediately + onError into options object', () => {
+    const onlyOnError = makeScope();
+    expect(
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: { kind: 'logic.Ref', name: 'ref', type: widgetRefType },
+          method: 'listenManual',
+          args: [
+            { kind: 'logic.Ref', name: 'countProvider' },
+            { kind: 'logic.Ref', name: 'onCount' },
+          ],
+          namedArgs: {
+            onError: { kind: 'logic.Ref', name: 'handleErr' },
+          },
+        } as never,
+        {
+          ...onlyOnError.scope,
+          paramInScope: (name: string) =>
+            name === 'ref' || name === 'countProvider' || name === 'onCount' || name === 'handleErr' ? name : undefined,
+        } as never,
+      ),
+    ).toBe('ref.listenManual(countProvider, onCount, { onError: handleErr })');
+    expect(onlyOnError.diagnostics).toEqual([]);
+
+    const both = makeScope();
+    expect(
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: { kind: 'logic.Ref', name: 'ref', type: widgetRefType },
+          method: 'listenManual',
+          args: [
+            { kind: 'logic.Ref', name: 'countProvider' },
+            { kind: 'logic.Ref', name: 'onCount' },
+          ],
+          namedArgs: {
+            fireImmediately: { kind: 'logic.Lit', value: true },
+            onError: { kind: 'logic.Ref', name: 'handleErr' },
+          },
+        } as never,
+        {
+          ...both.scope,
+          paramInScope: (name: string) =>
+            name === 'ref' || name === 'countProvider' || name === 'onCount' || name === 'handleErr' ? name : undefined,
+        } as never,
+      ),
+    ).toBe('ref.listenManual(countProvider, onCount, { fireImmediately: true, onError: handleErr })');
+    expect(both.diagnostics).toEqual([]);
+  });
+
+  it('refuses unknown named arguments and invalid positional argument counts', () => {
+    const unknownNamed = makeScope();
     emitExpression(
       {
         kind: 'logic.MethodCall',
@@ -90,14 +141,28 @@ describe('Phase 4B-7: ref.listenManual() generator lowering', () => {
           { kind: 'logic.Ref', name: 'onCount' },
         ],
         namedArgs: {
-          onError: { kind: 'logic.Ref', name: 'handleErr' },
+          bogus: { kind: 'logic.Lit', value: true },
         },
       } as never,
-      scope as never,
+      unknownNamed.scope as never,
     );
-    expect(diagnostics.length).toBe(1);
-    expect(diagnostics[0]!.severity).toBe('error');
-    expect(diagnostics[0]!.message).toContain('onError');
+    expect(unknownNamed.diagnostics.length).toBe(1);
+    expect(unknownNamed.diagnostics[0]!.severity).toBe('error');
+    expect(unknownNamed.diagnostics[0]!.message).toContain('bogus');
+
+    const badArity = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: { kind: 'logic.Ref', name: 'ref', type: widgetRefType },
+        method: 'listenManual',
+        args: [{ kind: 'logic.Ref', name: 'countProvider' }],
+      } as never,
+      badArity.scope as never,
+    );
+    expect(badArity.diagnostics.length).toBe(1);
+    expect(badArity.diagnostics[0]!.severity).toBe('error');
+    expect(badArity.diagnostics[0]!.message).toContain('2 positional arguments');
   });
 
   it('preserves existing ref.listen() refusal when not hoisted', () => {

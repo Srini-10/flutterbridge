@@ -2739,32 +2739,42 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
         if (method === 'listenManual' && isWidgetRefType(refReceiver?.['type'] as Node | undefined)) {
           const namedArgs = (node['namedArgs'] ?? {}) as Record<string, Node>;
           const namedKeys = Object.keys(namedArgs).sort();
-          if (Object.hasOwn(namedArgs, 'onError')) {
+          const argsNodes = asArray(node['args']);
+          if (argsNodes.length !== 2) {
             scope.report(
               GeneratorDiagnosticCode.UnsupportedCapability,
               'error',
-              '`ref.listenManual(..., onError: ...)` is not yet supported because `ProviderContainer.listen` has no dedicated `onError` callback channel. Remove `onError` or handle errors via `AsyncValue` state.',
+              `\`ref.listenManual\` expects exactly 2 positional arguments (\`provider\`, \`listener\`), received ${argsNodes.length}.`,
               idOf(node),
             );
             return REFUSED;
           }
-          const unknown = namedKeys.filter((k) => k !== 'fireImmediately');
+          const unknown = namedKeys.filter((k) => k !== 'fireImmediately' && k !== 'onError');
           if (unknown.length > 0) {
             scope.report(
               GeneratorDiagnosticCode.UnsupportedCapability,
               'error',
-              `\`ref.listenManual\` received unsupported named argument(s): ${unknown.join(', ')}. Only \`fireImmediately\` is supported.`,
+              `\`ref.listenManual\` received unsupported named argument(s): ${unknown.join(', ')}. Only \`fireImmediately\` and \`onError\` are supported.`,
               idOf(node),
             );
             return REFUSED;
           }
           const receiverText = emitExpression(refReceiver as Node, scope);
-          const args = asArray(node['args']).map((a) => emitExpression(a, scope));
+          const args = argsNodes.map((a) => emitExpression(a, scope));
           if (receiverText === REFUSED || args.includes(REFUSED)) return REFUSED;
+          const optionParts: string[] = [];
           if (Object.hasOwn(namedArgs, 'fireImmediately')) {
             const fireText = emitExpression(namedArgs['fireImmediately'] as Node, scope);
             if (fireText === REFUSED) return REFUSED;
-            return `${receiverText}.listenManual(${args.join(', ')}, { fireImmediately: ${fireText} })`;
+            optionParts.push(`fireImmediately: ${fireText}`);
+          }
+          if (Object.hasOwn(namedArgs, 'onError')) {
+            const onErrorText = emitExpression(namedArgs['onError'] as Node, scope);
+            if (onErrorText === REFUSED) return REFUSED;
+            optionParts.push(`onError: ${onErrorText}`);
+          }
+          if (optionParts.length > 0) {
+            return `${receiverText}.listenManual(${args.join(', ')}, { ${optionParts.join(', ')} })`;
           }
           return `${receiverText}.listenManual(${args.join(', ')})`;
         }

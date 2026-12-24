@@ -128,13 +128,24 @@ export function useWidgetRef(): WidgetRef {
         }
         let closed = false;
         let wrapper: Subscription<T>;
+        const wrappedOptions: ListenOptions = {
+          ...(options?.fireImmediately !== undefined ? { fireImmediately: options.fireImmediately } : {}),
+          ...(options?.onError !== undefined
+            ? {
+                onError: (error: unknown, stackTrace: unknown) => {
+                  if (closed || !alive.current) return;
+                  options.onError?.(error, stackTrace);
+                },
+              }
+            : {}),
+        };
         const raw = container.listen(
           target,
           (previous, next) => {
             if (closed || !alive.current) return;
             callback(previous, next);
           },
-          options,
+          wrappedOptions,
         );
         wrapper = {
           get closed(): boolean {

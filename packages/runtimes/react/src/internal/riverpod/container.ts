@@ -131,6 +131,7 @@ export interface KeepAliveLink {
 /** `ref.listen`'s and `container.listen`'s options. */
 export interface ListenOptions {
   readonly fireImmediately?: boolean;
+  readonly onError?: (error: unknown, stackTrace: unknown) => void;
 }
 
 /** What `listen` returns. */
@@ -593,6 +594,7 @@ interface Edge {
 interface Listener {
   readonly target: Listenable<unknown>;
   readonly callback: (previous: unknown, next: unknown) => void;
+  readonly onError: ((error: unknown, stackTrace: unknown) => void) | undefined;
   last: unknown;
 }
 
@@ -607,6 +609,10 @@ export class Element {
   value: unknown;
   built = false;
   disposed = false;
+  /** True when the latest synchronous build threw a computation error (`ResultError` in Riverpod 2.6.1). */
+  hasBuildError = false;
+  buildError: unknown = undefined;
+  buildErrorStack: unknown = null;
   /** Rebuild on next use: an invalidate, or a dependency that changed. */
   dirty = false;
   /** Something upstream may have changed; ask the dependencies before rebuilding. */
@@ -677,6 +683,7 @@ export class ProviderContainer {
   read<T>(target: Listenable<T>): T {
     const element = this.elementFor(target.source);
     this.ensureFresh(element);
+    if (element.hasBuildError) throw element.buildError;
     const value = target.pick(element);
     this.scheduleDisposeCheck(element);
     return value;
@@ -788,6 +795,9 @@ export class ProviderContainer {
     element.dirty = false;
     element.stale = false;
     element.built = true;
+    element.hasBuildError = false;
+    element.buildError = undefined;
+    element.buildErrorStack = null;
     element.generation += 1;
     const generation = element.generation;
 
@@ -795,13 +805,28 @@ export class ProviderContainer {
     const before = element.container.building;
     element.container.building = element;
     const ref = this.refFor(element, edges);
+    let buildFailed = false;
+    let buildError: unknown;
+    let buildErrorStack: unknown = null;
     try {
       this.run(element, ref, generation, rebuild, previous);
+    } catch (error) {
+      buildFailed = true;
+      buildError = error;
+      buildErrorStack = error instanceof Error ? (error.stack ?? null) : null;
+      element.hasBuildError = true;
+      element.buildError = error;
+      element.buildErrorStack = buildErrorStack;
     } finally {
       element.container.building = before;
     }
     element.edges = edges;
     for (const edge of edges) edge.dependency.dependents.add(element);
+    if (buildFailed) {
+      if (rebuild) this.notifyError(element, buildError, buildErrorStack);
+      else this.scheduleDisposeCheck(element);
+      return;
+    }
     if (!rebuild) this.scheduleDisposeCheck(element);
   }
 
@@ -1155,6 +1180,25 @@ export class ProviderContainer {
     }
   }
 
+  /**
+   * Notifies listeners' `onError` callbacks for a genuine synchronous provider computation failure
+   * (`ResultError` in Riverpod 2.6.1). Never invokes `listener.callback`, and guards each `onError`
+   * call so a throw in one listener cannot prevent subsequent listeners from running.
+   */
+  private notifyError(element: Element, error: unknown, stackTrace: unknown): void {
+    for (const listener of [...element.listeners]) {
+      if (!element.listeners.has(listener)) continue;
+      if (listener.onError === undefined) continue;
+      try {
+        listener.onError(error, stackTrace);
+      } catch {
+        // Matches Riverpod 2.6.1's `Zone.current.runBinaryGuarded`.
+      }
+    }
+    this.markStale(element);
+    this.scheduleFlush();
+  }
+
   private scheduleFlush(): void {
     if (this.flushScheduled) return;
     this.flushScheduled = true;
@@ -1171,10 +1215,23 @@ export class ProviderContainer {
   // ── listening and disposal ─────────────────────────────────────────────────────────────────────────────────────────────
 
   private subscribe(element: Element, target: Listenable<unknown>, callback: Listener['callback'], options: ListenOptions): Subscription {
-    const listener: Listener = { target, callback, last: target.pick(element) };
+    const last = element.hasBuildError ? undefined : target.pick(element);
+    const listener: Listener = { target, callback, onError: options.onError, last };
     let closed = false;
     element.listeners.add(listener);
-    if (options.fireImmediately === true) callback(null, listener.last);
+    if (options.fireImmediately === true) {
+      if (element.hasBuildError) {
+        if (options.onError !== undefined) {
+          try {
+            options.onError(element.buildError, element.buildErrorStack);
+          } catch {
+            // Matches Riverpod 2.6.1's `Zone.current.runBinaryGuarded`.
+          }
+        }
+      } else {
+        callback(null, listener.last);
+      }
+    }
     return {
       get closed(): boolean {
         return closed;
@@ -1187,6 +1244,7 @@ export class ProviderContainer {
       },
       read: () => {
         element.container.ensureFresh(element);
+        if (element.hasBuildError) throw element.buildError;
         return target.pick(element);
       },
     };
