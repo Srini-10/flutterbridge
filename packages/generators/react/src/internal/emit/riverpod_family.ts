@@ -26,7 +26,7 @@
 type Node = Record<string, unknown>;
 
 /** The runtime `ProviderKind` string (`container.ts`) a Dart provider class lowers to. */
-export type RiverpodProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'future' | 'stream';
+export type RiverpodProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'asyncNotifier' | 'future' | 'stream';
 
 /** Dart's own provider class name → the runtime kind it declares (`container.ts`'s own `ProviderKind`). */
 const DART_CLASS_TO_KIND: Readonly<Record<string, RiverpodProviderKind>> = {
@@ -34,6 +34,7 @@ const DART_CLASS_TO_KIND: Readonly<Record<string, RiverpodProviderKind>> = {
   StateProvider: 'state',
   StateNotifierProvider: 'stateNotifier',
   NotifierProvider: 'notifier',
+  AsyncNotifierProvider: 'asyncNotifier',
   FutureProvider: 'future',
   StreamProvider: 'stream',
 };
@@ -44,6 +45,7 @@ export const RIVERPOD_VALUE_CLASS: Readonly<Record<RiverpodProviderKind, string>
   state: 'StateProvider',
   stateNotifier: 'StateNotifierProvider',
   notifier: 'NotifierProvider',
+  asyncNotifier: 'AsyncNotifierProvider',
   future: 'FutureProvider',
   stream: 'StreamProvider',
 };

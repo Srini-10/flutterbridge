@@ -35,16 +35,13 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
     // already is); included for the identical reason `FutureProvider`/`StreamProvider` are — the same
     // recognition table this generator already has, pointed at one more real shape, not a special case.
     NotifierProvider: 'NotifierProvider',
-    // `class Deck extends Notifier<S>` / `extends AutoDisposeNotifier<S>` (`package:riverpod/src/
-    // notifier.dart`, confirmed directly against real analyzer output — App B's own real shape:
-    // `NotifierProvider.autoDispose<DiscoverDeck, List<Product>>(DiscoverDeck.new)`, `class DiscoverDeck
-    // extends AutoDisposeNotifier<List<Product>>`). Two rows, not one that `AutoDispose` merely prefixes —
-    // real Riverpod's own type system keeps them two distinct base classes precisely so an `autoDispose`
-    // provider cannot be handed a `Notifier` that was not written for it; this runtime's own two classes
-    // mirror that (`container.ts`'s own `Notifier`/`AutoDisposeNotifier` doc has the full account of why
-    // they are not built by extending or composing `StateNotifier`, despite looking similar).
+    AsyncNotifierProvider: 'AsyncNotifierProvider',
+    AsyncNotifierProviderImpl: 'AsyncNotifierProvider',
+    AutoDisposeAsyncNotifierProviderImpl: 'AsyncNotifierProvider',
     Notifier: 'Notifier',
     AutoDisposeNotifier: 'AutoDisposeNotifier',
+    AsyncNotifier: 'AsyncNotifier',
+    AutoDisposeAsyncNotifier: 'AutoDisposeAsyncNotifier',
     // `AsyncValue<T>` (`package:riverpod/src/common.dart`, confirmed directly against real analyzer
     // output) — what a `FutureProvider`/`StreamProvider` watcher reads. A `kit`-provided *value* type, not
     // a construction most real code performs (`AsyncValue.data(x)`/`.loading()`/`.error(e, st)` exist —
@@ -139,6 +136,8 @@ export const KIT_SUPERCLASS_MEMBERS: Readonly<Record<string, readonly string[]>>
   // this table names is the identical fact either way: no member model of its own, resolved to `this.ref`.
   Notifier: ['ref', 'state', 'mounted'],
   AutoDisposeNotifier: ['ref', 'state', 'mounted'],
+  AsyncNotifier: ['ref', 'state', 'mounted'],
+  AutoDisposeAsyncNotifier: ['ref', 'state', 'mounted'],
   ChangeNotifier: ['notifyListeners', 'dispose'],
   Cubit: ['state', 'emit', 'isClosed', 'close'],
   Bloc: ['state', 'emit', 'on', 'add', 'isClosed', 'close'],

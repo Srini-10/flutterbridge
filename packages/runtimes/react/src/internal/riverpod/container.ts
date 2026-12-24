@@ -95,7 +95,7 @@ export function sourceKeyOf(target: Listenable<unknown>): string {
 // ── providers ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 /** What a provider builds. */
-export type ProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'future' | 'stream';
+export type ProviderKind = 'provider' | 'state' | 'stateNotifier' | 'notifier' | 'asyncNotifier' | 'future' | 'stream';
 
 /** The part a `StreamProvider`'s `create` returns: anything that can be listened to, or iterated. */
 export interface StreamLike<T> {
@@ -218,7 +218,7 @@ class NotifierView extends Listenable<unknown> {
   }
   pick(element: Element): unknown {
     if (element.def.kind === 'state') return element.controller;
-    if (element.def.kind === 'stateNotifier' || element.def.kind === 'notifier') return element.notifier;
+    if (element.def.kind === 'stateNotifier' || element.def.kind === 'notifier' || element.def.kind === 'asyncNotifier') return element.notifier;
     throw new Error(`\`${element.def.name ?? element.def.kind}\` has no \`.notifier\``);
   }
   same(a: unknown, b: unknown): boolean {
@@ -417,6 +417,76 @@ export class Notifier<S> {
  */
 export class AutoDisposeNotifier<S> extends Notifier<S> {}
 
+/**
+ * `AsyncNotifier<S>` — Riverpod 2.6.1's async counterpart to {@link Notifier}.
+ *
+ * Uses the identical zero-argument factory + post-construction `[ATTACH_REF]`/`[ATTACH]` protocol as
+ * `Notifier`, while its `state` is an {@link AsyncValue} and `build()` may return either a `Promise<S>`
+ * or a synchronous `S` (`FutureOr<S>`).
+ */
+export class AsyncNotifier<S> {
+  #state: AsyncValue<S> = AsyncValue.loading<S>();
+  #mounted = true;
+  #onChange: ((previous: AsyncValue<S>, next: AsyncValue<S>) => void) | undefined;
+  #ref: Ref | undefined;
+
+  /** The provider's own `Ref` — available from `build()` onward, never before. */
+  get ref(): Ref {
+    if (this.#ref === undefined) throw new Error('Bad state: `ref` is not available before `build()` runs.');
+    return this.#ref;
+  }
+
+  get state(): AsyncValue<S> {
+    return this.#state;
+  }
+
+  set state(next: AsyncValue<S>) {
+    if (!this.#mounted) throw new Error('Bad state: Tried to use an AsyncNotifier after `dispose` was called.');
+    const previous = this.#state;
+    this.#state = next;
+    if (!previous.$eq(next)) this.#onChange?.(previous, next);
+  }
+
+  get mounted(): boolean {
+    return this.#mounted;
+  }
+
+  dispose(): void {
+    this.#mounted = false;
+  }
+
+  /** The container's hook for direct `state = ...` updates; not part of the Dart surface. */
+  [ATTACH](onChange: (previous: AsyncValue<S>, next: AsyncValue<S>) => void): void {
+    this.#onChange = onChange;
+  }
+
+  /** The container's hook for synchronizing `runAsync` state without re-triggering `#onChange`. */
+  #syncState(next: AsyncValue<S>): void {
+    this.#state = next;
+  }
+
+  /** Internal helper called only by `ProviderContainer.run` for `asyncNotifier`. */
+  _syncFromContainer(next: AsyncValue<S>): void {
+    this.#syncState(next);
+  }
+
+  /** The container's hook; not part of the Dart surface. Set exactly once, before `build()` runs. */
+  [ATTACH_REF](ref: Ref): void {
+    this.#ref = ref;
+  }
+
+  /** Overridden by the project's own subclass: computes the initial (and rebuilt) async state. */
+  build(): Promise<S> | S {
+    throw new Error('Bad state: an `AsyncNotifier` subclass must override `build()`.');
+  }
+}
+
+/**
+ * `AutoDisposeAsyncNotifier<S>` — the `autoDispose`-flavoured base for `AsyncNotifierProvider.autoDispose`.
+ * Like `AutoDisposeNotifier`, `autoDispose` itself is tracked on the provider's definition.
+ */
+export class AutoDisposeAsyncNotifier<S> extends AsyncNotifier<S> {}
+
 /** The controller a `StateProvider` exposes as `.notifier`. */
 export class StateController<S> {
   constructor(
@@ -472,7 +542,7 @@ export class Element {
   readonly listeners = new Set<Listener>();
   disposers: Array<() => void> = [];
   controller: StateController<unknown> | undefined;
-  notifier: StateNotifier<unknown> | Notifier<unknown> | undefined;
+  notifier: StateNotifier<unknown> | Notifier<unknown> | AsyncNotifier<unknown> | undefined;
   deferred: Deferred | undefined;
   subscription: { cancel(): unknown } | undefined;
   overridden: Override | undefined;
@@ -719,6 +789,32 @@ export class ProviderContainer {
         return;
       }
 
+      case 'asyncNotifier': {
+        const factory = create as unknown as () => AsyncNotifier<unknown>;
+        const notifier = factory();
+        notifier[ATTACH_REF](ref);
+        element.notifier = notifier;
+        notifier[ATTACH]((before, now) => {
+          if (element.notifier !== notifier || element.disposed) return;
+          element.value = now;
+          this.asyncChanged(element, before);
+        });
+        element.disposers.push(() => notifier.dispose());
+        this.runAsync(
+          element,
+          () => notifier.build(),
+          generation,
+          rebuild,
+          previous as AsyncValue<unknown> | undefined,
+          (next) => {
+            if (element.notifier === notifier && !element.disposed) {
+              notifier._syncFromContainer(next);
+            }
+          },
+        );
+        return;
+      }
+
       case 'future':
       case 'stream':
         this.runAsync(element, make, generation, rebuild, previous as AsyncValue<unknown> | undefined);
@@ -732,6 +828,7 @@ export class ProviderContainer {
     generation: number,
     rebuild: boolean,
     previous: AsyncValue<unknown> | undefined,
+    onStateChange?: (next: AsyncValue<unknown>) => void,
   ): void {
     const deferred = defer();
     element.deferred = deferred;
@@ -740,6 +837,7 @@ export class ProviderContainer {
       if (!current()) return;
       const before = element.value as AsyncValue<unknown>;
       element.value = next;
+      onStateChange?.(next);
       this.asyncChanged(element, before);
     };
     const base = (): AsyncValue<unknown> => (element.value as AsyncValue<unknown> | undefined) ?? AsyncValue.loading();
@@ -757,16 +855,19 @@ export class ProviderContainer {
     // The loading value is published *after* `create` has run: a rebuild's first observable event is the body running.
     const loading = previous === undefined ? AsyncValue.loading<unknown>() : AsyncValue.loadingFrom(previous, true);
     element.value = loading;
+    onStateChange?.(loading);
 
     if (threw) {
-      element.value = AsyncValue.errorFrom(loading, thrown);
+      const errVal = AsyncValue.errorFrom(loading, thrown);
+      element.value = errVal;
+      onStateChange?.(errVal);
       deferred.reject(thrown);
       if (rebuild) this.asyncChanged(element, previous ?? loading);
       return;
     }
     if (rebuild && previous !== undefined && !previous.$eq(loading)) this.notify(element, previous);
 
-    if (element.def.kind === 'future') {
+    if (element.def.kind === 'future' || element.def.kind === 'asyncNotifier') {
       Promise.resolve(source).then(
         (value) => {
           if (!current()) return;
@@ -1055,6 +1156,24 @@ export class NotifierProvider<N extends Notifier<any>> extends ProviderInstance<
   }
 
   /** `deckProvider.notifier` — the concrete notifier instance: `ref.read(deckProvider.notifier).bump()`. */
+  override get notifier(): Listenable<N> {
+    return super.notifier as Listenable<N>;
+  }
+}
+
+/**
+ * `AsyncNotifierProvider<N extends AsyncNotifier<S>, S>(Ctor.new)` — Riverpod 2.6.1's async
+ * counterpart to {@link NotifierProvider}. Watchers read `AsyncValue<S>`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint bound, not a value's own type; see `NotifierProvider`'s own doc.
+export class AsyncNotifierProvider<N extends AsyncNotifier<any>, _S = unknown> extends ProviderInstance<
+  N extends AsyncNotifier<infer S> ? AsyncValue<S> : never
+> {
+  constructor(create: () => N, options: ProviderOptions = {}) {
+    super(new ProviderDef('asyncNotifier', create as ProviderDef['create'], options.autoDispose ?? false, options.name, false), undefined, false);
+  }
+
+  /** `provider.notifier` — the concrete `AsyncNotifier` instance. */
   override get notifier(): Listenable<N> {
     return super.notifier as Listenable<N>;
   }
