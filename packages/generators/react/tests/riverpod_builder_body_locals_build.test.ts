@@ -50,7 +50,7 @@ describe('`Consumer` / `AsyncValue.when` statement bodies with a `ref.watch` loc
   it('generates with no error — only the informational "package used" warning', () => {
     const { files, reported } = generated();
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
-    expect(reported.map((d) => d.code)).toContain('BRG3020');
+    expect(reported.map((d) => d.code)).not.toContain('BRG3020');
     expect(files.length).toBeGreaterThan(0);
   });
 

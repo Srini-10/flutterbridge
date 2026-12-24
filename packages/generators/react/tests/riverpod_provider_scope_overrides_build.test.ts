@@ -55,7 +55,7 @@ describe('M14 build-proof: `ProviderScope(overrides: ...)` at the application ro
     const { context, reported } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
-    expect(reported.map((d) => d.code)).toContain('BRG3020');
+    expect(reported.map((d) => d.code)).not.toContain('BRG3020');
     expect(files.length).toBeGreaterThan(0);
   });
 

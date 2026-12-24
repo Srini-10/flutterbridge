@@ -9,7 +9,11 @@ verified already working; §4h: `ProviderScope(overrides: [...])` at the applica
 overrides only; §4i: raw `dart:async` Stream construction investigated, not implemented — every real site is
 gated on an unimplemented Supabase realtime adapter, not on `dart:async` itself; §4j: `AsyncValue.when(...)`
 placed directly as widget content; §4k: statement-bodied builders — leading locals then one `return` — for
-every builder-shaped callback, `Consumer` and `AsyncValue.when` branches included).** This is the input to an
+every builder-shaped callback, `Consumer` and `AsyncValue.when` branches included; §4l: Phase 4B-1
+`AsyncNotifier`/`AutoDisposeAsyncNotifier`/`AsyncNotifierProvider`, Phase 4B-2
+`StreamNotifier`/`AutoDisposeStreamNotifier`/`StreamNotifierProvider`, and Phase 4B-3 bounded `dart:async`
+`Stream` factories (`Stream.value`, `Stream.empty`, `Stream.fromIterable`, `Stream.error`) + catalog
+reconciliation + Chromium E2E).** This is the input to an
 ADR, not the ADR.
 Numbers come from `tools/riverpod-inventory/inventory.mjs` (a textual count of `.dart` files, tests excluded), run on
 disposable copies of the two real applications used as a corpus (raw output: `riverpod-usage-A.json`,
@@ -1023,3 +1027,26 @@ is the `builder_locals_e2e` fixture above.
 4. Async family: `FutureProvider`/`StreamProvider`, `.family`, `.autoDispose`, `invalidate`, `.when`.
 5. `ProviderScope` overrides; refusal diagnostics for the unsupported list; documentation and an ADR (number to be
    assigned when written — coordinate with whoever holds the ADR sequence).
+
+## 7. Phase 4B Reconciliation (4B-1, 4B-2, 4B-3)
+
+> Note: This document remains a measured usage matrix and design record, **not** an accepted ADR.
+
+### Implemented and verified in Phases 4B-1 through 4B-3
+
+| Capability | Phase | Runtime / Generator Surface | Verification Evidence |
+| :--- | :--- | :--- | :--- |
+| `AsyncNotifier<T>`, `AutoDisposeAsyncNotifier<T>`, `AsyncNotifierProvider`, `AsyncNotifierProvider.autoDispose` | 4B-1 | `container.ts`, `package_kit.ts`, `riverpod_family.ts` (handles Riverpod 2.6.1 `AsyncNotifierProviderImpl` / `AutoDisposeAsyncNotifierProviderImpl`) | Runtime lifecycle tests, generator shape tests (`riverpod_async_notifier_shape.test.ts`), real Chromium E2E (`Loading...` → `Hello Async`), read-only audit accepted (`2bba64a`) |
+| `StreamNotifier<T>`, `AutoDisposeStreamNotifier<T>`, `StreamNotifierProvider`, `StreamNotifierProvider.autoDispose` | 4B-2 | `container.ts`, `package_kit.ts`, `riverpod_family.ts` (handles Riverpod 2.6.1 `StreamNotifierProviderImpl` / `AutoDisposeStreamNotifierProviderImpl`) | 20 controlled-stream runtime tests, 14 generator shape tests (`riverpod_stream_notifier_shape.test.ts`), Riverpod corpus 12/12 positive / 3/3 expected refusals (`eedaee6`) |
+| `Stream.empty()`, `Stream.value(x)`, `Stream.fromIterable(items)`, `Stream.error(err)` | 4B-3 | `DartStream` (`packages/runtimes/react/src/internal/core/dart_stream.ts`), `SDK_VALUE_CONSTRUCTIONS` (`expression.ts`) | Deterministic microtask runtime tests (`dart_stream.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `StreamNotifier` Next.js + Playwright Chromium E2E |
+| Riverpod catalog reconciliation | 4B-3 | `packages/generators/react/src/internal/emit/packages.ts`, `packages/cli/src/internal/package_workflow.ts` (`onlyClasses: ['ConsumerStatefulWidget', 'ConsumerState', 'ProviderContainer']`) | `unsupported_packages.test.ts` (supported classes emit no `BRG3020`/`BRG3032`; unverified classes remain explicitly refused) |
+
+### Explicitly remaining deferred / unsupported
+
+- `ConsumerStatefulWidget` and `ConsumerState` (recognized by analyzer catalog, **not** yet verified end-to-end — kept in `onlyClasses` refusal list)
+- `ProviderContainer` constructed directly in application code (kept in `onlyClasses` refusal list)
+- `Stream.periodic`, `StreamController`, `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
+- `@riverpod` / `riverpod_generator` code generation
+- `ref.keepAlive`, `ref.exists`, `ref.state` outside a notifier
+- Family variants of `AsyncNotifier` / `StreamNotifier` not yet verified end-to-end
+- Override of a family member in `ProviderScope(overrides: [...])`

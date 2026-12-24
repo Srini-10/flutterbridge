@@ -857,6 +857,7 @@ export {
 
 export { dartIs, dartRuntimeType, touchAfter } from './internal/core/dart_is.js';
 export { DartDateTime, DartDeepCollectionEquality, DartTimer } from './internal/core/dart_time.js';
+export { DartStream, type DartStreamSubscription, type DartStreamValue } from './internal/core/dart_stream.js';
 export { HttpClient, HttpResponse, httpDelete, httpGet, httpPatch, httpPost, httpPut, type HttpRequestOptions } from './internal/packages/http.js';
 export { SharedPreferences } from './internal/packages/shared_preferences.js';
 export { canLaunchUrl, launchUrl } from './internal/packages/url_launcher.js';

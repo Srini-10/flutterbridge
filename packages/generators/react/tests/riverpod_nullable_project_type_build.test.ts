@@ -53,7 +53,7 @@ describe('`FutureProvider<NullableProjectClass>` build-proof, real analyzer to r
     const { context, reported } = harness(normalized);
     const { files } = reactGenerator.generate(context);
     expect(reported.filter((d) => d.severity === 'error')).toEqual([]);
-    expect(reported.map((d) => d.code)).toContain('BRG3020');
+    expect(reported.map((d) => d.code)).not.toContain('BRG3020');
     expect(files.length).toBeGreaterThan(0);
   });
 

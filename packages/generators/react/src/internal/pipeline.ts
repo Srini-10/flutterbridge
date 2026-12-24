@@ -57,7 +57,7 @@ import { rootProviderScopeOverridesOf } from './emit/provider_scope_overrides.js
 /** The lifecycle methods the component emitter lowers (ADR-0052); any other, with behaviour, is refused. */
 const LOWERED_LIFECYCLE: ReadonlySet<string> = new Set(['initState', 'dispose', 'didUpdateWidget']);
 import { OWNER_LABEL } from './emit/unsupported.js';
-import { packageRefusal, unsupportedPackagesIn } from './emit/packages.js';
+import { packageRefusal, unsupportedPackagesIn, usesRiverpodPackage } from './emit/packages.js';
 import { emitTheme, emitThemeCss } from './emit/theme.js';
 
 type Node = Record<string, unknown>;
@@ -102,11 +102,9 @@ export function generateProject(context: GeneratorContext): GeneratorOutput {
   // One summary per package the program uses and the generator has no adapter for (ADR-0073). The per-use refusals below say where; this
   // says what the package is, and whether a browser equivalent exists — the root cause the uses share.
   const unsupported = unsupportedPackagesIn(context.program.nodes);
-  // Riverpod is `onlyClasses`-free in `packages.ts` (unlike dio), so this fires for the whole package even though
-  // `Provider`/`StateProvider`/`StateNotifierProvider` and a provider's own `ref.*` are supported (`package_kit.ts`,
-  // `docs/m14/riverpod-usage-matrix.md` §4) — the warning below still names what remains unsupported. What this reads
-  // is only "does the program use Riverpod at all", to decide whether `providers.tsx` needs a `ProviderScope`.
-  const needsRiverpod = unsupported.some((u) => u.model.label === 'Riverpod');
+  // Detect Riverpod usage directly from typed package references (independent of `unsupportedPackagesIn`), so
+  // `app/providers.tsx` always emits `<ProviderScope>` for supported Riverpod apps as well as partial ones.
+  const needsRiverpod = usesRiverpodPackage(context.program.nodes);
   for (const { model, references } of unsupported) {
     report(
       GeneratorDiagnosticCode.UnsupportedPackage,

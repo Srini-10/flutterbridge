@@ -36,15 +36,43 @@ export interface PackageModel {
 
 const STATE = 'hold the state in a `State` class, or pass it through constructor parameters and callbacks';
 
+const RIVERPOD_PACKAGES = new Set(['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier']);
+
+/** Whether any typed reference anywhere in `nodes` belongs to a Riverpod package (independent of adapter coverage). */
+export function usesRiverpodPackage(nodes: readonly unknown[]): boolean {
+  const seen = new Set<object>();
+  const visit = (value: unknown): boolean => {
+    if (value === null || typeof value !== 'object') return false;
+    if (seen.has(value as object)) return false;
+    seen.add(value as object);
+    if (Array.isArray(value)) return value.some(visit);
+    const node = value as Node;
+    const type = node['type'];
+    if (type !== null && typeof type === 'object') {
+      const pkg = packageNameOf((type as Node)['library'] as string | undefined);
+      if (pkg !== undefined && RIVERPOD_PACKAGES.has(pkg)) return true;
+    }
+    const pkg = packageNameOf(node['library'] as string | undefined);
+    if (pkg !== undefined && RIVERPOD_PACKAGES.has(pkg)) return true;
+    return Object.values(node).some(visit);
+  };
+  return visit(nodes);
+}
+
 /** Packages a real application commonly needs and the generator has no adapter for, by what they are for. */
 export const UNSUPPORTED_PACKAGES: readonly PackageModel[] = [
   {
     packages: ['flutter_riverpod', 'riverpod', 'hooks_riverpod', 'riverpod_annotation', 'state_notifier'],
-    label: 'Riverpod',
+    label: 'Riverpod (beyond the supported subset)',
     status: 'not-implemented',
-    capability: 'state management: providers, notifiers, `ref.watch`/`read`/`listen`, `ConsumerWidget`',
+    capability: '`ConsumerStatefulWidget`, `ConsumerState`, and `ProviderContainer` — `Provider`, `StateProvider`, `StateNotifierProvider`, `FutureProvider`, `StreamProvider`, `NotifierProvider`, `AsyncNotifierProvider`, `StreamNotifierProvider`, `ConsumerWidget`, and `Consumer` are supported',
     browser: 'a signal or store per provider, and a subscription per `ref.watch`',
     workaround: STATE,
+    onlyClasses: [
+      'ConsumerStatefulWidget',
+      'ConsumerState',
+      'ProviderContainer',
+    ],
   },
   {
     packages: ['dio'],
