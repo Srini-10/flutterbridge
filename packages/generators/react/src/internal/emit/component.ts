@@ -26,7 +26,7 @@
 import type { NodeId } from '@flutterbridge/uir';
 
 import { GeneratorDiagnosticCode } from '../diagnostics/codes.js';
-import { emitExpression, isScaffoldMessengerCall, isWidgetRefType, localBindingsIn, setBindingLowering, stringLiteral, type EmitScope } from './expression.js';
+import { emitExpression, isScaffoldMessengerCall, isWidgetRefType, localBindingsIn, REFUSED, setBindingLowering, stringLiteral, type EmitScope } from './expression.js';
 import { importSpecifierFor } from './overrides.js';
 import { behaviourOf, methodOf, splitInitState } from './lifecycle.js';
 import { emitStatements } from './statement.js';
@@ -141,16 +141,14 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
     // rules-of-hooks reason `router`/`mounted` are, and ADR-0048's own rule for a signal read, extended to
     // Riverpod's own subscriptions.
     const watches = declareRiverpodWatches(component, module, withMounted);
-    const listens = declareRiverpodListens(component, module, withMounted);
     const withRiverpodWatches: EmitScope =
-      watches.hoisted.size === 0 && listens.hoisted.size === 0
+      watches.hoisted.size === 0
         ? withMounted
         : {
             ...withMounted,
             riverpodWatchLocal: (id: NodeId) => watches.hoisted.get(id) ?? withMounted.riverpodWatchLocal?.(id),
-            isHoistedRiverpodListen: (id: NodeId) => listens.hoisted.has(id) || (withMounted.isHoistedRiverpodListen?.(id) ?? false),
             isRiverpodHoistRefused: (id: NodeId) =>
-              watches.refusedIds.has(id) || listens.refusedIds.has(id) || (withMounted.isRiverpodHoistRefused?.(id) ?? false),
+              watches.refusedIds.has(id) || (withMounted.isRiverpodHoistRefused?.(id) ?? false),
           };
     // The snack bar host (ADR-0030), before the tree that presents one, for the same rules-of-hooks
     // reason `router`/`mounted` are.
@@ -193,6 +191,18 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
       defaulted.length > 0 ? `${useRuntimeType(module, 'ResolvedProps')}<${name}Props>` : `${name}Props`;
     declareLifecycle(effects, module, outer, signals, actions, params, resolvedProps);
     const inner = childScope(outer, signals, params, actions, subscriptions, storeInstanceReads);
+    // Hoist widget-side `ref.listen` calls here — after `inner` carries component signals, actions, and
+    // store reads, while still unconditionally at the top level of the component (before `prelude`/`return`).
+    const listens = declareRiverpodListens(component, module, inner);
+    const withRiverpodListens: EmitScope =
+      listens.hoisted.size === 0 && listens.refusedIds.size === 0
+        ? inner
+        : {
+            ...inner,
+            isHoistedRiverpodListen: (id: NodeId) => listens.hoisted.has(id) || (inner.isHoistedRiverpodListen?.(id) ?? false),
+            isRiverpodHoistRefused: (id: NodeId) =>
+              listens.refusedIds.has(id) || (inner.isRiverpodHoistRefused?.(id) ?? false),
+          };
     const tree = component['render'];
     if (tree === undefined) {
       module.line('return null;');
@@ -200,10 +210,10 @@ export function emitComponent(component: Node, module: ModuleBuilder, scope: Emi
     }
     // A statement-bodied `build` (ADR-0062): its statements run first, in the render scope, and the tree reads what they declared.
     const prelude = Array.isArray(component['prelude']) ? (component['prelude'] as Node[]) : [];
-    let renderScope = inner;
+    let renderScope = withRiverpodListens;
     if (prelude.length > 0) {
       const declared = localBindingsIn(prelude);
-      renderScope = { ...inner, localName: (id) => declared.get(id) ?? inner.localName(id) };
+      renderScope = { ...withRiverpodListens, localName: (id) => declared.get(id) ?? withRiverpodListens.localName(id) };
       for (const line of emitStatements(prelude, renderScope)) module.line(line);
     }
     const body = emitUiNode(tree as Node, module, renderScope, 0);
@@ -521,10 +531,9 @@ interface RiverpodListenDeclarations {
  * position (`ref.listen(...)`  is written as a bare statement) is simply not emitted there
  * (`statement.ts`'s own `logic.ExprStmt` case checks {@link RiverpodListenDeclarations.hoisted}).
  *
- * Supported: exactly `ref.listen(target, callback)` — two positional arguments, no named ones (real
- * Riverpod's own `fireImmediately`/`onError` are not exercised by either corpus this generator is measured
- * against, so they refuse rather than being guessed at, matching `refuseNamedArgs`'s own discipline
- * elsewhere in this generator).
+ * Supported: `ref.listen(target, callback)` with optional named `onError:` — two positional arguments, and
+ * no other named arguments (`fireImmediately` is not yet supported on widget-side `ref.listen`, so it and
+ * any unknown named argument are refused explicitly rather than being guessed at).
  */
 function declareRiverpodListens(component: Node, module: ModuleBuilder, scope: EmitScope): RiverpodListenDeclarations {
   const listenNodes = collectRiverpodRefCalls(renderRoot(component), 'listen');
@@ -540,14 +549,24 @@ function declareRiverpodListens(component: Node, module: ModuleBuilder, scope: E
     const id = idOf(node);
     if (id === undefined) continue;
     const args = asArray(node['args']);
-    const namedArgs = node['namedArgs'];
-    if (args.length !== 2 || (typeof namedArgs === 'object' && namedArgs !== null && Object.keys(namedArgs as object).length > 0)) {
+    const namedArgs = (typeof node['namedArgs'] === 'object' && node['namedArgs'] !== null ? node['namedArgs'] : {}) as Record<string, Node>;
+    const namedKeys = Object.keys(namedArgs).sort();
+    const unknownNamed = namedKeys.filter((k) => k !== 'onError');
+    if (args.length !== 2) {
       scope.report(
         GeneratorDiagnosticCode.UnsupportedCapability,
         'error',
-        '`ref.listen` is supported with exactly its target and its `(previous, next)` callback — a ' +
-          '`fireImmediately`/`onError` argument is not (neither real corpus this generator is measured against uses ' +
-          `one). Missing capability: \`ref.listen\` with more than two arguments. Owner: ${OWNER_LABEL['generator']}.`,
+        `\`ref.listen\` expects exactly 2 positional arguments (\`provider\`, \`listener\`), received ${args.length}. Owner: ${OWNER_LABEL['generator']}.`,
+        id,
+      );
+      refusedIds.add(id);
+      continue;
+    }
+    if (unknownNamed.length > 0) {
+      scope.report(
+        GeneratorDiagnosticCode.UnsupportedCapability,
+        'error',
+        `\`ref.listen\` received unsupported named argument(s): ${unknownNamed.join(', ')}. Only \`onError\` is supported on widget-side \`ref.listen\`. Owner: ${OWNER_LABEL['generator']}.`,
         id,
       );
       refusedIds.add(id);
@@ -574,7 +593,16 @@ function declareRiverpodListens(component: Node, module: ModuleBuilder, scope: E
     }
     const targetText = emitExpression(resolvedTarget, withProps);
     const callbackText = emitExpression(callback as Node, withProps);
-    module.line(`${useListen}(${targetText}, ${callbackText});`);
+    if (Object.hasOwn(namedArgs, 'onError')) {
+      const onErrorText = emitExpression(namedArgs['onError'] as Node, withProps);
+      if (onErrorText === REFUSED) {
+        refusedIds.add(id);
+        continue;
+      }
+      module.line(`${useListen}(${targetText}, ${callbackText}, { onError: ${onErrorText} });`);
+    } else {
+      module.line(`${useListen}(${targetText}, ${callbackText});`);
+    }
     hoisted.add(id);
   }
   if (hoisted.size > 0) module.line();

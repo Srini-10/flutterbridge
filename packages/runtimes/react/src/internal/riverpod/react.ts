@@ -251,10 +251,19 @@ export function useListen<T>(target: Listenable<T>, callback: (previous: T | nul
   const container = useProviderContainer();
   const latest = useRef(callback);
   latest.current = callback;
+  const latestOnError = useRef(options?.onError);
+  latestOnError.current = options?.onError;
   useEffect(() => {
-    const subscription = container.listen(target, (previous, next) => latest.current(previous, next), options);
+    const subscription = container.listen(
+      target,
+      (previous, next) => latest.current(previous, next),
+      {
+        ...(options?.fireImmediately !== undefined ? { fireImmediately: options.fireImmediately } : {}),
+        onError: (error, stackTrace) => latestOnError.current?.(error, stackTrace),
+      },
+    );
     return () => subscription.close();
-    // The target and container identify the subscription; the callback is read through `latest`.
+    // The target and container identify the subscription; callbacks are read through refs to avoid re-subscribing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [container, target]);
 }

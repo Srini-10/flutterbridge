@@ -444,7 +444,7 @@ function isHolderOf(holder: string, type: string): boolean {
  * value never reaches a file. Naming it makes "did this sub-expression refuse?" a check a caller can make,
  * which is what stops one refusal becoming one diagnostic per argument.
  */
-const REFUSED = 'undefined';
+export const REFUSED = 'undefined';
 
 /**
  * Whether `type` is `dart:core`'s own `Duration`, `int`, `double`, or `num` — checked by the type's own
