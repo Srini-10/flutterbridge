@@ -48,13 +48,10 @@ describe('riverpodBuilderShapeOf', () => {
   });
 
   // M14: `NotifierProvider`/`.autoDispose` — real-corpus usage is `NotifierProvider.autoDispose<N, S>(N.new)`
-  // only (no plain `Notifier`, no `.family` anywhere in App A or App B). The `.family` shapes are still
-  // covered here at the pure-recognizer level — proving `riverpodBuilderShapeOf` correctly identifies them
-  // as `kind: 'notifier', family: true` — because `lowerRiverpodBuilderConstruction` (`expression.ts`) relies
-  // on exactly that recognition to reach its own explicit `NotifierProvider.family` refusal (the runtime's
-  // `'notifier'` case in `container.ts`'s `run()` invokes its factory with zero arguments unconditionally, so
-  // a family construction must never silently reach it).
-  it('recognizes every NotifierProvider builder shape, including the unimplemented `.family` ones', () => {
+  // only (no plain `Notifier`, no `.family` anywhere in App A or App B). The `.family` shapes are covered
+  // here at the pure-recognizer level — `lowerRiverpodBuilderConstruction` (`expression.ts`) lowers them to
+  // `defineNotifierFamily` and kin; `riverpod_family_notifier_shape.test.ts` covers that recognition in full.
+  it('recognizes every NotifierProvider builder shape, including the `.family` ones', () => {
     expect(riverpodBuilderShapeOf({ library: BUILDERS_LIBRARY, name: 'NotifierProviderBuilder' })).toEqual({
       kind: 'notifier',
       family: false,

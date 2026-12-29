@@ -4034,43 +4034,21 @@ function lowerRiverpodBuilderConstruction(node: Node, shape: RiverpodBuilderShap
   if (shape.kind === 'state') {
     return `${scope.module.use(RUNTIME, 'defineStateFamily')}(${createText}${optionsText})`;
   }
-  // `NotifierProvider.family` needs a *different* base class entirely (`FamilyNotifier<S, A>`, whose own
-  // `build(A arg)` takes the family argument — `Notifier`'s own zero-argument `build()` does not), which
-  // this generator does not recognize as a kit superclass (`package_kit.ts` has no row for it) — so a
-  // family notifier's own class already refuses, precisely, on its own construction (`dart_classes.ts`'s
-  // "extends a class this generator does not emit"). Refused here too, rather than falling through to the
-  // generic `defineFamily` below: that path's own runtime counterpart (`ProviderContainer`'s own
-  // `'notifier'` case) calls its factory with *zero* arguments unconditionally — sound for the real,
-  // non-family shape this generator supports, silently wrong for a family one, which never reaches real
-  // Dart in the first place (its own `N` already refuses) but should not have two different reasons to.
-  if (shape.kind === 'notifier' || shape.kind === 'asyncNotifier' || shape.kind === 'streamNotifier') {
-    const label =
-      shape.kind === 'streamNotifier'
-        ? 'StreamNotifierProvider.family'
-        : shape.kind === 'asyncNotifier'
-          ? 'AsyncNotifierProvider.family'
-          : 'NotifierProvider.family';
-    const base =
-      shape.kind === 'streamNotifier'
-        ? 'StreamNotifierProvider'
-        : shape.kind === 'asyncNotifier'
-          ? 'AsyncNotifierProvider'
-          : 'NotifierProvider';
-    const familyBase =
-      shape.kind === 'streamNotifier'
-        ? 'FamilyStreamNotifier'
-        : shape.kind === 'asyncNotifier'
-          ? 'FamilyAsyncNotifier'
-          : 'FamilyNotifier';
-    scope.report(
-      GeneratorDiagnosticCode.UnsupportedCapability,
-      'error',
-      `\`${label}\` needs a \`${familyBase}\`/\`AutoDispose${familyBase}\` base class, which this ` +
-        'generator does not yet support ' +
-        `(only the plain, non-family \`${base}\`/\`.autoDispose\` shape is). Owner: ${OWNER_LABEL['generator']}.`,
-      idOf(node),
-    );
-    return REFUSED;
+  // `NotifierProvider.family`/`AsyncNotifierProvider.family`/`StreamNotifierProvider.family` — the
+  // notifier's own base is a *family* base (`FamilyNotifier<S, A>` and kin, `package_kit.ts`), whose
+  // `build(arg)` takes the family argument. `create` here is still the zero-argument factory `N.new`
+  // lowers to, never `(ref, arg) => N()`: the container attaches the argument (`arg`, and `build(arg)`)
+  // after construction, exactly as it attaches `ref` for the non-family shape. Each kind gets its own
+  // typed family function for the identical `.notifier` reason as `state`/`stateNotifier` above, and
+  // none needs explicit type arguments: `N` is inferred from `create`, `A` from `N`'s own family base.
+  if (shape.kind === 'notifier') {
+    return `${scope.module.use(RUNTIME, 'defineNotifierFamily')}(${createText}${optionsText})`;
+  }
+  if (shape.kind === 'asyncNotifier') {
+    return `${scope.module.use(RUNTIME, 'defineAsyncNotifierFamily')}(${createText}${optionsText})`;
+  }
+  if (shape.kind === 'streamNotifier') {
+    return `${scope.module.use(RUNTIME, 'defineStreamNotifierFamily')}(${createText}${optionsText})`;
   }
 
   // `provider`/`future`/`stream`: `defineFamily<T, A>('kind', create, options)` — `T`/`A` from the field's

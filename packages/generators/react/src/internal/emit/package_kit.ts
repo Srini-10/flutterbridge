@@ -47,6 +47,12 @@ export const KIT_PACKAGE_CLASSES: Readonly<Record<string, Readonly<Record<string
     AutoDisposeAsyncNotifier: 'AutoDisposeAsyncNotifier',
     StreamNotifier: 'StreamNotifier',
     AutoDisposeStreamNotifier: 'AutoDisposeStreamNotifier',
+    FamilyNotifier: 'FamilyNotifier',
+    AutoDisposeFamilyNotifier: 'AutoDisposeFamilyNotifier',
+    FamilyAsyncNotifier: 'FamilyAsyncNotifier',
+    AutoDisposeFamilyAsyncNotifier: 'AutoDisposeFamilyAsyncNotifier',
+    FamilyStreamNotifier: 'FamilyStreamNotifier',
+    AutoDisposeFamilyStreamNotifier: 'AutoDisposeFamilyStreamNotifier',
     // `AsyncValue<T>` (`package:riverpod/src/common.dart`, confirmed directly against real analyzer
     // output) — what a `FutureProvider`/`StreamProvider` watcher reads. A `kit`-provided *value* type, not
     // a construction most real code performs (`AsyncValue.data(x)`/`.loading()`/`.error(e, st)` exist —
@@ -147,6 +153,14 @@ export const KIT_SUPERCLASS_MEMBERS: Readonly<Record<string, readonly string[]>>
   AutoDisposeAsyncNotifier: ['ref', 'state', 'mounted'],
   StreamNotifier: ['ref', 'state', 'mounted'],
   AutoDisposeStreamNotifier: ['ref', 'state', 'mounted'],
+  // The family bases add `arg` — the family argument, readable from any method, attached by the
+  // container before `build(arg)` runs (the runtime's own `FamilyNotifier`).
+  FamilyNotifier: ['ref', 'state', 'mounted', 'arg'],
+  AutoDisposeFamilyNotifier: ['ref', 'state', 'mounted', 'arg'],
+  FamilyAsyncNotifier: ['ref', 'state', 'mounted', 'arg'],
+  AutoDisposeFamilyAsyncNotifier: ['ref', 'state', 'mounted', 'arg'],
+  FamilyStreamNotifier: ['ref', 'state', 'mounted', 'arg'],
+  AutoDisposeFamilyStreamNotifier: ['ref', 'state', 'mounted', 'arg'],
   ChangeNotifier: ['notifyListeners', 'dispose'],
   Cubit: ['state', 'emit', 'isClosed', 'close'],
   Bloc: ['state', 'emit', 'on', 'add', 'isClosed', 'close'],

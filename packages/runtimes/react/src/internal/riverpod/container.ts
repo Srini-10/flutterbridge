@@ -355,6 +355,7 @@ export class StateNotifier<S> {
 }
 
 const ATTACH_REF = Symbol('bridge.riverpod.attachRef');
+const ATTACH_ARG = Symbol('bridge.riverpod.attachArg');
 
 /**
  * `Notifier<S>` — what a class `extends Notifier<S>` inherits (Riverpod 2's own `Notifier` API, the
@@ -413,8 +414,14 @@ export class Notifier<S> {
     this.#ref = ref;
   }
 
-  /** Overridden by the project's own subclass: computes the initial (and, on every rebuild, the next) state. */
-  build(): S {
+  /**
+   * Overridden by the project's own subclass: computes the initial (and, on every rebuild, the next) state.
+   * The rest parameter exists only so `FamilyNotifier`'s own `build(arg)` can override this signature —
+   * a plain `Notifier` subclass's `build()` takes no argument, as Dart's own type checker already enforced.
+   */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above.
+  build(...args: any[]): S {
+    void args;
     throw new Error('Bad state: a `Notifier` subclass must override `build()`.');
   }
 }
@@ -428,6 +435,38 @@ export class Notifier<S> {
  * `autoDispose` flavour" needs to mean.
  */
 export class AutoDisposeNotifier<S> extends Notifier<S> {}
+
+/**
+ * `FamilyNotifier<S, A>` — the `family` counterpart of {@link Notifier}: `build(arg)` receives the
+ * family argument, and the same argument is readable as `arg` from any method (Riverpod 2's own
+ * `late final Arg arg`). The container attaches the argument before `build(arg)` runs, exactly as it
+ * attaches `ref`; reading `arg` before that is the Dart `late` read-before-initialisation error.
+ */
+export class FamilyNotifier<S, A> extends Notifier<S> {
+  #arg: A = undefined as unknown as A;
+  #hasArg = false;
+
+  /** The argument this family member was created for — available from `build(arg)` onward. */
+  get arg(): A {
+    if (!this.#hasArg) throw new Error('Bad state: `arg` is not available before `build(arg)` runs.');
+    return this.#arg;
+  }
+
+  /** The container's hook; not part of the Dart surface. Set exactly once, before `build(arg)` runs. */
+  [ATTACH_ARG](arg: A): void {
+    this.#arg = arg;
+    this.#hasArg = true;
+  }
+
+  /** Overridden by the project's own subclass: computes the initial state for `arg`. */
+  override build(arg: A): S {
+    void arg;
+    throw new Error('Bad state: a `FamilyNotifier` subclass must override `build(arg)`.');
+  }
+}
+
+/** `AutoDisposeFamilyNotifier<S, A>` — the `autoDispose.family` base; see {@link AutoDisposeNotifier}. */
+export class AutoDisposeFamilyNotifier<S, A> extends FamilyNotifier<S, A> {}
 
 /**
  * `AsyncNotifier<S>` — Riverpod 2.6.1's async counterpart to {@link Notifier}.
@@ -487,8 +526,10 @@ export class AsyncNotifier<S> {
     this.#ref = ref;
   }
 
-  /** Overridden by the project's own subclass: computes the initial (and rebuilt) async state. */
-  build(): Promise<S> | S {
+  /** Overridden by the project's own subclass: computes the initial (and rebuilt) async state. Rest parameter: see `Notifier.build`. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see `Notifier.build`.
+  build(...args: any[]): Promise<S> | S {
+    void args;
     throw new Error('Bad state: an `AsyncNotifier` subclass must override `build()`.');
   }
 }
@@ -498,6 +539,33 @@ export class AsyncNotifier<S> {
  * Like `AutoDisposeNotifier`, `autoDispose` itself is tracked on the provider's definition.
  */
 export class AutoDisposeAsyncNotifier<S> extends AsyncNotifier<S> {}
+
+/** `FamilyAsyncNotifier<S, A>` — the `family` counterpart of {@link AsyncNotifier}; see {@link FamilyNotifier}. */
+export class FamilyAsyncNotifier<S, A> extends AsyncNotifier<S> {
+  #arg: A = undefined as unknown as A;
+  #hasArg = false;
+
+  /** The argument this family member was created for — available from `build(arg)` onward. */
+  get arg(): A {
+    if (!this.#hasArg) throw new Error('Bad state: `arg` is not available before `build(arg)` runs.');
+    return this.#arg;
+  }
+
+  /** The container's hook; not part of the Dart surface. Set exactly once, before `build(arg)` runs. */
+  [ATTACH_ARG](arg: A): void {
+    this.#arg = arg;
+    this.#hasArg = true;
+  }
+
+  /** Overridden by the project's own subclass: computes the initial async state for `arg`. */
+  override build(arg: A): Promise<S> | S {
+    void arg;
+    throw new Error('Bad state: a `FamilyAsyncNotifier` subclass must override `build(arg)`.');
+  }
+}
+
+/** `AutoDisposeFamilyAsyncNotifier<S, A>` — the `autoDispose.family` base; see {@link AutoDisposeNotifier}. */
+export class AutoDisposeFamilyAsyncNotifier<S, A> extends FamilyAsyncNotifier<S, A> {}
 
 /**
  * `StreamNotifier<S>` — Riverpod 2.6.1's stream counterpart to {@link AsyncNotifier}.
@@ -551,8 +619,10 @@ export class StreamNotifier<S> {
     this.#ref = ref;
   }
 
-  /** Overridden by the project's own subclass: returns the stream backing this provider. */
-  build(): StreamLike<S> | AsyncIterable<S> {
+  /** Overridden by the project's own subclass: returns the stream backing this provider. Rest parameter: see `Notifier.build`. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- see `Notifier.build`.
+  build(...args: any[]): StreamLike<S> | AsyncIterable<S> {
+    void args;
     throw new Error('Bad state: a `StreamNotifier` subclass must override `build()`.');
   }
 }
@@ -562,6 +632,33 @@ export class StreamNotifier<S> {
  * Like `AutoDisposeAsyncNotifier`, `autoDispose` itself is tracked on the provider's definition.
  */
 export class AutoDisposeStreamNotifier<S> extends StreamNotifier<S> {}
+
+/** `FamilyStreamNotifier<S, A>` — the `family` counterpart of {@link StreamNotifier}; see {@link FamilyNotifier}. */
+export class FamilyStreamNotifier<S, A> extends StreamNotifier<S> {
+  #arg: A = undefined as unknown as A;
+  #hasArg = false;
+
+  /** The argument this family member was created for — available from `build(arg)` onward. */
+  get arg(): A {
+    if (!this.#hasArg) throw new Error('Bad state: `arg` is not available before `build(arg)` runs.');
+    return this.#arg;
+  }
+
+  /** The container's hook; not part of the Dart surface. Set exactly once, before `build(arg)` runs. */
+  [ATTACH_ARG](arg: A): void {
+    this.#arg = arg;
+    this.#hasArg = true;
+  }
+
+  /** Overridden by the project's own subclass: returns the stream backing this member, for `arg`. */
+  override build(arg: A): StreamLike<S> | AsyncIterable<S> {
+    void arg;
+    throw new Error('Bad state: a `FamilyStreamNotifier` subclass must override `build(arg)`.');
+  }
+}
+
+/** `AutoDisposeFamilyStreamNotifier<S, A>` — the `autoDispose.family` base; see {@link AutoDisposeNotifier}. */
+export class AutoDisposeFamilyStreamNotifier<S, A> extends FamilyStreamNotifier<S, A> {}
 
 /** The controller a `StateProvider` exposes as `.notifier`. */
 export class StateController<S> {
@@ -877,13 +974,16 @@ export class ProviderContainer {
         const factory = create as unknown as () => Notifier<unknown>;
         const notifier = factory();
         notifier[ATTACH_REF](ref);
+        if (def.family) (notifier as unknown as FamilyNotifier<unknown, unknown>)[ATTACH_ARG](element.arg);
         // `build()`'s own return is the initial state — assigned through the ordinary `state` setter (its
         // own `#onChange` is not attached yet, so this cannot notify anyone early), exactly as
         // `StateNotifier`'s own Dart constructor already sets its initial state before this container ever
         // sees the instance. `build()` runs with `ref` already attached and this element already the one
         // `element.container.building` names (set by `this.build`, above `run`), so a `ref.watch`/`.listen`
         // inside it is tracked as this provider's own dependency, the same as any other kind's `create`.
-        notifier.state = notifier.build();
+        notifier.state = def.family
+          ? (notifier as unknown as FamilyNotifier<unknown, unknown>).build(element.arg)
+          : notifier.build();
         element.notifier = notifier;
         notifier[ATTACH]((before, now) => {
           if (element.notifier !== notifier || element.disposed) return;
@@ -899,6 +999,7 @@ export class ProviderContainer {
         const factory = create as unknown as () => AsyncNotifier<unknown>;
         const notifier = factory();
         notifier[ATTACH_REF](ref);
+        if (def.family) (notifier as unknown as FamilyAsyncNotifier<unknown, unknown>)[ATTACH_ARG](element.arg);
         element.notifier = notifier;
         notifier[ATTACH]((before, now) => {
           if (element.notifier !== notifier || element.disposed) return;
@@ -908,7 +1009,10 @@ export class ProviderContainer {
         element.disposers.push(() => notifier.dispose());
         this.runAsync(
           element,
-          () => notifier.build(),
+          () =>
+            def.family
+              ? (notifier as unknown as FamilyAsyncNotifier<unknown, unknown>).build(element.arg)
+              : notifier.build(),
           generation,
           rebuild,
           previous as AsyncValue<unknown> | undefined,
@@ -925,6 +1029,7 @@ export class ProviderContainer {
         const factory = create as unknown as () => StreamNotifier<unknown>;
         const notifier = factory();
         notifier[ATTACH_REF](ref);
+        if (def.family) (notifier as unknown as FamilyStreamNotifier<unknown, unknown>)[ATTACH_ARG](element.arg);
         element.notifier = notifier;
         notifier[ATTACH]((before, now) => {
           if (element.notifier !== notifier || element.disposed) return;
@@ -934,7 +1039,10 @@ export class ProviderContainer {
         element.disposers.push(() => notifier.dispose());
         this.runAsync(
           element,
-          () => notifier.build(),
+          () =>
+            def.family
+              ? (notifier as unknown as FamilyStreamNotifier<unknown, unknown>).build(element.arg)
+              : notifier.build(),
           generation,
           rebuild,
           previous as AsyncValue<unknown> | undefined,
@@ -1444,4 +1552,67 @@ export function defineStateNotifierFamily<N extends StateNotifier<any>, A>(
   options: ProviderOptions = {},
 ): ((arg: A) => StateNotifierFamilyInstance<N>) & { readonly def: ProviderDef } {
   return familyOf<A, StateNotifierFamilyInstance<N>>('stateNotifier', create as ProviderDef['create'], options, (def, arg) => new StateNotifierFamilyInstance<N>(def, arg, true));
+}
+
+/**
+ * `NotifierProvider.family<N, S, A>(N.new)` — the family form of {@link NotifierProvider}, with the
+ * identical typed `.notifier`. Unlike `defineStateNotifierFamily`, `create` is the zero-argument
+ * factory `N.new` lowers to, never `(ref, arg) => N()`: the argument reaches the notifier through
+ * `build(arg)`/`arg`, attached by the container (`FamilyNotifier`). `A` is therefore derived from
+ * `N`'s own `FamilyNotifier<S, A>` base rather than inferred from `create`, which never mentions it.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint bound, not a value's own type; see `StateNotifierProvider`'s own doc.
+class NotifierFamilyInstance<N extends FamilyNotifier<any, any>> extends ProviderInstance<
+  N extends FamilyNotifier<infer S, any> ? S : never
+> {
+  override get notifier(): Listenable<N> {
+    return super.notifier as Listenable<N>;
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above.
+export function defineNotifierFamily<N extends FamilyNotifier<any, any>>(
+  create: () => N,
+  options: ProviderOptions = {},
+): ((arg: N extends FamilyNotifier<any, infer A> ? A : never) => NotifierFamilyInstance<N>) & { readonly def: ProviderDef } {
+  return familyOf('notifier', create as ProviderDef['create'], options, (def, arg) => new NotifierFamilyInstance<N>(def, arg, true)) as ReturnType<
+    typeof defineNotifierFamily<N>
+  >;
+}
+
+/** `AsyncNotifierProvider.family<N, S, A>(N.new)` — the family form of {@link AsyncNotifierProvider}; see {@link defineNotifierFamily}. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint bound, not a value's own type; see `StateNotifierProvider`'s own doc.
+class AsyncNotifierFamilyInstance<N extends FamilyAsyncNotifier<any, any>> extends ProviderInstance<
+  N extends FamilyAsyncNotifier<infer S, any> ? AsyncValue<S> : never
+> {
+  override get notifier(): Listenable<N> {
+    return super.notifier as Listenable<N>;
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above.
+export function defineAsyncNotifierFamily<N extends FamilyAsyncNotifier<any, any>>(
+  create: () => N,
+  options: ProviderOptions = {},
+): ((arg: N extends FamilyAsyncNotifier<any, infer A> ? A : never) => AsyncNotifierFamilyInstance<N>) & { readonly def: ProviderDef } {
+  return familyOf('asyncNotifier', create as ProviderDef['create'], options, (def, arg) => new AsyncNotifierFamilyInstance<N>(def, arg, true)) as ReturnType<
+    typeof defineAsyncNotifierFamily<N>
+  >;
+}
+
+/** `StreamNotifierProvider.family<N, S, A>(N.new)` — the family form of {@link StreamNotifierProvider}; see {@link defineNotifierFamily}. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- the constraint bound, not a value's own type; see `StateNotifierProvider`'s own doc.
+class StreamNotifierFamilyInstance<N extends FamilyStreamNotifier<any, any>> extends ProviderInstance<
+  N extends FamilyStreamNotifier<infer S, any> ? AsyncValue<S> : never
+> {
+  override get notifier(): Listenable<N> {
+    return super.notifier as Listenable<N>;
+  }
+}
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- see above.
+export function defineStreamNotifierFamily<N extends FamilyStreamNotifier<any, any>>(
+  create: () => N,
+  options: ProviderOptions = {},
+): ((arg: N extends FamilyStreamNotifier<any, infer A> ? A : never) => StreamNotifierFamilyInstance<N>) & { readonly def: ProviderDef } {
+  return familyOf('streamNotifier', create as ProviderDef['create'], options, (def, arg) => new StreamNotifierFamilyInstance<N>(def, arg, true)) as ReturnType<
+    typeof defineStreamNotifierFamily<N>
+  >;
 }

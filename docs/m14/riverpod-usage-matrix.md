@@ -503,6 +503,20 @@ across many unrelated root causes and is not a reliable unit for a narrow fix's 
 in-process `reactGenerator.generate()` runs over the fixture's own normalized document produce byte-identical
 output (file paths and contents, sha256-compared).
 
+**Update (2026-12-29, family notifiers):** the `NotifierProvider.family` refusal above is superseded.
+`FamilyNotifier`/`AutoDisposeFamilyNotifier`, `FamilyAsyncNotifier`/`AutoDisposeFamilyAsyncNotifier`, and
+`FamilyStreamNotifier`/`AutoDisposeFamilyStreamNotifier` are now kit superclasses (`package_kit.ts`, members
+`ref`/`state`/`mounted`/`arg`); `NotifierProvider.family`/`.autoDispose.family` and the async/stream siblings
+lower to `defineNotifierFamily`/`defineAsyncNotifierFamily`/`defineStreamNotifierFamily`, whose zero-argument
+factory is the `N.new` tear-off and whose family argument the container attaches before `build(arg)` (readable
+afterwards as `arg`, Riverpod 2's `late final`). Verified by runtime tests
+(`riverpod_family_notifiers.test.ts`: per-member isolation, `arg`, invalidate/refresh per member, autoDispose
+rebuild, async loading/data/error per member, stream events per member) and generator recognition tests
+(`riverpod_family_notifier_shape.test.ts`). Not yet verified: a real-analyzer build-proof fixture and a Riverpod
+oracle replay for family notifiers — both need a Dart/Flutter SDK, unavailable in the workspace where this was
+implemented; record `fixtures/apps/riverpod_family_notifier` on a Dart machine before claiming end-to-end proof.
+Family-member overrides remain refused (see the remaining-work list).
+
 ## 4f. Implemented (this milestone) — `Consumer(builder: ...)` erasure
 
 Real-corpus inventory, done before any implementation: **exactly 5 `Consumer` declarations in all of App A +
