@@ -1,0 +1,21 @@
+name: riverpod_family_member_overrides
+description: >
+  Family-member overrides in `ProviderScope(overrides: [...])` at the application root:
+  `itemByIdProvider('a').overrideWithValue(...)` replaces one `Provider.family` member while its sibling
+  keeps the family's create, and `filterByIdProvider('all').overrideWith((ref) => ...)` replaces one
+  `StateProvider.family` member's initial state. Recorded from the real `riverpod` 2.6.1 on 2026-12-30
+  (sibling unaffected, nested scope shadows for that member only, duplicate overrides keep the last);
+  the runtime replay is `packages/runtimes/react/tests/riverpod_family_member_overrides.test.ts`.
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 2.6.1
+
+flutter:
+  uses-material-design: true

@@ -303,6 +303,12 @@ export function riverpodProviderScopeOverridesRaw(): string {
   return readFileSync(path, 'utf8');
 }
 
+/** The real `fixtures/apps/riverpod_family_member_overrides` document, raw analyzer output — not yet normalized. */
+export function riverpodFamilyMemberOverridesRaw(): string {
+  const path = fileURLToPath(new URL('../../../../fixtures/uir/riverpod_family_member_overrides.ndjson', import.meta.url));
+  return readFileSync(path, 'utf8');
+}
+
 /** The real `fixtures/apps/riverpod_provider_scope_overrides_unsupported` document, raw analyzer output — not yet normalized. */
 export function riverpodProviderScopeOverridesUnsupportedRaw(): string {
   const path = fileURLToPath(new URL('../../../../fixtures/uir/riverpod_provider_scope_overrides_unsupported.ndjson', import.meta.url));

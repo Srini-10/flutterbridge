@@ -515,7 +515,7 @@ rebuild, async loading/data/error per member, stream events per member) and gene
 (`riverpod_family_notifier_shape.test.ts`). Not yet verified: a real-analyzer build-proof fixture and a Riverpod
 oracle replay for family notifiers — both need a Dart/Flutter SDK, unavailable in the workspace where this was
 implemented; record `fixtures/apps/riverpod_family_notifier` on a Dart machine before claiming end-to-end proof.
-Family-member overrides remain refused (see the remaining-work list).
+Family-member overrides were implemented 2026-12-30 (see §4h's dated update).
 
 ## 4f. Implemented (this milestone) — `Consumer(builder: ...)` erasure
 
@@ -730,6 +730,26 @@ rather than shipping with that override silently missing.
   the way a Flutter `main()` does). Named here, not closed.
 - Not found in either real corpus, so not implemented or exercised: a **nested** `ProviderScope` (a subtree
   scope, distinct from the root one), `overrideWithProvider`, and a family override.
+
+**Update (2026-12-30, family-member overrides):** a family *member* override is now implemented —
+`p(arg).overrideWithValue(v)` / `p(arg).overrideWith(create)` in `ProviderScope(overrides: [...])` (and in a
+directly constructed container) replaces exactly that member. The container keys overrides by declaration +
+family argument under the same `dartEquals` the element cache uses, and element ownership is per member: the
+nearest container overriding that member holds its element, siblings stay where they were, and a
+non-overridden dependent still resolves its watches in the container that owns the dependent — so it does not
+see a nested scope's member override, while a direct read in that scope does, and a dependent itself
+overridden in the nested scope does. Building/invalidating an element now always runs on its owning
+container (previously a dependent first read through a nested scope was built with that scope's `ref`).
+Recorded from the real `riverpod` 2.6.1 before implementing (sibling unaffected; nested shadows outer for
+that member only; equal-but-not-identical argument matches; duplicate overrides for one member keep the
+last; `exists` false before first read; invalidate/refresh rebuild from the override; `autoDispose` member
+override disposed and recreated; `StateProvider`/`StateNotifierProvider`/`FutureProvider` member
+`overrideWith(create)`) and replayed in `riverpod_family_member_overrides.test.ts` (12 tests) +
+`fixtures/apps/riverpod_family_member_overrides` build-proof (real analyzer → normalize → generate →
+`tsc --strict`). In Dart, member overrides exist only for `Provider`/`StateProvider`/`StateNotifierProvider`/
+`FutureProvider`/`StreamProvider` families; the notifier families override whole-family only
+(`family.overrideWith(factory)`, likewise `Provider.family.overrideWith((ref, arg) => ...)`), which remains
+unsupported and is not approximated.
 
 Verified: `fixtures/apps/riverpod_provider_scope_overrides` (both sound shapes — a computed
 `.overrideWithValue`, and an inline `.overrideWith` closure reading an otherwise-unreferenced provider — real
@@ -1085,4 +1105,4 @@ replay — both need a Dart/Flutter SDK, unavailable in the workspace where this
 - `@riverpod` / `riverpod_generator` code generation
 - `ref.state` outside a notifier
 - Family variants of `AsyncNotifier` / `StreamNotifier` not yet verified end-to-end
-- Override of a family member in `ProviderScope(overrides: [...])`
+- Whole-family override (`family.overrideWith(...)`) — member overrides implemented 2026-12-30 (see §4h)

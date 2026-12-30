@@ -21,8 +21,11 @@
 //
 // ## Deliberately not here
 //
-// `ref.keepAlive`, `AsyncNotifier`, code-generated providers, and an override for a family member are refused rather than
-// approximated (`docs/m14/riverpod-usage-matrix.md` §4).
+// Code-generated providers are refused rather than approximated (`docs/m14/riverpod-usage-matrix.md` §4). An override for one
+// member of a family (`p(1).overrideWithValue(v)`, `p(1).overrideWith(create)`) is supported: it replaces that member only,
+// in the container that declares it and its descendants, and was recorded from the real package the same way (2026-12-30:
+// sibling unaffected, nested scope shadows the outer override for that member only, a non-overridden dependent still
+// resolves its watch in the container that owns the dependent, duplicate overrides for one member keep the last).
 
 import { AsyncValue } from './async_value.js';
 import { dartRecordEquals } from '../core/dart_core.js';
@@ -267,6 +270,11 @@ class SelectView<T, R> extends Listenable<R> {
   same(a: R, b: R): boolean {
     return dartEquals(a, b);
   }
+}
+
+/** Whether an override's target and a read name the same provider: same declaration, and for a family member an equal argument. */
+function sameOverrideTarget(a: ProviderInstance<unknown>, b: ProviderInstance<unknown>): boolean {
+  return a.def === b.def && a.hasArg === b.hasArg && (!a.hasArg || dartEquals(a.arg, b.arg));
 }
 
 /** A provider replaced in a container. */
@@ -755,7 +763,14 @@ function defer(): Deferred {
 export class ProviderContainer {
   private readonly elements = new Map<ProviderDef, Map<string, Element[]>>();
   private readonly order: Element[] = [];
-  private readonly overrides = new Map<ProviderDef, Override>();
+  /**
+   * This container's own overrides, keyed by declaration. A declaration can carry several: one per family
+   * member overridden (`p(1)`, `p(2)`), distinguished by the target's argument under `dartEquals` — the
+   * identical key comparison the element cache itself uses, so an equal-but-not-identical argument matches
+   * its override exactly as it matches its element. A plain provider's single override is the `hasArg: false`
+   * entry. Two overrides for the same member keep the last, as the real package does.
+   */
+  private readonly overrides = new Map<ProviderDef, Override[]>();
   private readonly parent: ProviderContainer | undefined;
   private flushScheduled = false;
   private building: Element | undefined;
@@ -764,9 +779,20 @@ export class ProviderContainer {
   constructor(options: ContainerOptions = {}) {
     this.parent = options.parent;
     for (const override of options.overrides ?? []) {
-      if (override.target.def.family) throw new Error('Overriding a member of a family is not supported.');
-      this.overrides.set(override.target.def, override);
+      const list = this.overrides.get(override.target.def);
+      if (list === undefined) {
+        this.overrides.set(override.target.def, [override]);
+      } else {
+        const at = list.findIndex((o) => sameOverrideTarget(o.target, override.target));
+        if (at === -1) list.push(override);
+        else list[at] = override;
+      }
     }
+  }
+
+  /** This container's own override for exactly `instance` — the same declaration, and for a family member an equal argument. */
+  private overrideFor(instance: ProviderInstance<unknown>): Override | undefined {
+    return this.overrides.get(instance.def)?.find((o) => sameOverrideTarget(o.target, instance));
   }
 
   // ── public surface ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -829,27 +855,32 @@ export class ProviderContainer {
 
   // ── lookup ─────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  /** The container that holds `def`'s elements: the nearest one that overrides it, else the root. */
-  private ownerOf(def: ProviderDef): ProviderContainer {
-    if (this.overrides.has(def)) return this;
-    return this.parent === undefined ? this : this.parent.ownerOf(def);
+  /**
+   * The container that holds `instance`'s element: the nearest one that overrides exactly that provider —
+   * for a family member, that member, so overriding `p(1)` in a nested scope moves only `p(1)`'s element
+   * there and leaves `p(2)` (and every non-overridden dependent, whose own watches therefore resolve in
+   * the container that owns the dependent) where it was, matching the real package. Else the root.
+   */
+  private ownerOf(instance: ProviderInstance<unknown>): ProviderContainer {
+    if (this.overrideFor(instance) !== undefined) return this;
+    return this.parent === undefined ? this : this.parent.ownerOf(instance);
   }
 
   private existing(instance: ProviderInstance<unknown>): Element | undefined {
-    const owner = this.ownerOf(instance.def);
+    const owner = this.ownerOf(instance);
     if (owner !== this) return owner.existing(instance);
     const bucket = this.elements.get(instance.def)?.get(instance.hasArg ? bucketOf(instance.arg) : '');
     return bucket?.find((e) => !instance.hasArg || dartEquals(e.arg, instance.arg));
   }
 
   private elementFor(instance: ProviderInstance<unknown>): Element {
-    const owner = this.ownerOf(instance.def);
+    const owner = this.ownerOf(instance);
     if (owner !== this) return owner.elementFor(instance);
     const found = this.existing(instance);
     if (found !== undefined) return found;
 
     const element = new Element(instance.def, instance.arg, this);
-    element.overridden = this.overrides.get(instance.def);
+    element.overridden = this.overrideFor(instance);
     let byKey = this.elements.get(instance.def);
     if (byKey === undefined) this.elements.set(instance.def, (byKey = new Map()));
     const key = instance.hasArg ? bucketOf(instance.arg) : '';
@@ -862,8 +893,17 @@ export class ProviderContainer {
 
   // ── building ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-  /** Makes `element` current: built if new, rebuilt if dirty, and — if stale — rebuilt only when a dependency really changed. */
+  /**
+   * Makes `element` current: built if new, rebuilt if dirty, and — if stale — rebuilt only when a dependency really changed.
+   * Always run by the container that owns the element, never by whichever descendant happened to read it first: the `ref`
+   * a build receives resolves its watches in the owning container, so a non-overridden dependent read through a nested
+   * scope does not see that scope's overrides (recorded from the real package; a direct read in the scope does).
+   */
   private ensureFresh(element: Element): void {
+    if (element.container !== this) {
+      element.container.ensureFresh(element);
+      return;
+    }
     if (element.disposed) return;
     if (!element.built) {
       this.build(element, false);
@@ -1262,6 +1302,11 @@ export class ProviderContainer {
   }
 
   private invalidateElement(element: Element): void {
+    // The flush that rebuilds listened-to dependents runs on the owning container's queue (see `ensureFresh`).
+    if (element.container !== this) {
+      element.container.invalidateElement(element);
+      return;
+    }
     element.dirty = true;
     this.markStale(element);
     this.scheduleFlush();
@@ -1359,6 +1404,10 @@ export class ProviderContainer {
   }
 
   private scheduleDisposeCheck(element: Element): void {
+    if (element.container !== this) {
+      element.container.scheduleDisposeCheck(element);
+      return;
+    }
     if (!element.def.autoDispose) return;
     queueMicrotask(() => {
       if (!element.disposed && element.listeners.size === 0 && element.dependents.size === 0 && element.keepAliveLinks.size === 0) {
