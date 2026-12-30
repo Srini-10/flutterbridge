@@ -1064,11 +1064,22 @@ is the `builder_locals_e2e` fixture above.
 | `Stream.toList()`, `first`, `last`, `isEmpty`, `length` | 4B-19 | `Promise`-returning terminal ops on `DartStreamValue<T>` (`dart_stream.ts`) with `cancelOnError: true`, immediate upstream cancel on `first`/`isEmpty`, `DartStateError('No element')` on empty `first`/`last`; scoped `MethodCall`/`PropertyAccess` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_terminals.test.ts`), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `FutureProvider<List<int>>` with `periodic().where().map().take(3).toList()` Next.js + Playwright Chromium E2E (`[0, 20, 40]`, SSR pending → client resolved) |
 | `Stream.any(test)`, `every(test)`, `contains(needle)`, `fold(initial, combine)`, `reduce(combine)`, `forEach(action)`, `drain([futureValue])` | 4B-21 | `Promise`-returning terminal ops on `DartStreamValue<T>` (`dart_stream.ts`) matching Dart SDK `stream.dart`: `cancelOnError: true`, synchronous user callbacks (throw cancels upstream & rejects), immediate upstream cancel on `any`/`every`/`contains`, `dartEquals` in `contains`, `DartStateError('No element')` on empty `reduce`, omitted vs explicit `null` preserved in `drain`; scoped `MethodCall` lowering (`expression.ts`) | Fake-timer runtime tests (`dart_stream_more_terminals.test.ts`, 8/8), generator tests (`stream_factories_build.test.ts`), real `flutter_riverpod: 2.6.1` `FutureProvider<int>` (`fold`) + `FutureProvider<bool>` (`any`) Next.js + Playwright Chromium E2E (`sum: 60 \| any: true`, SSR pending → client resolved, 0 errors) |
 
+**Update (2026-12-30, `Stream.asyncMap`):** `Stream.asyncMap(convert)` is implemented on
+`DartStreamValue` (`dart_stream.ts`) with scoped `dart:async` `Stream` lowering (`expression.ts`), matching
+the Dart SDK: `convert` may return a value or a `Future`; while a `Future` is pending, further events wait
+behind it in order (data, upstream errors, and completion alike — Dart pauses the upstream subscription;
+this runtime queues, as its subscriptions expose only `cancel()`). Synchronous throws and rejected
+futures become error events and do not terminate the stream; cancelling drops a late result/rejection.
+Verified by runtime tests (`dart_stream_async_map.test.ts`) and generator shape tests
+(`stream_factories_build.test.ts`). Not yet verified: a real-analyzer build-proof fixture and a Dart oracle
+replay — both need a Dart/Flutter SDK, unavailable in the workspace where this was implemented.
+(`Stream.handleError`, listed as deferred in the table above, was likewise implemented in Phase 4B-23.)
+
 ### Explicitly remaining deferred / unsupported
 
 - `ref.listenManual(..., onError: ...)` — explicitly refused until `ProviderContainer.listen` has a dedicated error-callback channel
 - `ProviderContainer` constructed directly in application code (kept in `onlyClasses` refusal list)
-- `StreamController`, `pause()`/`resume()` semantics, `asyncMap`, `handleError`, `timeout`
+- `StreamController`, `pause()`/`resume()` semantics, `timeout`
 - Terminal operations on an unbounded stream (e.g., `Stream.periodic(...).toList()` without `.take(n)`) stay pending indefinitely, matching Dart semantics; `Stream.periodic` is intentionally inert during SSR so its terminal `Promise` stays pending on the server without hanging prerendering
 - `async*`, `yield`, `yield*` (not implemented; `yield` remains `logic.OpaqueStmt` → `BRG3004`)
 - `@riverpod` / `riverpod_generator` code generation

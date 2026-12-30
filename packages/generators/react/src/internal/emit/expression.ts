@@ -2787,6 +2787,7 @@ export function emitExpression(expr: Expr | Node | undefined, scope: EmitScope):
             method === 'takeWhile' ||
             method === 'skipWhile' ||
             method === 'expand' ||
+            method === 'asyncMap' ||
             method === 'handleError' ||
             method === 'toList' ||
             method === 'any' ||

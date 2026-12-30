@@ -2,7 +2,7 @@
 // - Factories: `empty()`, `value(v)`, `fromIterable(items)`, `error(err)` (microtask-based),
 //   and `periodic(period, [computation])` (lazy, SSR-safe, interval-backed).
 // - Transformations: `take(count)`, `map(fn)`, `where(test)`, `skip(count)`, `distinct([equals])`,
-//   `takeWhile(test)`, `skipWhile(test)`, `expand(convert)`, and `handleError(onError, { test })`.
+//   `takeWhile(test)`, `skipWhile(test)`, `expand(convert)`, `asyncMap(convert)`, and `handleError(onError, { test })`.
 // - Terminal operations: `toList()`, `first`, `last`, `isEmpty`, `length`,
 //   `any(test)`, `every(test)`, `contains(needle)`, `fold(initial, combine)`,
 //   `reduce(combine)`, `forEach(action)`, and `drain([futureValue])`.
@@ -46,6 +46,13 @@ export interface DartStreamValue<T> extends AsyncIterable<T> {
   skipWhile(test: (event: T) => boolean): DartStreamValue<T>;
   /** `Stream.expand(convert)` — flattens each data event into zero or more output events in order. */
   expand<R>(convert: (event: T) => Iterable<R>): DartStreamValue<R>;
+  /**
+   * `Stream.asyncMap(convert)` — like `map`, except `convert` may return a `Future`/`Promise`; the
+   * stream waits for it before continuing with further events (Dart pauses the upstream subscription,
+   * so data/error/done events arriving meanwhile keep their order behind the pending result).
+   * Synchronous throws and rejected futures become error events and do not terminate the stream.
+   */
+  asyncMap<R>(convert: (event: T) => R | Promise<R>): DartStreamValue<R>;
   /** `Stream.handleError(onError, { test })` — intercepts matching upstream errors without terminating the stream. */
   handleError(
     onError: (error: unknown, stackTrace: unknown) => void,
@@ -479,6 +486,103 @@ function withTake<T>(
             for (const item of convert(value)) {
               yield item;
             }
+          }
+        },
+      });
+    },
+    asyncMap<R>(convert: (event: T) => R | Promise<R>): DartStreamValue<R> {
+      return withTake<R>({
+        listen(onData, onError, onDone) {
+          type Item =
+            | { readonly kind: 'data'; readonly value: T }
+            | { readonly kind: 'error'; readonly error: unknown }
+            | { readonly kind: 'done' };
+          const queue: Item[] = [];
+          let cancelled = false;
+          let waiting = false;
+          let upstream: DartStreamSubscription | undefined;
+          const isThenable = (value: R | Promise<R>): value is Promise<R> =>
+            value !== null &&
+            (typeof value === 'object' || typeof value === 'function') &&
+            typeof (value as { then?: unknown }).then === 'function';
+          const processQueue = (): void => {
+            while (!cancelled && !waiting && queue.length > 0) {
+              const item = queue.shift()!;
+              if (item.kind === 'done') {
+                cancelled = true;
+                onDone?.();
+                return;
+              }
+              if (item.kind === 'error') {
+                onError?.(item.error);
+                continue;
+              }
+              let converted: R | Promise<R>;
+              try {
+                converted = convert(item.value);
+              } catch (error) {
+                if (!cancelled) onError?.(error);
+                continue;
+              }
+              if (cancelled) return;
+              if (isThenable(converted)) {
+                waiting = true;
+                // Handlers are attached immediately, so a rejection arriving after
+                // cancellation is observed (never unhandled) and simply dropped,
+                // matching a cancelled Dart subscription ignoring the late Future.
+                Promise.resolve(converted).then(
+                  (value) => {
+                    waiting = false;
+                    if (cancelled) return;
+                    onData(value);
+                    processQueue();
+                  },
+                  (error) => {
+                    waiting = false;
+                    if (cancelled) return;
+                    onError?.(error);
+                    processQueue();
+                  },
+                );
+                return;
+              }
+              onData(converted);
+            }
+          };
+          upstream = source.listen(
+            (value) => {
+              if (cancelled) return;
+              queue.push({ kind: 'data', value });
+              processQueue();
+            },
+            (error) => {
+              if (cancelled) return;
+              queue.push({ kind: 'error', error });
+              processQueue();
+            },
+            () => {
+              if (cancelled) return;
+              queue.push({ kind: 'done' });
+              processQueue();
+            },
+          );
+          if (cancelled) upstream.cancel();
+          return {
+            cancel: () => {
+              if (cancelled) return;
+              cancelled = true;
+              queue.length = 0;
+              upstream?.cancel();
+            },
+          };
+        },
+        async *[Symbol.asyncIterator](): AsyncGenerator<R> {
+          // Pull-based iteration is inherently sequential: the next upstream event is
+          // not requested until the pending conversion settles. An error event (or a
+          // throwing/rejecting conversion) throws here, matching Dart `await for`,
+          // which cancels its subscription on the first error.
+          for await (const value of source) {
+            yield await convert(value);
           }
         },
       });

@@ -491,4 +491,64 @@ describe('Phase 4B-3: dart:async Stream factory lowering', () => {
     );
     expect(nonStream.diagnostics.length).toBeGreaterThan(0);
   });
+
+  it('lowers dart:async Stream.asyncMap(convert) and refuses bad shapes', () => {
+    const streamReceiver = {
+      kind: 'logic.New',
+      typeName: 'Stream',
+      type: { library: 'dart:async', name: 'Stream<int>' },
+      constructorName: 'empty',
+      args: [],
+    };
+
+    const ok = makeScope();
+    expect(
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: streamReceiver,
+          method: 'asyncMap',
+          args: [{ kind: 'logic.Lit', value: 1 }],
+        } as never,
+        ok.scope as never,
+      ),
+    ).toBe('DartStream.empty().asyncMap(1)');
+    expect(ok.diagnostics).toEqual([]);
+
+    for (const [args, namedArgs] of [
+      [[], undefined],
+      [[{ kind: 'logic.Lit', value: 1 }, { kind: 'logic.Lit', value: 2 }], undefined],
+      [[{ kind: 'logic.Lit', value: 1 }], { extra: { kind: 'logic.Lit', value: true } }],
+    ] as const) {
+      const s = makeScope();
+      emitExpression(
+        {
+          kind: 'logic.MethodCall',
+          receiver: streamReceiver,
+          method: 'asyncMap',
+          args,
+          ...(namedArgs ? { namedArgs } : {}),
+        } as never,
+        s.scope as never,
+      );
+      expect(s.diagnostics.length).toBeGreaterThan(0);
+    }
+
+    // Non-Stream receiver must not be treated as dart:async Stream.asyncMap.
+    const nonStream = makeScope();
+    emitExpression(
+      {
+        kind: 'logic.MethodCall',
+        receiver: {
+          kind: 'logic.ListLit',
+          type: { library: 'dart:core', name: 'List<int>' },
+          elements: [{ kind: 'logic.Lit', value: 1 }],
+        },
+        method: 'asyncMap',
+        args: [{ kind: 'logic.Lit', value: 1 }],
+      } as never,
+      nonStream.scope as never,
+    );
+    expect(nonStream.diagnostics.length).toBeGreaterThan(0);
+  });
 });
